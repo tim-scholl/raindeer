@@ -84,39 +84,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to evaluate the statement:\n\n\"Päätöksessä myönnettiin asumistuki ajalle 2026-09-01 to 2027-04-30 [decision.period] määrällä 412.00 EUR [decision.amount] ja perustana käytettiin kuukausituloa 1650.00 EUR per month [decision.income_basis_monthly]\"\n\nWe have one source (ref-1) JSON with fields:\n\n- period.value.start = \"2026-09-01\", end = \"2027-04-30\". So decision.period matches.\n\n- amount.value.cents = 41200 => 412.00 EUR. So decision.amount matches.\n\n- income_basis_monthly.value.cents = 165000 => 1650.00 EUR. So decision.income_basis_monthly matches.\n\nThus all values are correct.\n\nNow check if statement says anything else not in source. It says \"Päätöksessä myönnettiin asumistuki ajalle ... määrällä ... ja perustana käytettiin kuukausituloa ... per month\". This is exactly what source says: benefit housing_allowance, period, amount, income_basis_monthly. No extra claims.\n\nThus statement is fully supported.\n\nVerdict: supported, reason: stated.\n\nReturn JSON accordingly.",
+                    "reasoning": "We need to evaluate the statement:\n\n\"Päätöksessä myönnettiin asumistuki ajalle 2026-09-01 to 2027-04-30 [decision.period] määrällä 412.00 EUR [decision.amount] ja perustana käytettiin kuukausituloa 1650.00 EUR per month [decision.income_basis_monthly]\"\n\nWe have one source (ref-1) JSON with fields:\n\n- period.value.start = \"2026-09-01\", end = \"2027-04-30\". So decision.period matches.\n\n- amount.value.cents = 41200 => 412.00 EUR. So decision.amount matches.\n\n- income_basis_monthly.value.cents = 165000 => 1650.00 EUR. So decision.income_basis_monthly matches.\n\nThus all values are correct.\n\nCheck if statement says anything else not in source: It says \"Päätöksessä myönnettiin asumistuki ajalle ... määrällä ... ja perustana käytettiin kuukausituloa ... per month\". This is consistent with source: benefit housing_allowance, period, amount, income_basis_monthly. No extra claims.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to evaluate the statement:\n\n\"Päätöksessä myönnettiin asumistuki ajalle 2026-09-01 to 2027-04-30 [decision.period] määrällä 412.00 EUR [decision.amount] ja perustana käytettiin kuukausituloa 1650.00 EUR per month [decision.income_basis_monthly]\"\n\nWe have one source (ref-1) JSON with fields:\n\n- period.value.start = \"2026-09-01\", end = \"2027-04-30\". So decision.period matches.\n\n- amount.value.cents = 41200 => 412.00 EUR. So decision.amount matches.\n\n- income_basis_monthly.value.cents = 165000 => 1650.00 EUR. So decision.income_basis_monthly matches.\n\nThus all values are correct.\n\nNow check if statement says anything else not in source. It says \"Päätöksessä myönnettiin asumistuki ajalle ... määrällä ... ja perustana käytettiin kuukausituloa ... per month\". This is exactly what source says: benefit housing_allowance, period, amount, income_basis_monthly. No extra claims.\n\nThus statement is fully supported.\n\nVerdict: supported, reason: stated.\n\nReturn JSON accordingly.",
+                  "reasoning_content": "We need to evaluate the statement:\n\n\"Päätöksessä myönnettiin asumistuki ajalle 2026-09-01 to 2027-04-30 [decision.period] määrällä 412.00 EUR [decision.amount] ja perustana käytettiin kuukausituloa 1650.00 EUR per month [decision.income_basis_monthly]\"\n\nWe have one source (ref-1) JSON with fields:\n\n- period.value.start = \"2026-09-01\", end = \"2027-04-30\". So decision.period matches.\n\n- amount.value.cents = 41200 => 412.00 EUR. So decision.amount matches.\n\n- income_basis_monthly.value.cents = 165000 => 1650.00 EUR. So decision.income_basis_monthly matches.\n\nThus all values are correct.\n\nCheck if statement says anything else not in source: It says \"Päätöksessä myönnettiin asumistuki ajalle ... määrällä ... ja perustana käytettiin kuukausituloa ... per month\". This is consistent with source: benefit housing_allowance, period, amount, income_basis_monthly. No extra claims.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-118abcf5-2e14-43bc-a4b1-9cc0204d0e8c",
+            "created": 1794941556,
+            "id": "chatcmpl-0b29aa2f-3c37-47bc-bae8-dea371834a2b",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.114277406,
-              "created": 1794246378.1539285,
-              "prompt_time": 0.015025939,
-              "queue_time": 0.006747712000000003,
-              "total_time": 0.14077258110046387
+              "completion_time": 0.146025907,
+              "created": 1794941556.0984187,
+              "prompt_time": 0.004137834999999999,
+              "queue_time": 0.02906101099999997,
+              "total_time": 0.18485236167907715
             },
             "usage": {
-              "completion_tokens": 286,
+              "completion_tokens": 277,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 265,
+                "reasoning_tokens": 256,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1176,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1462
+              "total_tokens": 1453
             }
           },
           "status": 200
@@ -206,39 +206,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"You can appeal to Kela.\"\n\nWe have source JSON showing appeal info: \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}. So indeed you can appeal to Kela. The statement is supported by source. No value mismatch. So verdict supported, reason stated.",
+                    "reasoning": "We need to judge the statement: \"You can appeal to Kela.\"\n\nWe have source JSON with field \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}. This indicates that there is an appeal possible to Kela. The statement says you can appeal to Kela. That is supported by source. No value mismatch. So verdict supported, reason stated.\n\nCheck if any nuance: The source indicates appeal recipient is Kela, so statement is correct. So supported.\n\nReturn JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"You can appeal to Kela.\"\n\nWe have source JSON showing appeal info: \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}. So indeed you can appeal to Kela. The statement is supported by source. No value mismatch. So verdict supported, reason stated.",
+                  "reasoning_content": "We need to judge the statement: \"You can appeal to Kela.\"\n\nWe have source JSON with field \"appeal\": {\"type\": \"appeal\", \"recipient\": \"Kela, PL 10, 00056 KELA\", \"period_days\": 30}. This indicates that there is an appeal possible to Kela. The statement says you can appeal to Kela. That is supported by source. No value mismatch. So verdict supported, reason stated.\n\nCheck if any nuance: The source indicates appeal recipient is Kela, so statement is correct. So supported.\n\nReturn JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246339,
-            "id": "chatcmpl-55235c54-f937-4d7d-997d-732048f91940",
+            "created": 1794941511,
+            "id": "chatcmpl-57d37e20-1a39-4a7f-bbd7-f5512395d3be",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.049255631,
-              "created": 1794246339.0093129,
-              "prompt_time": 0.001918511,
-              "queue_time": 0.022076211000000005,
-              "total_time": 0.07691359519958496
+              "completion_time": 0.086199596,
+              "created": 1794941511.7770727,
+              "prompt_time": 0.001621031,
+              "queue_time": 0.03125143400000001,
+              "total_time": 0.12744879722595215
             },
             "usage": {
-              "completion_tokens": 106,
+              "completion_tokens": 141,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 85,
+                "reasoning_tokens": 120,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1101,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 640
               },
-              "total_tokens": 1207
+              "total_tokens": 1242
             }
           },
           "status": 200
@@ -328,26 +328,26 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Päätös perustuu lakiin yleisestä asumistuesta.\" Means \"The decision is based on the law on general housing allowance.\"\n\nWe have source JSON with legal_basis field containing [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThus the statement that the decision is based on the law on general housing allowance is supported by the source. No value mismatch. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Päätös perustuu lakiin yleisestä asumistuesta.\" That's exactly what legal_basis indicates. So supported.\n\nReturn JSON.",
+                    "reasoning": "We need to judge the statement: \"Päätös perustuu lakiin yleisestä asumistuesta.\" Means \"The decision is based on the law on general housing allowance.\"\n\nWe have source JSON with legal_basis field: [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThus the statement that the decision is based on the law on general housing allowance is supported by the source. No value mismatch. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Päätös perustuu lakiin yleisestä asumistuesta.\" That's exactly what legal_basis indicates. So supported.\n\nReturn JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Päätös perustuu lakiin yleisestä asumistuesta.\" Means \"The decision is based on the law on general housing allowance.\"\n\nWe have source JSON with legal_basis field containing [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThus the statement that the decision is based on the law on general housing allowance is supported by the source. No value mismatch. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Päätös perustuu lakiin yleisestä asumistuesta.\" That's exactly what legal_basis indicates. So supported.\n\nReturn JSON.",
+                  "reasoning_content": "We need to judge the statement: \"Päätös perustuu lakiin yleisestä asumistuesta.\" Means \"The decision is based on the law on general housing allowance.\"\n\nWe have source JSON with legal_basis field: [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThus the statement that the decision is based on the law on general housing allowance is supported by the source. No value mismatch. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Päätös perustuu lakiin yleisestä asumistuesta.\" That's exactly what legal_basis indicates. So supported.\n\nReturn JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-91629f98-7f18-47fc-9bfe-1f638a0fdecc",
+            "created": 1794941556,
+            "id": "chatcmpl-ffdbc86b-b231-4cb1-8a22-2adc1436cd8f",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.07405328,
-              "created": 1794246378.256133,
-              "prompt_time": 0.002967629,
-              "queue_time": 0.39837331499999995,
-              "total_time": 0.48389768600463867
+              "completion_time": 0.085248637,
+              "created": 1794941556.1277049,
+              "prompt_time": 0.005927108,
+              "queue_time": 0.029685203999999993,
+              "total_time": 0.1312730312347412
             },
             "usage": {
               "completion_tokens": 171,
@@ -450,39 +450,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We have a statement: \"The section on applying for housing allowance in the Act on general housing allowance says that housing allowance is applied for from Kela.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nWe need to judge if the statement is supported by the source.\n\nThe source is Finnish law: Section 17 says \"Asumistukea haetaan Kansaneläkelaitokselta.\" which translates to \"Housing allowance is applied for from the Social Insurance Institution (Kela).\"\n\nThe statement says: \"The section on applying for housing allowance in the Act on general housing allowance says that housing allowance is applied for from Kela.\"\n\nThat matches exactly: the source says that housing allowance is applied for from Kela. So the statement is supported.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
+                    "reasoning": "We have a statement: \"The section on applying for housing allowance in the Act on general housing allowance says that housing allowance is applied for from Kela.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nWe need to judge if the statement is supported by the source.\n\nThe source is Finnish law: Section 17 says \"Asumistukea haetaan Kansaneläkelaitokselta.\" which translates to \"Housing allowance is applied for from the Social Insurance Institution (Kela).\" So the statement says that the section says that housing allowance is applied for from Kela. That matches.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
                     "refusal": null
                   },
-                  "reasoning_content": "We have a statement: \"The section on applying for housing allowance in the Act on general housing allowance says that housing allowance is applied for from Kela.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nWe need to judge if the statement is supported by the source.\n\nThe source is Finnish law: Section 17 says \"Asumistukea haetaan Kansaneläkelaitokselta.\" which translates to \"Housing allowance is applied for from the Social Insurance Institution (Kela).\"\n\nThe statement says: \"The section on applying for housing allowance in the Act on general housing allowance says that housing allowance is applied for from Kela.\"\n\nThat matches exactly: the source says that housing allowance is applied for from Kela. So the statement is supported.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
+                  "reasoning_content": "We have a statement: \"The section on applying for housing allowance in the Act on general housing allowance says that housing allowance is applied for from Kela.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nWe need to judge if the statement is supported by the source.\n\nThe source is Finnish law: Section 17 says \"Asumistukea haetaan Kansaneläkelaitokselta.\" which translates to \"Housing allowance is applied for from the Social Insurance Institution (Kela).\" So the statement says that the section says that housing allowance is applied for from Kela. That matches.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246339,
-            "id": "chatcmpl-437e2c3b-8141-4989-9a02-144f1d72734e",
+            "created": 1794941512,
+            "id": "chatcmpl-63040f2d-4ef1-4dd2-b980-26f3d07bbef8",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.090801769,
-              "created": 1794246339.2525587,
-              "prompt_time": 0.00669897,
-              "queue_time": 0.002054626000000004,
-              "total_time": 0.1010439395904541
+              "completion_time": 0.093063854,
+              "created": 1794941512.1019406,
+              "prompt_time": 0.007730051,
+              "queue_time": 0.010417521999999999,
+              "total_time": 0.11429643630981445
             },
             "usage": {
-              "completion_tokens": 246,
+              "completion_tokens": 213,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 225,
+                "reasoning_tokens": 192,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 807,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1053
+              "total_tokens": 1020
             }
           },
           "status": 200
@@ -572,39 +572,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Päätös on annettu 2026-09-15 [decision.decision_date] ja lähetetty 2026-09-16 [decision.sent_date]\"\n\nWe have source JSON with decision_date value \"2026-09-15\" and sent_date \"2026-09-16\". The statement uses those values with correct names. So it's supported. No contradictions. So verdict supported, reason stated.\n\nReturn JSON accordingly.",
+                    "reasoning": "We need to judge the statement: \"Päätös on annettu 2026-09-15 [decision.decision_date] ja lähetetty 2026-09-16 [decision.sent_date]\"\n\nWe have source JSON with decision_date value \"2026-09-15\" and sent_date \"2026-09-16\". The statement uses those values with correct names. So it's supported. No contradictions. So verdict supported, reason stated.\n\nReturn JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Päätös on annettu 2026-09-15 [decision.decision_date] ja lähetetty 2026-09-16 [decision.sent_date]\"\n\nWe have source JSON with decision_date value \"2026-09-15\" and sent_date \"2026-09-16\". The statement uses those values with correct names. So it's supported. No contradictions. So verdict supported, reason stated.\n\nReturn JSON accordingly.",
+                  "reasoning_content": "We need to judge the statement: \"Päätös on annettu 2026-09-15 [decision.decision_date] ja lähetetty 2026-09-16 [decision.sent_date]\"\n\nWe have source JSON with decision_date value \"2026-09-15\" and sent_date \"2026-09-16\". The statement uses those values with correct names. So it's supported. No contradictions. So verdict supported, reason stated.\n\nReturn JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-440f74b0-dd76-4d88-9735-a741837ae267",
+            "created": 1794941556,
+            "id": "chatcmpl-de9d9fd7-808e-492f-b101-e265f22ffb98",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.050069551,
-              "created": 1794246378.7269235,
-              "prompt_time": 0.0026725219999999997,
-              "queue_time": 0.03565142400000001,
-              "total_time": 0.09206938743591309
+              "completion_time": 0.062037077,
+              "created": 1794941556.4553764,
+              "prompt_time": 0.008654256,
+              "queue_time": 0.0020787329999999923,
+              "total_time": 0.0914144515991211
             },
             "usage": {
-              "completion_tokens": 120,
+              "completion_tokens": 119,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 99,
+                "reasoning_tokens": 98,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1142,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1262
+              "total_tokens": 1261
             }
           },
           "status": 200
@@ -694,39 +694,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields: amount.value.cents = 41200 EUR => 412.00 EUR matches decision.amount. period.start = 2026-09-01, period.end = 2027-04-30 matches decision.period. So statement matches source.\n\nCheck any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date 2026-09-15, amount 412.00 EUR, period as given. So statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\n",
+                    "reasoning": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields:\n\n- amount: {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}} => 412.00 EUR matches decision.amount.\n\n- period: {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}} matches decision.period.\n\nThus statement matches source. No extra claims. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date etc. So yes.\n\nThus answer JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields: amount.value.cents = 41200 EUR => 412.00 EUR matches decision.amount. period.start = 2026-09-01, period.end = 2027-04-30 matches decision.period. So statement matches source.\n\nCheck any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date 2026-09-15, amount 412.00 EUR, period as given. So statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\n",
+                  "reasoning_content": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields:\n\n- amount: {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}} => 412.00 EUR matches decision.amount.\n\n- period: {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}} matches decision.period.\n\nThus statement matches source. No extra claims. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date etc. So yes.\n\nThus answer JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-2739f227-daa3-463a-837b-5c227dd20350",
+            "created": 1794941510,
+            "id": "chatcmpl-46ccfdf5-fc87-4e2b-bf8b-4de0e76df5da",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.096378741,
-              "created": 1794246338.091714,
-              "prompt_time": 0.001689191,
-              "queue_time": 0.051364849999999976,
-              "total_time": 0.15785789489746094
+              "completion_time": 0.090380589,
+              "created": 1794941510.915439,
+              "prompt_time": 0.034452249,
+              "queue_time": 0.038394811000000015,
+              "total_time": 0.1654677391052246
             },
             "usage": {
-              "completion_tokens": 197,
+              "completion_tokens": 201,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 176,
+                "reasoning_tokens": 180,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1131,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 0
               },
-              "total_tokens": 1328
+              "total_tokens": 1332
             }
           },
           "status": 200
@@ -741,39 +741,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields: amount.value.cents = 41200 EUR => 412.00 EUR matches decision.amount. period.start = 2026-09-01, period.end = 2027-04-30 matches decision.period. So statement matches source.\n\nCheck any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date 2026-09-15, amount 412.00 EUR, period as given. So statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\n",
+                    "reasoning": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields:\n\n- amount: {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}} => 412.00 EUR matches decision.amount.\n\n- period: {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}} matches decision.period.\n\nThus statement matches source. No extra claims. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date etc. So yes.\n\nThus answer JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields: amount.value.cents = 41200 EUR => 412.00 EUR matches decision.amount. period.start = 2026-09-01, period.end = 2027-04-30 matches decision.period. So statement matches source.\n\nCheck any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date 2026-09-15, amount 412.00 EUR, period as given. So statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\n",
+                  "reasoning_content": "We need to judge the statement: \"Kela decided to grant housing allowance of 412.00 EUR [decision.amount] for 2026-09-01 to 2027-04-30 [decision.period]\"\n\nWe have source JSON with fields:\n\n- amount: {\"value\": {\"cents\": 41200, \"currency\": \"EUR\"}} => 412.00 EUR matches decision.amount.\n\n- period: {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}} matches decision.period.\n\nThus statement matches source. No extra claims. So verdict supported, reason stated.\n\nCheck if any nuance: The statement says \"Kela decided to grant housing allowance of 412.00 EUR ...\". The source indicates authority \"kela\", benefit \"housing_allowance\", decision_date etc. So yes.\n\nThus answer JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-0fa8bd96-2040-43d5-8e46-f7a5a4060819",
+            "created": 1794941510,
+            "id": "chatcmpl-f4c0b7c2-ee6b-4e95-a923-b83764680a6f",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.092802275,
-              "created": 1794246338.1768663,
-              "prompt_time": 0.00244642,
-              "queue_time": 0.02162922099999999,
-              "total_time": 0.12352895736694336
+              "completion_time": 0.089933466,
+              "created": 1794941510.9452226,
+              "prompt_time": 0.138659465,
+              "queue_time": 0.020214456999999977,
+              "total_time": 0.250791072845459
             },
             "usage": {
-              "completion_tokens": 197,
+              "completion_tokens": 201,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 176,
+                "reasoning_tokens": 180,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1131,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 0
               },
-              "total_tokens": 1328
+              "total_tokens": 1332
             }
           },
           "status": 200
@@ -863,39 +863,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"It is for 2026-09-01 to 2027-04-30 [decision.period]\". The source JSON includes period: {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}}. So the statement matches the value and name. So it's supported, reason \"stated\".",
+                    "reasoning": "We have statement: \"It is for 2026-09-01 to 2027-04-30 [decision.period]\". The source JSON includes period: start 2026-09-01, end 2027-04-30. So the statement matches the value and name. So verdict supported, reason stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"It is for 2026-09-01 to 2027-04-30 [decision.period]\". The source JSON includes period: {\"value\": {\"start\": \"2026-09-01\", \"end\": \"2027-04-30\"}}. So the statement matches the value and name. So it's supported, reason \"stated\".",
+                  "reasoning_content": "We have statement: \"It is for 2026-09-01 to 2027-04-30 [decision.period]\". The source JSON includes period: start 2026-09-01, end 2027-04-30. So the statement matches the value and name. So verdict supported, reason stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-fb934696-061e-423a-bad9-2e846e15a6f2",
+            "created": 1794941511,
+            "id": "chatcmpl-e051d48e-ea3e-476a-a790-9609fe67871b",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.046433911,
-              "created": 1794246338.9898849,
-              "prompt_time": 0.001950303,
-              "queue_time": 0.025210420000000004,
-              "total_time": 0.07916712760925293
+              "completion_time": 0.037073586,
+              "created": 1794941511.7402463,
+              "prompt_time": 0.001881769,
+              "queue_time": 0.032021186,
+              "total_time": 0.07706785202026367
             },
             "usage": {
-              "completion_tokens": 102,
+              "completion_tokens": 89,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 81,
+                "reasoning_tokens": 68,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1116,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 640
               },
-              "total_tokens": 1218
+              "total_tokens": 1205
             }
           },
           "status": 200
@@ -985,39 +985,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"The money is 412.00 EUR [decision.amount]\". The source JSON includes amount: {\"cents\": 41200, \"currency\": \"EUR\"} which equals 412.00 EUR. The label [decision.amount] matches the field amount. So statement is correct. No mismatch. So verdict supported, reason stated.",
+                    "reasoning": "We need to judge the statement: \"The money is 412.00 EUR [decision.amount]\". The source JSON includes amount: {\"cents\": 41200, \"currency\": \"EUR\"} which corresponds to 412.00 EUR. The statement says the money is 412.00 EUR [decision.amount]. That matches the value and name. So it's supported, reason \"stated\".",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"The money is 412.00 EUR [decision.amount]\". The source JSON includes amount: {\"cents\": 41200, \"currency\": \"EUR\"} which equals 412.00 EUR. The label [decision.amount] matches the field amount. So statement is correct. No mismatch. So verdict supported, reason stated.",
+                  "reasoning_content": "We need to judge the statement: \"The money is 412.00 EUR [decision.amount]\". The source JSON includes amount: {\"cents\": 41200, \"currency\": \"EUR\"} which corresponds to 412.00 EUR. The statement says the money is 412.00 EUR [decision.amount]. That matches the value and name. So it's supported, reason \"stated\".",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-881fd282-80b4-409d-9956-1a49b35b72cd",
+            "created": 1794941511,
+            "id": "chatcmpl-5494b7fb-84d4-4bb5-89bb-94f665e29c18",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.116520003,
-              "created": 1794246338.7828205,
-              "prompt_time": 0.001378729,
-              "queue_time": 0.03271779700000001,
-              "total_time": 0.1538407802581787
+              "completion_time": 0.049204842,
+              "created": 1794941511.6769712,
+              "prompt_time": 0.001835146,
+              "queue_time": 0.032114206000000006,
+              "total_time": 0.08847403526306152
             },
             "usage": {
-              "completion_tokens": 96,
+              "completion_tokens": 102,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 75,
+                "reasoning_tokens": 81,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1106,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 640
               },
-              "total_tokens": 1202
+              "total_tokens": 1208
             }
           },
           "status": 200
@@ -1107,39 +1107,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value with name [deadline.due_date]. The value matches. So statement is supported. Reason: stated.\n\nThus verdict supported, reason stated.",
+                    "reasoning": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value and labels it as deadline.due_date. That matches. So verdict supported, reason stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value with name [deadline.due_date]. The value matches. So statement is supported. Reason: stated.\n\nThus verdict supported, reason stated.",
+                  "reasoning_content": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value and labels it as deadline.due_date. That matches. So verdict supported, reason stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-578ec60e-47db-4ba8-987d-9679ec2e4c33",
+            "created": 1794941511,
+            "id": "chatcmpl-aae288ca-48ac-4765-ab58-e4b42c2f9861",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.052026344,
-              "created": 1794246338.5643075,
-              "prompt_time": 0.007262029999999999,
-              "queue_time": 0.022110751999999997,
-              "total_time": 0.08853268623352051
+              "completion_time": 0.037999431,
+              "created": 1794941511.3330858,
+              "prompt_time": 0.002126907,
+              "queue_time": 0.046898787,
+              "total_time": 0.09129905700683594
             },
             "usage": {
-              "completion_tokens": 98,
+              "completion_tokens": 89,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 77,
+                "reasoning_tokens": 68,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1111,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 640
               },
-              "total_tokens": 1209
+              "total_tokens": 1200
             }
           },
           "status": 200
@@ -1154,39 +1154,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value with name [deadline.due_date]. The value matches. So statement is supported. Reason: stated.\n\nThus verdict supported, reason stated.",
+                    "reasoning": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value and labels it as deadline.due_date. That matches. So supported, reason \"stated\".",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value with name [deadline.due_date]. The value matches. So statement is supported. Reason: stated.\n\nThus verdict supported, reason stated.",
+                  "reasoning_content": "We need to judge the statement: \"The appeal deadline is 2026-10-23 [deadline.due_date]\". The source JSON includes a deadline entry with due value \"2026-10-23\". The statement uses that value and labels it as deadline.due_date. That matches. So supported, reason \"stated\".",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246339,
-            "id": "chatcmpl-6513da38-7ec2-4515-9dbe-d344c4e20c43",
+            "created": 1794941511,
+            "id": "chatcmpl-cbbdb544-c9c7-4332-ad59-f472df0d071b",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.047169862,
-              "created": 1794246339.0853002,
-              "prompt_time": 0.003124685,
-              "queue_time": 0.022264231000000002,
-              "total_time": 0.0769357681274414
+              "completion_time": 0.038175029,
+              "created": 1794941511.81125,
+              "prompt_time": 0.010944954,
+              "queue_time": 0.02471495600000001,
+              "total_time": 0.08255648612976074
             },
             "usage": {
-              "completion_tokens": 98,
+              "completion_tokens": 90,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 77,
+                "reasoning_tokens": 69,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1111,
               "prompt_tokens_details": {
                 "cached_tokens": 1024
               },
-              "total_tokens": 1209
+              "total_tokens": 1201
             }
           },
           "status": 200
@@ -1276,39 +1276,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement \"Kela gave you housing allowance.\" against the source JSON.\n\nThe source indicates authority \"kela\", benefit \"housing_allowance\". So yes, Kela gave housing allowance. The statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\n",
+                    "reasoning": "We need to judge the statement \"Kela gave you housing allowance.\" against the source JSON.\n\nThe source indicates authority \"kela\", benefit \"housing_allowance\". So indeed Kela gave housing allowance. The statement is supported.\n\nCheck if any nuance: The statement says \"Kela gave you housing allowance.\" The source shows a decision with benefit housing_allowance, status active. So yes.\n\nNo value mismatch. So verdict supported, reason stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement \"Kela gave you housing allowance.\" against the source JSON.\n\nThe source indicates authority \"kela\", benefit \"housing_allowance\". So yes, Kela gave housing allowance. The statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\n",
+                  "reasoning_content": "We need to judge the statement \"Kela gave you housing allowance.\" against the source JSON.\n\nThe source indicates authority \"kela\", benefit \"housing_allowance\". So indeed Kela gave housing allowance. The statement is supported.\n\nCheck if any nuance: The statement says \"Kela gave you housing allowance.\" The source shows a decision with benefit housing_allowance, status active. So yes.\n\nNo value mismatch. So verdict supported, reason stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-dba5ac75-b932-41bd-8f6d-f5152ea59e72",
+            "created": 1794941511,
+            "id": "chatcmpl-0e4e47de-acdb-4421-a913-06aa96e08057",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.064463864,
-              "created": 1794246338.6078248,
-              "prompt_time": 0.001768319,
-              "queue_time": 0.021765230999999996,
-              "total_time": 0.09338569641113281
+              "completion_time": 0.058538026,
+              "created": 1794941511.4512866,
+              "prompt_time": 0.006561273,
+              "queue_time": 0.002256514000000001,
+              "total_time": 0.06930351257324219
             },
             "usage": {
-              "completion_tokens": 79,
+              "completion_tokens": 111,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 58,
+                "reasoning_tokens": 90,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1101,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 640
               },
-              "total_tokens": 1180
+              "total_tokens": 1212
             }
           },
           "status": 200
@@ -1521,17 +1521,17 @@
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246354,
-            "id": "chatcmpl-466e4091-3fc5-43c7-bda9-aae7fa764e03",
+            "created": 1794941538,
+            "id": "chatcmpl-47c9b423-12a0-4c17-931b-1d564c9cde1f",
             "model": "raindeer-draft",
             "object": "chat.completion",
             "system_fingerprint": "fp_c2d1b78aae1607885908",
             "time_info": {
-              "completion_time": 20.55236828,
-              "created": 1794246354.8950486,
-              "prompt_time": 0.251574109,
-              "queue_time": 1.4395213260000013,
-              "total_time": 22.250040531158447
+              "completion_time": 16.593633986,
+              "created": 1794941538.6553638,
+              "prompt_time": 0.149323106,
+              "queue_time": 0.1681416899999988,
+              "total_time": 16.917576551437378
             },
             "usage": {
               "completion_tokens": 23772,
@@ -1540,7 +1540,7 @@
               },
               "prompt_tokens": 2922,
               "prompt_tokens_details": {
-                "cached_tokens": 2048,
+                "cached_tokens": 0,
                 "image_tokens": 0
               },
               "total_tokens": 26694
@@ -1633,39 +1633,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\"\n\nWe have a source: Finnish law Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös. The source text (in Finnish) says: \"Asumistuen hakijalle annetaan kirjallinen päätös ... Tämän lain mukaiset päätökset annetaan maksutta.\" Which translates: \"Decisions under this law are given free of charge.\"\n\nThus the statement matches: It says that decisions under the act are given free of charge. The source indeed says that. So verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\" The source is indeed a section (22 §) that says decisions are given free of charge. So supported, reason: stated.\n\nReturn JSON.",
+                    "reasoning": "We need to judge the statement: \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\"\n\nWe have a source: Finnish law \"Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös\" with text (in Finnish) that says: \"Asumistuen hakijalle annetaan kirjallinen päätös ... Tämän lain mukaiset päätökset annetaan maksutta.\" Which translates: \"Decisions under this law are given free of charge.\"\n\nThus the statement matches the source: it says decisions under the act are given free of charge. The source states that. So verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\" The source is indeed a section (22 §) that says decisions are given free of charge. So supported.\n\nReturn JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\"\n\nWe have a source: Finnish law Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös. The source text (in Finnish) says: \"Asumistuen hakijalle annetaan kirjallinen päätös ... Tämän lain mukaiset päätökset annetaan maksutta.\" Which translates: \"Decisions under this law are given free of charge.\"\n\nThus the statement matches: It says that decisions under the act are given free of charge. The source indeed says that. So verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\" The source is indeed a section (22 §) that says decisions are given free of charge. So supported, reason: stated.\n\nReturn JSON.",
+                  "reasoning_content": "We need to judge the statement: \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\"\n\nWe have a source: Finnish law \"Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös\" with text (in Finnish) that says: \"Asumistuen hakijalle annetaan kirjallinen päätös ... Tämän lain mukaiset päätökset annetaan maksutta.\" Which translates: \"Decisions under this law are given free of charge.\"\n\nThus the statement matches the source: it says decisions under the act are given free of charge. The source states that. So verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"The section on housing allowance decisions also says that decisions under the act are given free of charge.\" The source is indeed a section (22 §) that says decisions are given free of charge. So supported.\n\nReturn JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246339,
-            "id": "chatcmpl-e01da2ab-28ee-4301-86e0-f807e816804e",
+            "created": 1794941512,
+            "id": "chatcmpl-519a2d6a-bbfd-4699-b6c6-39c9403dc724",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.208713089,
-              "created": 1794246339.4912803,
-              "prompt_time": 0.001375328,
-              "queue_time": 0.02255479499999999,
-              "total_time": 0.23519182205200195
+              "completion_time": 0.107301113,
+              "created": 1794941512.3541517,
+              "prompt_time": 0.007969170000000001,
+              "queue_time": 0.0021761919999999935,
+              "total_time": 0.11926484107971191
             },
             "usage": {
-              "completion_tokens": 222,
+              "completion_tokens": 219,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 201,
+                "reasoning_tokens": 198,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 856,
               "prompt_tokens_details": {
-                "cached_tokens": 768
+                "cached_tokens": 640
               },
-              "total_tokens": 1078
+              "total_tokens": 1075
             }
           },
           "status": 200
@@ -1755,39 +1755,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Haen Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\"\n\nWe have one source: the text from law (Laki yleisestä asumistuesta (938/2014), 34 § Muutoksenhakuoikeus) which includes several statements.\n\nWe need to see if the statement is supported by the source.\n\nThe source says (in Finnish): \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\"\n\nThus the statement \"Haen Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\" is essentially the same: \"I am applying for a change to the Kela decision under this law via a written appeal to the Social Security Appeals Board.\"\n\nThe source says that a person dissatisfied with Kela's decision may apply for a change via written appeal to the board. So the statement is supported.\n\nNo values used, no mismatch.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
+                    "reasoning": "We need to judge the statement: \"Haen Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\"\n\nWe have a source: a text from law (Laki yleisestä asumistuesta (938/2014), 34 § Muutoksenhakuoikeus) with a description. Need to see if the statement is supported by the source.\n\nThe source says (in Finnish): \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\" That matches the statement: \"Haen ... muutosta ... kirjallisella valituksella.\" The statement is a request: \"I am applying for a change to the decision of the Kela under this law by written appeal to the Social Security Appeals Board.\" The source says that a person dissatisfied with the decision may apply for a change via written appeal to the board. So the statement is supported.\n\nNo values used. So verdict: supported, reason: stated.\n\nCheck if any nuance: The source also includes other details about appeal to insurance court etc. But the statement only says they are applying for a change via written appeal to the board. That is directly stated. So supported.\n\nThus output JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Haen Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\"\n\nWe have one source: the text from law (Laki yleisestä asumistuesta (938/2014), 34 § Muutoksenhakuoikeus) which includes several statements.\n\nWe need to see if the statement is supported by the source.\n\nThe source says (in Finnish): \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\"\n\nThus the statement \"Haen Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\" is essentially the same: \"I am applying for a change to the Kela decision under this law via a written appeal to the Social Security Appeals Board.\"\n\nThe source says that a person dissatisfied with Kela's decision may apply for a change via written appeal to the board. So the statement is supported.\n\nNo values used, no mismatch.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
+                  "reasoning_content": "We need to judge the statement: \"Haen Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\"\n\nWe have a source: a text from law (Laki yleisestä asumistuesta (938/2014), 34 § Muutoksenhakuoikeus) with a description. Need to see if the statement is supported by the source.\n\nThe source says (in Finnish): \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\" That matches the statement: \"Haen ... muutosta ... kirjallisella valituksella.\" The statement is a request: \"I am applying for a change to the decision of the Kela under this law by written appeal to the Social Security Appeals Board.\" The source says that a person dissatisfied with the decision may apply for a change via written appeal to the board. So the statement is supported.\n\nNo values used. So verdict: supported, reason: stated.\n\nCheck if any nuance: The source also includes other details about appeal to insurance court etc. But the statement only says they are applying for a change via written appeal to the board. That is directly stated. So supported.\n\nThus output JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-c4f0fa67-a457-4fd8-aeed-dc2831927c7b",
+            "created": 1794941556,
+            "id": "chatcmpl-50169561-b86c-4199-827e-7ee50eb22633",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.147199807,
-              "created": 1794246378.1633186,
-              "prompt_time": 0.0018135489999999998,
-              "queue_time": 0.028549898000000018,
-              "total_time": 0.1844923496246338
+              "completion_time": 0.157701735,
+              "created": 1794941556.066218,
+              "prompt_time": 0.005979238,
+              "queue_time": 0.0022313939999999977,
+              "total_time": 0.1676468849182129
             },
             "usage": {
-              "completion_tokens": 299,
+              "completion_tokens": 315,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 278,
+                "reasoning_tokens": 294,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1063,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1362
+              "total_tokens": 1378
             }
           },
           "status": 200
@@ -2006,17 +2006,17 @@
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246332,
-            "id": "chatcmpl-576398ee-644d-4ae7-8a52-8831e9a016bb",
+            "created": 1794941504,
+            "id": "chatcmpl-3cf71fd4-9d5e-42eb-8542-c35f6933e463",
             "model": "raindeer-explain",
             "object": "chat.completion",
             "system_fingerprint": "fp_c2d1b78aae1607885908",
             "time_info": {
-              "completion_time": 5.521361632,
-              "created": 1794246332.0361586,
-              "prompt_time": 0.015899162,
-              "queue_time": 0.002477335000000025,
-              "total_time": 5.543797254562378
+              "completion_time": 5.326601987,
+              "created": 1794941504.9452312,
+              "prompt_time": 0.088548811,
+              "queue_time": 0.036631888999999695,
+              "total_time": 5.455996990203857
             },
             "usage": {
               "completion_tokens": 9513,
@@ -2025,7 +2025,7 @@
               },
               "prompt_tokens": 2245,
               "prompt_tokens_details": {
-                "cached_tokens": 2048,
+                "cached_tokens": 0,
                 "image_tokens": 0
               },
               "total_tokens": 11758
@@ -2122,39 +2122,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella, ja valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 days [decision.appeal.period_days] päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.\"\n\nWe have sources: first source about law 938/2014 §34, which states the right to appeal etc. It mentions appeal procedure but not the deadline. Second source about law 938/2014 §35, which states the appeal letter must be delivered no later than 30 days after the day the person is considered to have received the decision. It also defines when the person is considered to have received the decision (seventh day after posting). So the statement includes both parts: right to appeal to social security board, and deadline \"30 days [decision.appeal.period_days]\". The placeholder [decision.appeal.period_days] presumably is a value from case file; but we don't have case file source. However the statement uses \"30 days [decision.appeal.period_days]\" - the value is \"30 days\". The source says \"30 päivänä\" (30 days). So the value matches. The placeholder name is decision.appeal.period_days, which presumably is the number of days (30). The statement says \"30 days [decision.appeal.period_days]\" which matches.\n\nThus the statement is supported by the sources: the right to appeal to the board, and the deadline of 30 days after receipt. No contradictions. The statement also says \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella\" which matches source §34. The deadline matches source §35. So overall supported.\n\nThus verdict: supported, reason: stated.\n\n",
+                    "reasoning": "We need to judge the statement: \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella, ja valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 days [decision.appeal.period_days] päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.\"\n\nWe have two sources: one about law 938/2014 §34 (Muutoksenhakuoikeus) and another about law 938/2014 §35 (Muutoksenhakuaika). The statement includes two claims:\n\n1. That a person dissatisfied with a decision of Kela under this law may apply for a change to the Social Security Appeals Board (sosiaaliturvan muutoksenhakulautakunta) with a written appeal. This is supported by §34 text: \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\" So that part is directly stated.\n\n2. That the appeal must be delivered to Kela no later than 30 days [decision.appeal.period_days] after the day the person is considered to have received the decision. The source §35 says: \"Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.\" So the period is 30 days. The statement uses placeholder [decision.appeal.period_days] and says \"30 days [decision.appeal.period_days]\". If the case file value matches 30, then it's correct. We don't have the case file source here, but the placeholder indicates the value is from case file. We need to check if the value matches the name. The placeholder is [decision.appeal.period_days]; the statement says \"30 days [decision.appeal.period_days]\". If the case file value is 30, then it's fine. We don't have the case file source, but we can assume it's correct? The instruction: \"A value in the statement comes from the case file and is written as the value followed by its name in brackets\". We need to verify that the value itself is right; check that the statement uses it for what its name says. Since we don't have the case file source, we cannot verify the value. However, the statement includes the value \"30 days\" and the placeholder [decision.appeal.period_days]. The source says 30 days. So if the case file says 30, it's consistent. But we have no source for the case file value. The instruction says judge only from the sources given, never from what you know otherwise. Since we don't have a source for the value, we cannot confirm it's correct. However, the statement's claim about the period is also supported by the statutory source, which says 30 days. The placeholder is just referencing the case file, but the statutory source also says 30 days, so the statement is consistent with the source. The value is correct as per the law, but we cannot verify the case file value. The instruction: \"A value in the statement comes from the case file and is written as the value followed by its name in brackets... The value itself is right; check that the statement uses it for what its name says.\" So we need to ensure that the value matches the name. The name is decision.appeal.period_days, which presumably is the number of days for appeal. The value \"30 days\" matches that. So it's fine.\n\nThus both parts are supported by the sources. Verdict: supported, reason: stated.\n\n",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella, ja valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 days [decision.appeal.period_days] päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.\"\n\nWe have sources: first source about law 938/2014 §34, which states the right to appeal etc. It mentions appeal procedure but not the deadline. Second source about law 938/2014 §35, which states the appeal letter must be delivered no later than 30 days after the day the person is considered to have received the decision. It also defines when the person is considered to have received the decision (seventh day after posting). So the statement includes both parts: right to appeal to social security board, and deadline \"30 days [decision.appeal.period_days]\". The placeholder [decision.appeal.period_days] presumably is a value from case file; but we don't have case file source. However the statement uses \"30 days [decision.appeal.period_days]\" - the value is \"30 days\". The source says \"30 päivänä\" (30 days). So the value matches. The placeholder name is decision.appeal.period_days, which presumably is the number of days (30). The statement says \"30 days [decision.appeal.period_days]\" which matches.\n\nThus the statement is supported by the sources: the right to appeal to the board, and the deadline of 30 days after receipt. No contradictions. The statement also says \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella\" which matches source §34. The deadline matches source §35. So overall supported.\n\nThus verdict: supported, reason: stated.\n\n",
+                  "reasoning_content": "We need to judge the statement: \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella, ja valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 days [decision.appeal.period_days] päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.\"\n\nWe have two sources: one about law 938/2014 §34 (Muutoksenhakuoikeus) and another about law 938/2014 §35 (Muutoksenhakuaika). The statement includes two claims:\n\n1. That a person dissatisfied with a decision of Kela under this law may apply for a change to the Social Security Appeals Board (sosiaaliturvan muutoksenhakulautakunta) with a written appeal. This is supported by §34 text: \"Kansaneläkelaitoksen tämän lain nojalla antamaan päätökseen tyytymätön saa hakea siihen muutosta sosiaaliturvan muutoksenhakulautakunnalta kirjallisella valituksella.\" So that part is directly stated.\n\n2. That the appeal must be delivered to Kela no later than 30 days [decision.appeal.period_days] after the day the person is considered to have received the decision. The source §35 says: \"Valituskirjelmä on toimitettava Kansaneläkelaitokselle viimeistään 30 päivänä sen päivän jälkeen, jona asianosaisen katsotaan saaneen päätöksestä tiedon.\" So the period is 30 days. The statement uses placeholder [decision.appeal.period_days] and says \"30 days [decision.appeal.period_days]\". If the case file value matches 30, then it's correct. We don't have the case file source here, but the placeholder indicates the value is from case file. We need to check if the value matches the name. The placeholder is [decision.appeal.period_days]; the statement says \"30 days [decision.appeal.period_days]\". If the case file value is 30, then it's fine. We don't have the case file source, but we can assume it's correct? The instruction: \"A value in the statement comes from the case file and is written as the value followed by its name in brackets\". We need to verify that the value itself is right; check that the statement uses it for what its name says. Since we don't have the case file source, we cannot verify the value. However, the statement includes the value \"30 days\" and the placeholder [decision.appeal.period_days]. The source says 30 days. So if the case file says 30, it's consistent. But we have no source for the case file value. The instruction says judge only from the sources given, never from what you know otherwise. Since we don't have a source for the value, we cannot confirm it's correct. However, the statement's claim about the period is also supported by the statutory source, which says 30 days. The placeholder is just referencing the case file, but the statutory source also says 30 days, so the statement is consistent with the source. The value is correct as per the law, but we cannot verify the case file value. The instruction: \"A value in the statement comes from the case file and is written as the value followed by its name in brackets... The value itself is right; check that the statement uses it for what its name says.\" So we need to ensure that the value matches the name. The name is decision.appeal.period_days, which presumably is the number of days for appeal. The value \"30 days\" matches that. So it's fine.\n\nThus both parts are supported by the sources. Verdict: supported, reason: stated.\n\n",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246379,
-            "id": "chatcmpl-74920e4e-478c-44ab-9813-b16aa25b2961",
+            "created": 1794941556,
+            "id": "chatcmpl-4553d9aa-2556-4ad8-8621-f87947add75a",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.215681617,
-              "created": 1794246379.1249216,
-              "prompt_time": 0.009466364,
-              "queue_time": 0.027905720000000023,
-              "total_time": 0.2609741687774658
+              "completion_time": 0.387013975,
+              "created": 1794941556.6109385,
+              "prompt_time": 0.001994117,
+              "queue_time": 0.026661923999999948,
+              "total_time": 0.4225339889526367
             },
             "usage": {
-              "completion_tokens": 462,
+              "completion_tokens": 835,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 441,
+                "reasoning_tokens": 814,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1254,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1716
+              "total_tokens": 2089
             }
           },
           "status": 200
@@ -2248,39 +2248,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Asumistukea haetaan Kansaneläkelaitokselta, ja asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\"\n\nWe have two sources:\n\nSource 1: Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen: says \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nSource 2: Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös: says \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThe statement claims two things: (1) Asumistukea haetaan Kansaneläkelaitokselta. (2) Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\n\nSource 1 supports (1). Source 2 supports (2) but also says decisions are given for many outcomes, not only myöntämisestä. The statement says \"kirjallinen päätös asumistuen myöntämisestä\" which is a subset of what source says (it also includes other decisions). The statement is accurate that a written decision is given for granting. The source says that a written decision is given for granting, rejecting, etc. So the statement that a written decision is given for granting is supported. It does not claim exclusivity, just says \"annetaan kirjallinen päätös ... myöntämisestä\". That's true per source. So both parts are supported.\n\nThus verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"ja asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\" Source says decisions are given for granting, rejecting, etc. So it does state that a written decision is given for granting. So yes.\n\nThus answer JSON.",
+                    "reasoning": "We need to judge the statement: \"Asumistukea haetaan Kansaneläkelaitokselta, ja asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\"\n\nWe have two sources:\n\n1. Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen: says \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\n2. Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös: says \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThe statement claims two things: (a) Asumistukea haetaan Kansaneläkelaitokselta. (b) Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\n\nSource 1 supports (a). Source 2 supports (b) but also includes more details (decision also for other outcomes). The statement says \"kirjallinen päätös ... myöntämisestä\" which is included in source 2 (it says decision is given for myöntämisestä among others). So both parts are supported.\n\nThus verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"kirjallinen päätös ... myöntämisestä\" (only myöntämisestä). Source says decision is given for myöntämisestä, hylkäämisestä, etc. So the statement is not contradictory; it's a subset of what's stated. So it's supported.\n\nThus output JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Asumistukea haetaan Kansaneläkelaitokselta, ja asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\"\n\nWe have two sources:\n\nSource 1: Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen: says \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nSource 2: Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös: says \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThe statement claims two things: (1) Asumistukea haetaan Kansaneläkelaitokselta. (2) Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\n\nSource 1 supports (1). Source 2 supports (2) but also says decisions are given for many outcomes, not only myöntämisestä. The statement says \"kirjallinen päätös asumistuen myöntämisestä\" which is a subset of what source says (it also includes other decisions). The statement is accurate that a written decision is given for granting. The source says that a written decision is given for granting, rejecting, etc. So the statement that a written decision is given for granting is supported. It does not claim exclusivity, just says \"annetaan kirjallinen päätös ... myöntämisestä\". That's true per source. So both parts are supported.\n\nThus verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"ja asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\" Source says decisions are given for granting, rejecting, etc. So it does state that a written decision is given for granting. So yes.\n\nThus answer JSON.",
+                  "reasoning_content": "We need to judge the statement: \"Asumistukea haetaan Kansaneläkelaitokselta, ja asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\"\n\nWe have two sources:\n\n1. Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen: says \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\n2. Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös: says \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThe statement claims two things: (a) Asumistukea haetaan Kansaneläkelaitokselta. (b) Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä.\n\nSource 1 supports (a). Source 2 supports (b) but also includes more details (decision also for other outcomes). The statement says \"kirjallinen päätös ... myöntämisestä\" which is included in source 2 (it says decision is given for myöntämisestä among others). So both parts are supported.\n\nThus verdict: supported, reason: stated.\n\nCheck if any nuance: The statement says \"kirjallinen päätös ... myöntämisestä\" (only myöntämisestä). Source says decision is given for myöntämisestä, hylkäämisestä, etc. So the statement is not contradictory; it's a subset of what's stated. So it's supported.\n\nThus output JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-dec86e2d-7c7e-4f4d-a932-a0b923a621bd",
+            "created": 1794941556,
+            "id": "chatcmpl-d39a70bf-fbf5-4ba9-b30b-97750955a7ad",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.220842498,
-              "created": 1794246378.7529154,
-              "prompt_time": 0.001697788,
-              "queue_time": 0.026989394,
-              "total_time": 0.25322604179382324
+              "completion_time": 0.176382153,
+              "created": 1794941556.5396397,
+              "prompt_time": 0.022113585,
+              "queue_time": 0.0023726599999999987,
+              "total_time": 0.2105545997619629
             },
             "usage": {
-              "completion_tokens": 524,
+              "completion_tokens": 456,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 503,
+                "reasoning_tokens": 435,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 942,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1466
+              "total_tokens": 1398
             }
           },
           "status": 200
@@ -2374,39 +2374,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We have statement: \"Valitus on toimitettava Kansaneläkelaitokselle mennessä 2026-10-23 [deadline.due_date]\"\n\nWe need to check against sources. The source is a JSON case file (ref-1). It includes a deadlines array with an entry: due date value \"2026-10-23\". The statement says the appeal must be delivered to Kela by that date. The source includes \"appeal\": {\"type\":\"appeal\",\"recipient\":\"Kela, PL 10, 00056 KELA\",\"period_days\":30}. So the statement matches: the due date is 2026-10-23, and the recipient is Kela. The statement says \"Kansaneläkelaitokselle\" which is Kela. So the statement is supported by the source.\n\nCheck value usage: \"2026-10-23 [deadline.due_date]\" matches the due date in the deadline entry. So correct.\n\nThus verdict: supported, reason: stated.\n\n",
+                    "reasoning": "We have statement: \"Valitus on toimitettava Kansaneläkelaitokselle mennessä 2026-10-23 [deadline.due_date]\"\n\nWe need to check against sources. The source is JSON case file (ref-1). It includes deadlines array with an entry: kind \"deadline\", deadline_kind \"appeal\", due value \"2026-10-23\". So the statement says the appeal must be delivered to Kela by that date. The source includes appeal recipient \"Kela, PL 10, 00056 KELA\". So statement matches: deadline date matches, and recipient is Kela. The statement says \"Valitus on toimitettava Kansaneläkelaitokselle mennessä 2026-10-23\". That is consistent with source: appeal recipient is Kela, deadline due date is 2026-10-23. So it's supported.\n\nCheck for any nuance: The source says \"deadline_kind\": \"appeal\". So it's indeed the appeal deadline. The statement says \"mennessä 2026-10-23\". That's correct. No extra condition. So verdict supported, reason stated.\n\nThus output JSON.",
                     "refusal": null
                   },
-                  "reasoning_content": "We have statement: \"Valitus on toimitettava Kansaneläkelaitokselle mennessä 2026-10-23 [deadline.due_date]\"\n\nWe need to check against sources. The source is a JSON case file (ref-1). It includes a deadlines array with an entry: due date value \"2026-10-23\". The statement says the appeal must be delivered to Kela by that date. The source includes \"appeal\": {\"type\":\"appeal\",\"recipient\":\"Kela, PL 10, 00056 KELA\",\"period_days\":30}. So the statement matches: the due date is 2026-10-23, and the recipient is Kela. The statement says \"Kansaneläkelaitokselle\" which is Kela. So the statement is supported by the source.\n\nCheck value usage: \"2026-10-23 [deadline.due_date]\" matches the due date in the deadline entry. So correct.\n\nThus verdict: supported, reason: stated.\n\n",
+                  "reasoning_content": "We have statement: \"Valitus on toimitettava Kansaneläkelaitokselle mennessä 2026-10-23 [deadline.due_date]\"\n\nWe need to check against sources. The source is JSON case file (ref-1). It includes deadlines array with an entry: kind \"deadline\", deadline_kind \"appeal\", due value \"2026-10-23\". So the statement says the appeal must be delivered to Kela by that date. The source includes appeal recipient \"Kela, PL 10, 00056 KELA\". So statement matches: deadline date matches, and recipient is Kela. The statement says \"Valitus on toimitettava Kansaneläkelaitokselle mennessä 2026-10-23\". That is consistent with source: appeal recipient is Kela, deadline due date is 2026-10-23. So it's supported.\n\nCheck for any nuance: The source says \"deadline_kind\": \"appeal\". So it's indeed the appeal deadline. The statement says \"mennessä 2026-10-23\". That's correct. No extra condition. So verdict supported, reason stated.\n\nThus output JSON.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-acd1b9c5-078c-48a1-9207-aee05ae0fc52",
+            "created": 1794941556,
+            "id": "chatcmpl-44671bd2-0184-48c5-a89c-82820818d357",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.106415442,
-              "created": 1794246378.7146208,
-              "prompt_time": 0.077579994,
-              "queue_time": 0.0019235849999999916,
-              "total_time": 0.19016313552856445
+              "completion_time": 0.130748939,
+              "created": 1794941556.526095,
+              "prompt_time": 0.001900403,
+              "queue_time": 0.03122709800000001,
+              "total_time": 0.17431402206420898
             },
             "usage": {
-              "completion_tokens": 231,
+              "completion_tokens": 261,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 210,
+                "reasoning_tokens": 240,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1527,
               "prompt_tokens_details": {
                 "cached_tokens": 640
               },
-              "total_tokens": 1758
+              "total_tokens": 1788
             }
           },
           "status": 200
@@ -2496,39 +2496,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"You can appeal to Kela within 30 days [decision.appeal.period_days] days.\"\n\nWe have source JSON with field \"appeal\": {\"type\":\"appeal\",\"recipient\":\"Kela, PL 10, 00056 KELA\",\"period_days\":30}. So the value 30 matches period_days. The statement says you can appeal within 30 days. That is directly supported by source. No extra condition. So verdict supported, reason stated.\n\nCheck if any nuance: The statement includes \"[decision.appeal.period_days]\" which is 30. The source indeed has period_days:30. So correct.\n\nThus answer.",
+                    "reasoning": "We need to judge the statement: \"You can appeal to Kela within 30 days [decision.appeal.period_days] days.\"\n\nWe have source JSON with field \"appeal\": {\"type\":\"appeal\",\"recipient\":\"Kela, PL 10, 00056 KELA\",\"period_days\":30}. So the value 30 matches period_days. The statement says \"within 30 days\". That aligns with the source. No contradictory info. So it's supported. Reason: stated.\n\nThus output JSON with verdict supported, reason stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"You can appeal to Kela within 30 days [decision.appeal.period_days] days.\"\n\nWe have source JSON with field \"appeal\": {\"type\":\"appeal\",\"recipient\":\"Kela, PL 10, 00056 KELA\",\"period_days\":30}. So the value 30 matches period_days. The statement says you can appeal within 30 days. That is directly supported by source. No extra condition. So verdict supported, reason stated.\n\nCheck if any nuance: The statement includes \"[decision.appeal.period_days]\" which is 30. The source indeed has period_days:30. So correct.\n\nThus answer.",
+                  "reasoning_content": "We need to judge the statement: \"You can appeal to Kela within 30 days [decision.appeal.period_days] days.\"\n\nWe have source JSON with field \"appeal\": {\"type\":\"appeal\",\"recipient\":\"Kela, PL 10, 00056 KELA\",\"period_days\":30}. So the value 30 matches period_days. The statement says \"within 30 days\". That aligns with the source. No contradictory info. So it's supported. Reason: stated.\n\nThus output JSON with verdict supported, reason stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-e537af21-9860-4817-a452-3c21b6cdc5c6",
+            "created": 1794941511,
+            "id": "chatcmpl-ab20433f-46fc-471f-9c34-724d49d6a476",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.162944953,
-              "created": 1794246338.5310278,
-              "prompt_time": 0.001369268,
-              "queue_time": 0.021501839999999994,
-              "total_time": 0.19180941581726074
+              "completion_time": 0.060567499,
+              "created": 1794941511.2565653,
+              "prompt_time": 0.001743369,
+              "queue_time": 0.08572766200000001,
+              "total_time": 0.1525568962097168
             },
             "usage": {
-              "completion_tokens": 159,
+              "completion_tokens": 131,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 138,
+                "reasoning_tokens": 110,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1114,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 0
               },
-              "total_tokens": 1273
+              "total_tokens": 1245
             }
           },
           "status": 200
@@ -2618,39 +2618,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nThe statement says: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nThe source says: \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\" Which translates: \"Housing allowance is applied for from Kela. Kela confirms the procedures and forms needed for the implementation of this law.\"\n\nThus the statement matches the source: it says the section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act. That is exactly what the source says. So verdict: supported, reason: stated.\n\nThus output JSON.",
+                    "reasoning": "We need to judge the statement: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nWe need to see if the statement is supported by the source. The source is Finnish statute section 17, which says: \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\" That translates to: \"Housing allowance is applied for from Kela. Kela confirms the procedures and forms needed for the implementation of this law.\"\n\nThe statement: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nThat matches the source: it says Kela confirms the procedures and forms needed to implement the act. So the statement is supported.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nThe statement says: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nThe source says: \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\" Which translates: \"Housing allowance is applied for from Kela. Kela confirms the procedures and forms needed for the implementation of this law.\"\n\nThus the statement matches the source: it says the section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act. That is exactly what the source says. So verdict: supported, reason: stated.\n\nThus output JSON.",
+                  "reasoning_content": "We need to judge the statement: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nWe have a source: \"Laki yleisestä asumistuesta (938/2014), 17 § Asumistuen hakeminen Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\"\n\nWe need to see if the statement is supported by the source. The source is Finnish statute section 17, which says: \"Asumistukea haetaan Kansaneläkelaitokselta. Kansaneläkelaitos vahvistaa tämän lain toimeenpanossa tarvittavat menettelyt ja lomakkeet.\" That translates to: \"Housing allowance is applied for from Kela. Kela confirms the procedures and forms needed for the implementation of this law.\"\n\nThe statement: \"The section on applying for housing allowance also says that Kela confirms the procedures and forms needed to implement the act.\"\n\nThat matches the source: it says Kela confirms the procedures and forms needed to implement the act. So the statement is supported.\n\nThus verdict: supported, reason: stated.\n\nReturn JSON accordingly.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246339,
-            "id": "chatcmpl-84e96c45-2ca8-4860-9583-74e2e830837a",
+            "created": 1794941512,
+            "id": "chatcmpl-0faf95db-9228-42d0-b953-ab0bdab69d76",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.119428934,
-              "created": 1794246339.3792791,
-              "prompt_time": 0.002402377,
-              "queue_time": 0.002643530000000005,
-              "total_time": 0.1509866714477539
+              "completion_time": 0.117210319,
+              "created": 1794941512.2700913,
+              "prompt_time": 0.001964562,
+              "queue_time": 0.024672697000000007,
+              "total_time": 0.14634919166564941
             },
             "usage": {
-              "completion_tokens": 278,
+              "completion_tokens": 285,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 257,
+                "reasoning_tokens": 264,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 805,
               "prompt_tokens_details": {
-                "cached_tokens": 768
+                "cached_tokens": 640
               },
-              "total_tokens": 1083
+              "total_tokens": 1090
             }
           },
           "status": 200
@@ -2740,39 +2740,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We have statement: \"The decision has a monthly income basis of 1650.00 EUR per month [decision.income_basis_monthly]\"\n\nSource JSON includes \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, ...}. That corresponds to 1650.00 EUR. So statement matches value and name. No extra claims. So verdict supported, reason stated.",
+                    "reasoning": "We need to judge the statement: \"The decision has a monthly income basis of 1650.00 EUR per month [decision.income_basis_monthly]\". The source JSON includes \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, ...}. That corresponds to 1650.00 EUR. The statement says monthly income basis of 1650.00 EUR per month, referencing [decision.income_basis_monthly]. The value matches. So it's supported. Reason: stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We have statement: \"The decision has a monthly income basis of 1650.00 EUR per month [decision.income_basis_monthly]\"\n\nSource JSON includes \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, ...}. That corresponds to 1650.00 EUR. So statement matches value and name. No extra claims. So verdict supported, reason stated.",
+                  "reasoning_content": "We need to judge the statement: \"The decision has a monthly income basis of 1650.00 EUR per month [decision.income_basis_monthly]\". The source JSON includes \"income_basis_monthly\": {\"value\": {\"cents\": 165000, \"currency\": \"EUR\"}, ...}. That corresponds to 1650.00 EUR. The statement says monthly income basis of 1650.00 EUR per month, referencing [decision.income_basis_monthly]. The value matches. So it's supported. Reason: stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-039214a7-f6d3-44e9-836d-bba1a2eb47ec",
+            "created": 1794941510,
+            "id": "chatcmpl-a0b264e8-3ded-4b3d-a456-2b034b48380d",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.052653453,
-              "created": 1794246338.1922443,
-              "prompt_time": 0.003693803,
-              "queue_time": 0.032777720999999996,
-              "total_time": 0.09351444244384766
+              "completion_time": 0.053370229,
+              "created": 1794941510.9755929,
+              "prompt_time": 0.13735834000000002,
+              "queue_time": 0.002310251999999978,
+              "total_time": 0.195939302444458
             },
             "usage": {
-              "completion_tokens": 107,
+              "completion_tokens": 130,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 86,
+                "reasoning_tokens": 109,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1118,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 640
               },
-              "total_tokens": 1225
+              "total_tokens": 1248
             }
           },
           "status": 200
@@ -2862,39 +2862,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR [decision.amount]\"\n\nWe have source JSON with amount 41200 cents = 412.00 EUR, field name amount. So statement says \"I appeal the decision where housing allowance was granted in the amount 412.00 EUR [decision.amount]\". The source indicates amount is 412.00 EUR. The statement is about appealing the decision. The source includes appeal info: type \"appeal\", recipient etc. So the statement that they are appealing the decision is consistent with source (appeal exists). The statement says \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR\". That's true: there is a decision granting housing allowance of that amount. The source shows decision date, amount, etc. So the statement is supported.\n\nCheck for any mismatch: The value 412.00 EUR is correctly matched to decision.amount. So no value mismatch.\n\nThus verdict: supported, reason: stated.\n\n",
+                    "reasoning": "We need to judge the statement: \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR [decision.amount]\"\n\nWe have one source: JSON with amount 41200 cents EUR => 412.00 EUR, field name amount with provenance document. The statement says \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR [decision.amount]\". The value matches the amount. The statement is basically a complaint about the decision where housing allowance is granted with amount 412.00 EUR. The source indicates decision amount is 412.00 EUR. So the statement's factual claim about amount is correct. There's no extra claim beyond that. So it's supported.\n\nThus verdict: supported, reason: stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR [decision.amount]\"\n\nWe have source JSON with amount 41200 cents = 412.00 EUR, field name amount. So statement says \"I appeal the decision where housing allowance was granted in the amount 412.00 EUR [decision.amount]\". The source indicates amount is 412.00 EUR. The statement is about appealing the decision. The source includes appeal info: type \"appeal\", recipient etc. So the statement that they are appealing the decision is consistent with source (appeal exists). The statement says \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR\". That's true: there is a decision granting housing allowance of that amount. The source shows decision date, amount, etc. So the statement is supported.\n\nCheck for any mismatch: The value 412.00 EUR is correctly matched to decision.amount. So no value mismatch.\n\nThus verdict: supported, reason: stated.\n\n",
+                  "reasoning_content": "We need to judge the statement: \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR [decision.amount]\"\n\nWe have one source: JSON with amount 41200 cents EUR => 412.00 EUR, field name amount with provenance document. The statement says \"Valitan päätökseen, jossa asumistuki on myönnetty määrällä 412.00 EUR [decision.amount]\". The value matches the amount. The statement is basically a complaint about the decision where housing allowance is granted with amount 412.00 EUR. The source indicates decision amount is 412.00 EUR. So the statement's factual claim about amount is correct. There's no extra claim beyond that. So it's supported.\n\nThus verdict: supported, reason: stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246378,
-            "id": "chatcmpl-761abfef-0b65-4453-8f7f-67e59f01c3da",
+            "created": 1794941556,
+            "id": "chatcmpl-6d3ef0cf-2a34-4ca6-9d49-244a038b6be9",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.126039866,
-              "created": 1794246378.1664758,
-              "prompt_time": 0.002246419,
-              "queue_time": 0.03599645600000001,
-              "total_time": 0.17635083198547363
+              "completion_time": 0.091045184,
+              "created": 1794941556.068334,
+              "prompt_time": 0.012789119,
+              "queue_time": 0.0021208429999999973,
+              "total_time": 0.10859918594360352
             },
             "usage": {
-              "completion_tokens": 244,
+              "completion_tokens": 185,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 223,
+                "reasoning_tokens": 164,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1132,
               "prompt_tokens_details": {
-                "cached_tokens": 640
+                "cached_tokens": 0
               },
-              "total_tokens": 1376
+              "total_tokens": 1317
             }
           },
           "status": 200
@@ -2984,39 +2984,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to evaluate the statement: \"The decision cites the Act on general housing allowance.\"\n\nWe have sources: a JSON case file (ref-1). It includes legal_basis: [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThe statement says the decision cites the Act on general housing allowance. The source shows legal_basis includes that act (the Finnish name). So the statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\nReturn JSON accordingly.",
+                    "reasoning": "We need to evaluate the statement: \"The decision cites the Act on general housing allowance.\" The sources: we have a JSON case file with legal_basis field containing [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThe statement says the decision cites the Act on general housing allowance. The source shows legal_basis includes citations to that act (the act name in Finnish). So the statement is supported.\n\nWe need to output JSON with verdict \"supported\" and reason \"stated\".",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to evaluate the statement: \"The decision cites the Act on general housing allowance.\"\n\nWe have sources: a JSON case file (ref-1). It includes legal_basis: [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThe statement says the decision cites the Act on general housing allowance. The source shows legal_basis includes that act (the Finnish name). So the statement is supported.\n\nNo value mismatch. So verdict supported, reason stated.\n\nReturn JSON accordingly.",
+                  "reasoning_content": "We need to evaluate the statement: \"The decision cites the Act on general housing allowance.\" The sources: we have a JSON case file with legal_basis field containing [\"Laki yleisestä asumistuesta (938/2014) 17 §\", \"Laki yleisestä asumistuesta (938/2014) 22 §\"].\n\nThe statement says the decision cites the Act on general housing allowance. The source shows legal_basis includes citations to that act (the act name in Finnish). So the statement is supported.\n\nWe need to output JSON with verdict \"supported\" and reason \"stated\".",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246338,
-            "id": "chatcmpl-cac385aa-648b-4b6a-aa89-368963fb0084",
+            "created": 1794941510,
+            "id": "chatcmpl-ff98e967-256a-4cef-974b-ecb08d366721",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.06246621,
-              "created": 1794246338.071576,
-              "prompt_time": 0.002534736,
-              "queue_time": 0.0022634169999999967,
-              "total_time": 0.07375431060791016
+              "completion_time": 0.058419561,
+              "created": 1794941510.8658693,
+              "prompt_time": 0.014490476,
+              "queue_time": 0.0022111230000000023,
+              "total_time": 0.07702374458312988
             },
             "usage": {
-              "completion_tokens": 141,
+              "completion_tokens": 142,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 120,
+                "reasoning_tokens": 121,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 1104,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 0
               },
-              "total_tokens": 1245
+              "total_tokens": 1246
             }
           },
           "status": 200
@@ -3106,39 +3106,39 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge the statement: \"The section on housing allowance decisions in the Act on general housing allowance says that the applicant is given a written decision when housing allowance is granted.\"\n\nSource provided: Finnish law text: Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös. It says: \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThus the source states that the applicant is given a written decision when the allowance is granted (myöntämisestä). So the statement matches: it says \"when housing allowance is granted\". The source says that a written decision is given for granting, rejecting, etc. So the statement is supported.\n\nNo value mismatch. So verdict: supported, reason: stated.\n\n",
+                    "reasoning": "We need to judge the statement: \"The section on housing allowance decisions in the Act on general housing allowance says that the applicant is given a written decision when housing allowance is granted.\"\n\nSource provided: Finnish law text: Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös. It says: \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThus the source states that a written decision is given for granting (myöntämisestä). The statement says that the applicant is given a written decision when housing allowance is granted. That matches. No extra claims. So verdict supported, reason stated.",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge the statement: \"The section on housing allowance decisions in the Act on general housing allowance says that the applicant is given a written decision when housing allowance is granted.\"\n\nSource provided: Finnish law text: Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös. It says: \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThus the source states that the applicant is given a written decision when the allowance is granted (myöntämisestä). So the statement matches: it says \"when housing allowance is granted\". The source says that a written decision is given for granting, rejecting, etc. So the statement is supported.\n\nNo value mismatch. So verdict: supported, reason: stated.\n\n",
+                  "reasoning_content": "We need to judge the statement: \"The section on housing allowance decisions in the Act on general housing allowance says that the applicant is given a written decision when housing allowance is granted.\"\n\nSource provided: Finnish law text: Laki yleisestä asumistuesta (938/2014), 22 § Asumistukea koskeva päätös. It says: \"Asumistuen hakijalle annetaan kirjallinen päätös asumistuen myöntämisestä, hylkäämisestä, tarkistamisesta, lakkauttamisesta ja takaisinperinnästä. Hakijalle on annettava kirjallinen päätös myös silloin, kun asumistuki maksetaan vuokranantajalle 25 §:n 2 momentin perusteella. Tämän lain mukaiset päätökset annetaan maksutta.\"\n\nThus the source states that a written decision is given for granting (myöntämisestä). The statement says that the applicant is given a written decision when housing allowance is granted. That matches. No extra claims. So verdict supported, reason stated.",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794246339,
-            "id": "chatcmpl-422657d2-b9e2-41b5-b97f-5b664c86039f",
+            "created": 1794941512,
+            "id": "chatcmpl-20f6de57-5e66-47fc-aa7d-6287b7acc60d",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.111000852,
-              "created": 1794246339.4063559,
-              "prompt_time": 0.01074164,
-              "queue_time": 0.002178360000000004,
-              "total_time": 0.1258394718170166
+              "completion_time": 0.098635528,
+              "created": 1794941512.177754,
+              "prompt_time": 0.0064313600000000005,
+              "queue_time": 0.004087406000000002,
+              "total_time": 0.11115336418151855
             },
             "usage": {
-              "completion_tokens": 260,
+              "completion_tokens": 237,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 239,
+                "reasoning_tokens": 216,
                 "rejected_prediction_tokens": 0
               },
               "prompt_tokens": 865,
               "prompt_tokens_details": {
-                "cached_tokens": 768
+                "cached_tokens": 640
               },
-              "total_tokens": 1125
+              "total_tokens": 1102
             }
           },
           "status": 200

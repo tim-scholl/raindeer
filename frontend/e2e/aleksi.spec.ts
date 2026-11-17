@@ -22,6 +22,12 @@ import {
 const DECISION =
   "../evals/fixtures/documents/aleksi-housing-allowance-revised.pdf";
 
+// The demo instant (`just demo-up`, ADR-0027), also what `Date` reads while the What if form opens.
+const DEMO_NOW = new Date("2026-10-05T09:00:00+03:00");
+
+// A golden payslip, also replayed from the intake cassettes.
+const PAYSLIP = "../evals/fixtures/documents/aleksi-payslip-2026-09.pdf";
+
 // An agent's answer: replayed on `just demo-up` it comes in seconds; recorded on
 // `just demo-record` the models are live (evals/fixtures/llm/demo/README.md).
 const AGENT_TIMEOUT = 180_000;
@@ -291,7 +297,19 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
       .getByText("TEST Tulot on arvioitu liian suuriksi."),
   ).toBeVisible();
 
-  // Benefits and What if: their views as far as data exists without the rules engine.
+  // A payslip, read by the replayed intake and reviewed: the earned income the What if engine
+  // starts from. Without it a simulation has no baseline and the assistant asks for it instead.
+  await page.getByRole("link", { name: "Documents" }).click();
+  await page.waitForURL(/\/documents$/);
+  await page.getByLabel("Add a document").setInputFiles(PAYSLIP);
+  await page.getByRole("link", { name: /New document|payslip/i }).click();
+  await expect(page.getByRole("heading", { name: "Your review" })).toBeVisible({
+    timeout: 45_000,
+  });
+  await page.getByRole("button", { name: "Send the review" }).click();
+  await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
+
+  // Benefits and What if: their views and, with the payslip, What if with the assistant.
   await page.getByRole("link", { name: "Benefits" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Your benefits" }),
@@ -302,6 +320,91 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     page.getByRole("heading", { level: 1, name: "What if" }),
   ).toBeVisible();
   await check(page);
+
+  // The What if assistant (ADR-0033): a described change answered with the engine's simulation,
+  // then opened in the form of its type with the question's inputs.
+  const panel = page.getByRole("complementary", { name: "Ask what if" });
+  await panel
+    .getByRole("textbox", { name: "Your question" })
+    .fill(
+      "If I got a full-time job at 1,600 euros a month from November for three months?",
+    );
+  await panel.getByRole("button", { name: "Ask", exact: true }).click();
+  const simulation = panel.getByRole("group", { name: "I take a job" });
+  await expect(simulation).toBeVisible({ timeout: AGENT_TIMEOUT });
+  await simulation
+    .getByRole("button", { name: "Show the calculation" })
+    .click();
+  await expect(simulation.getByRole("group", { name: "Result" })).toBeVisible();
+  await checkScreen(
+    page,
+    "assistant's simulation",
+    "11.7-assistant-simulation",
+  );
+  // At 360 px the conversation is a sheet behind a button, a phone's only.
+  for (const colorScheme of ["light", "dark"] as const)
+    await test.step(`assistant sheet, ${colorScheme}, 360 px`, async () => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.getByRole("button", { name: "Ask what if" }).click();
+      await expect(
+        page
+          .getByRole("dialog", { name: "Ask what if" })
+          .getByRole("group", { name: "I take a job" }),
+      ).toBeVisible();
+      await expectNoSeriousViolations(page);
+      await expectNoOverflow(page);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    });
+  await resetMedia(page);
+
+  // The form offers months from the browser's today and the API reckons them from the demo
+  // instant (STATUS, "Later", from 6.14), so `Date` reads the demo instant while the form opens
+  // and is checked. Not Playwright's clock: it fakes the timers too, and TanStack Query then
+  // finds data stamped by a past clock fresh, so the refetch on focus that checkScreen needs
+  // would not happen on the screens after.
+  await page.evaluate((instant) => {
+    const Real = Date;
+    class Pinned extends Real {
+      constructor(...args: unknown[]) {
+        if (args.length === 0) super(instant);
+        else super(...(args as [number]));
+      }
+      static now() {
+        return instant;
+      }
+    }
+    Object.assign(window, { RealDate: Real, Date: Pinned });
+  }, DEMO_NOW.getTime());
+  await simulation.getByRole("button", { name: "Open in the form" }).click();
+  const form = page.getByRole("form", { name: "I take a job" });
+  await expect(form).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "I take a job" }),
+  ).toBeFocused();
+  await expect(
+    page
+      .getByRole("note")
+      .filter({ hasText: "These answers come from your question" }),
+  ).toBeVisible();
+  await expect(
+    form.getByRole("textbox", { name: "Gross pay per month" }),
+  ).toHaveValue("1600");
+  await expect(form.getByRole("combobox", { name: "Start month" })).toHaveValue(
+    "2026-11-01",
+  );
+  await expect(
+    form
+      .getByRole("group", { name: "How long" })
+      .getByRole("radio", { name: "Three months" }),
+  ).toBeChecked();
+  await page.evaluate(() => {
+    Object.assign(window, {
+      Date: (window as never as { RealDate: DateConstructor }).RealDate,
+    });
+  });
+  await checkScreen(page, "assistant's prefilled form", "11.7-assistant-form");
 
   // Timeline leads back to the decision from its appeal deadline. (The letter has two rows, so two
   // decision events, each with its own link, stand above it; task 10.8.)

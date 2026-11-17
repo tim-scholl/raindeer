@@ -468,7 +468,7 @@ Notes:
 - New texts for sign-off (R6): none.
 
 ## Q.6 The assistant in the Aleksi story, recorded for the demo
-Status: todo
+Status: done
 Depends on: Q.5
 Suggested model: sonnet high
 
@@ -486,12 +486,65 @@ Files: `frontend/e2e/aleksi.spec.ts`, `evals/fixtures/llm/demo/api.json`,
 the demo stack doesn't yet replay the What if agent's calls).
 
 Done when:
-- [ ] On `just demo-up` the story passes twice in a row with nothing sent to a model, the
+- [x] On `just demo-up` the story passes twice in a row with nothing sent to a model, the
   assistant's steps included
-- [ ] axe clean at 1280 and 360 px on the assistant's new states in the story
-- [ ] `just lint test` green; the spend before and after in Notes
+- [x] axe clean at 1280 and 360 px on the assistant's new states in the story
+- [x] `just lint test` green; the spend before and after in Notes
 
 Notes:
+- What the story's user has in the file: nothing earned. The first live recording got no
+  simulation: the engine has no earned-income baseline (`income.earned_monthly_gross`, a periodic
+  fact that only a document such as a payslip gives), returned `missing_fact` and the model asked
+  for the wages. So the story now uploads the golden payslip
+  (`aleksi-payslip-2026-09.pdf`, also replayed from the intake cassettes) and sends its review
+  before the Benefits step; a probe confirmed the baseline then exists. Not in the plan; the
+  recording and the replays include the extra intake calls.
+- The story's assistant steps (`aleksi.spec.ts`): the question of D8 ("If I got a full-time job
+  at 1,600 euros a month from November for three months?"), the answer's "I take a job" group, its
+  calculation opened to the "Result" group, "Open in the form" and the form's prefilled values
+  (gross pay 1600, start month 2026-11-01, "Three months"), and the 360 px sheet in both themes.
+  `checkScreen` runs on the simulation (`11.7-assistant-simulation`) and on the form
+  (`11.7-assistant-form`); the sheet's states get axe and the overflow check. With
+  `RAINDEER_SCREENSHOTS=1` those two write screenshots; none were taken, as no text is new.
+- The form's months against the demo clock (the known limitation from 6.14): the form offers
+  months from today's date, the demo's clock is fixed at 2026-10-05 and Playwright's own clock
+  (`page.clock`) fakes timers too, which broke `expectNoMotionOnRefetch` (a stub route slows the
+  request events it counts, and a fixed time makes TanStack's data fresh, so no refetch happens).
+  The story therefore overrides `Date` in the page only while the form opens and restores it
+  before `checkScreen`. The limitation itself is unchanged (STATUS, "Later").
+- `frontend/e2e/support.ts`, `expectNoOverflow`: the What if result's month tables sit in a box
+  that scrolls sideways (WCAG 1.4.10 exempts tables), and at 360 px the assistant's sheet showed
+  them as overflowing. The check now exempts an element only inside a table that sits in such a
+  scrolling box. Reviewer's blocking finding on my first version: it exempted everything in a box
+  with a computed `overflow-x` of `auto`, which `overflow-y: auto` also produces (the chat's
+  thread, sheets, drawers), so almost nothing could fail; narrowed as above, the story passed
+  twice in both projects afterwards.
+- Recorded on 2026-11-18 with `just e2e aleksi --project=default` on `just demo-record` (the
+  recording command in the demo README names the project: a plain `just e2e aleksi` also runs
+  the reduced-motion project, which would be a second live run). One failed run first (no
+  simulation, the missing baseline above), then one that recorded. `api.json`: 20 interactions in
+  `raindeer-scenario` (6), `raindeer-small` (2), `raindeer-explain` (3), `raindeer-verify` (9);
+  `worker.json`: `raindeer-verify` 21, `raindeer-draft` 1, `raindeer-explain` 1. The What if turn:
+  the first `preview_scenario` call was rejected (`replaces_current_job`, a guard answer), the
+  second returned the `take_job` simulation the answer cites.
+- Replays: on `just demo-up` the story passed twice in both Playwright projects, default and
+  reduced-motion, before the reviewer's change and again after it (4 runs of 2 projects). Nothing
+  was sent to a model: the stack replays; the gateway's total is the check (below).
+- R1: the chat, explainer, drafter and `verify_claim` v1 requests are unchanged; the reviewer
+  compared hashes of prompts, tools and `response_format` against the committed cassettes. Only
+  the samples were recorded again.
+- Spend (owner's readings of the gateway's total): 23.5305 USD before, 23.6801 after the first
+  run (0.1496, the one without the simulation), 23.8376 after the recording and the replays
+  (0.1575): **0.3071 USD** of the 0.50 ceiling (the one retry the plan allowed). 3.1624 USD left under 27
+  against Q.7's 1.00 of ceiling.
+- Findings outside the task, parked in STATUS: the redaction over-matches in the What if case-file
+  message (`"unit": "EUR"` becomes `"[NAME]"`, and the municipality fact's id `ref-5` too, so the
+  answer can't cite it; the earlier chat cassette had the same artefact); `answerOnboarding`
+  records the rent as 1 EUR, so the demo's answer says the housing allowance stays at zero (expect
+  that at the demo).
+- Review (`reviewer`): one blocking finding, the overflow check, taken (above); the rest were nits
+  (`window.RealDate` as the stash for the real `Date`, left as it is).
+- New texts for sign-off (R6): none.
 
 ## Q.7 The owner's rating, the gates and the wrap-up
 Status: todo
