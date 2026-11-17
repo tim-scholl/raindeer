@@ -209,8 +209,14 @@ async def _takes_a_job(story: Story) -> UUID:
     assert shown["kind"] == "catalog" and shown["type"] == "take_job"
     (recorded_simulation,) = recorded["simulations"]
     assert shown["inputs"] == recorded_simulation["inputs"]
-    # Every amount the claims show is the simulation's, by its handle.
+    # Every amount the claims show is the simulation's, by its handle. A case claim (v5) holds no
+    # slot, so no amount, and cites the file's facts.
+    assert any(claim.kind.value == "calculation" for claim in answer.claims)
     for claim in answer.claims:
+        if claim.kind.value == "case":
+            assert not any(p.type == "slot" for p in claim.parts)
+            assert {c.type for c in claim.citations} == {"object"}
+            continue
         assert [c.type for c in claim.citations] == ["calculation"]
         assert claim.citations[0].result_id == simulation.id
     preview = await story.post(

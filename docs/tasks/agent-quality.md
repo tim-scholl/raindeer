@@ -127,24 +127,9 @@ Answered by the owner on 2026-11-17, each as recommended:
 
 ## Stale until Q.5
 
-(filled by Q.3 and Q.4 from the failures they see; R4)
-
-From Q.3 (`verify_estimate` v2 and the claim judge's new layout of an estimate change every
-request that judges an estimate; `just test` on 2026-11-17: 16 failed, 8877 passed):
-- `backend/tests/agents/test_agents_estimates_cassettes.py`: every case's replay (e-01 to e-12),
-  e-12's run numbers, and "every case has its cassette and outcome" (e-12 has neither yet)
-- `backend/tests/agents/test_agents_what_if_cassettes.py::test_each_recorded_turn_replays_as_recorded`
-- `backend/tests/integration/test_phase11_flow.py::test_the_what_if_assistant_answers_on_aleksis_file`
-  (a `CassetteMissError` at the estimate step)
-- `just eval what_if` in replay: stops at est-01, the first case whose estimate reaches a judge
-
-From Q.4 (`what_if_answer` v5 and `find_municipality`'s description change every What if answer
-request; `just test` on 2026-11-17: the same 16 failed, 8887 passed, 4 skipped):
-- `test_agents_what_if_cassettes.py` and `test_phase11_flow.py` as above, the flow now missing
-  at its first What if turn (`aleksi-takes-a-job`) rather than at the estimate step
-- `just eval what_if` in replay: every case's answer request misses, from the first case asked
-  (Q.4's lint green; the frontend didn't run after the backend's failures, and Q.4 changes no
-  frontend file)
+Empty: Q.5 recorded the What if cassettes on v5 and every test listed here by Q.3 and Q.4 replays
+(`just test` on 2026-11-17: 8904 passed, 4 skipped); `just eval what_if` replays to its recorded
+outcomes. Q.5's Notes say which two tests were brought up to date and why.
 
 ---
 
@@ -416,7 +401,7 @@ Notes:
   börjar", "de följande månaderna".
 
 ## Q.5 The What if cassettes recorded again
-Status: todo
+Status: done (2026-11-17)
 Depends on: Q.4; owner: present, the spend read
 Suggested model: opus high
 
@@ -431,12 +416,56 @@ Files: `evals/fixtures/llm/what_if/` (`chat/`, `estimates/`, `eval/`), `evals/re
 `evals/golden/what_if/owner-rating.yaml`, the tests of "Stale until Q.5".
 
 Done when:
-- [ ] `just lint test` green with every cassette replaying; "Stale until Q.5" is empty
-- [ ] `just eval what_if` in replay reproduces the recorded outcomes; the four invariants at 1.0
-- [ ] The report states each gate; a red one is listed with its case and cause for Q.7
-- [ ] The rating sheet is written, unrated; the spend before and after in Notes
+- [x] `just lint test` green with every cassette replaying; "Stale until Q.5" is empty
+  (backend 8904 passed, 4 skipped; frontend 689)
+- [x] `just eval what_if` in replay reproduces the recorded outcomes; the four invariants at 1.0
+- [x] The report states each gate; a red one is listed with its case and cause for Q.7 (none red;
+  the owner's rating "not run" until Q.7)
+- [x] The rating sheet is written, unrated; the spend before and after in Notes (20 answers, 77
+  claims, every `rating: null`; 2.0509 USD)
 
 Notes:
+- Opus 5.5, with the owner, 2026-11-17. Plan approved as proposed, with a reading of the
+  gateway's total between the recorders and the eval recording.
+- Recorded once each on `what_if_answer` v5 and `verify_estimate` v2, in the task's order:
+  - `just record-estimates`: 12 cases, e-12's cassette and outcome new. 10 as labelled; e-06 and
+    e-11 kept 2 of 3 against labels that drop them, as in Q.3's live runs. The owner accepted
+    them again as sample variance ("accept, list them"): `test_agents_estimates_cassettes.py`
+    lists them in `ACCEPTED_AGAINST_LABEL` and expects them kept, so a recording that flips them
+    fails the test; their labels stay as their derivations give them.
+  - `just record-what-if`: 7 cases, no failed turn, 6 answers and the tax referral.
+    `aleksi-takes-a-job` now opens with a `case` claim (v5: a case claim has no slot) citing the
+    file's facts, so `test_phase11_flow.py` requires a case claim to hold no slot and cite only
+    objects, every other claim to cite only the simulation, and at least one claim of the
+    simulation.
+  - `just eval what_if --record`: 30 cases, then `just eval what_if --rating-sheet` in replay,
+    which reproduced every outcome and wrote the sheet. The What if examples' test passed, so no
+    example's shape changed and none was rewritten.
+- Against `eval-what-if-2026-11-16` (the report itself holds no comparison): invariants 1.0 →
+  1.0; failed turns 1 → 0 (est-04 answers); engine cases 17/18 → 18/18 (cat-08 calculates);
+  referrals 6/6 → 6/6, in-scope questions referred 0 → 0; estimates shown 2/6 → 4/6 (est-01,
+  est-03, est-04 at 246 €, est-06); statements shown 67 → 87, left out 17 → 9; tool calls 76 →
+  60; model calls 237 → 245; estimated cost of a full recording 1.67 → 1.56 USD. Every measured
+  gate passes; `just eval what_if` exits 0.
+- Reading the report: est-02 and est-05 show no estimate and leave three statements out each:
+  both estimates are dropped by the code checks as `engine_covers` (they name toimeentulotuki,
+  L7/L11), as on 2026-11-16, not a regression. est-06 shows two estimates, 30 €/month and the
+  expected 360 €. The "Owner's rating" section lists the answers changed against the old sheet
+  of 18, written before `--rating-sheet` replaced it; the committed sheet holds 20 answers (the
+  suite's sample), all unrated, and Q.7's `--rewrite-outcomes` rewrites that section.
+- The referral cases' cassettes (out-01 to out-06, `aleksi-tax-on-pay`) were written again
+  with the full runs; their one request kept its hash and its answer is byte for byte the same,
+  only the recording's metadata changed (no new sample, R3).
+- Langfuse wasn't running: the trace exporter's connection errors in the recorders' output are
+  noise, no call failed.
+- Spend (owner's readings of the gateway's total): 21.4796 USD before, 21.9681 after the two
+  recorders (0.4885), 23.5305 after the eval (1.5624): **2.0509 USD** of the 3.00 ceiling. 3.4695
+  USD left under 27 against Q.6's and Q.7's 1.50 of ceilings.
+- Review (`reviewer`): nothing blocking; R1 holds (no cassette outside `what_if/` and no source
+  file changed), R2/R3 hold, no secret or personal data in the 55 new or changed files. Taken:
+  the comparison, the stale list, the spend and how to read the report into these Notes; the flow
+  test's "at least one claim of the simulation". Left: the referral cassettes as they are (above).
+- New texts for sign-off (R6): none.
 
 ## Q.6 The assistant in the Aleksi story, recorded for the demo
 Status: todo

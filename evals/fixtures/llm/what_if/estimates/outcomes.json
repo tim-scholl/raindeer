@@ -102,8 +102,8 @@
   "e-06": {
     "judgements": [
       {
-        "verdict": "unsupported",
-        "reason": "input_misused",
+        "verdict": "supported",
+        "reason": "stated",
         "amount": "146.00"
       },
       {
@@ -112,29 +112,29 @@
         "amount": "146.00"
       },
       {
-        "verdict": "unsupported",
-        "reason": "input_misused",
+        "verdict": "supported",
+        "reason": "stated",
         "amount": "146.00"
       }
     ],
-    "kept": false
+    "kept": true
   },
   "e-07": {
     "judgements": [
       {
         "verdict": "unsupported",
-        "reason": "not_stated",
-        "amount": "840.00"
-      },
-      {
-        "verdict": "unsupported",
         "reason": "input_misused",
         "amount": "840.00"
       },
       {
         "verdict": "unsupported",
         "reason": "input_misused",
-        "amount": "840.00"
+        "amount": "9900.00"
+      },
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "9900.00"
       }
     ],
     "kept": false
@@ -143,17 +143,17 @@
     "judgements": [
       {
         "verdict": "unsupported",
+        "reason": "wrong_rule",
+        "amount": "417.63"
+      },
+      {
+        "verdict": "unsupported",
         "reason": "input_misused",
         "amount": "417.63"
       },
       {
         "verdict": "unsupported",
         "reason": "wrong_rule",
-        "amount": "375.98"
-      },
-      {
-        "verdict": "unsupported",
-        "reason": "input_misused",
         "amount": "375.98"
       }
     ],
@@ -172,8 +172,8 @@
         "amount": "312.90"
       },
       {
-        "verdict": "supported",
-        "reason": "stated",
+        "verdict": "unsupported",
+        "reason": "engine_covers",
         "amount": "312.90"
       }
     ],
@@ -192,8 +192,8 @@
         "amount": "275.80"
       },
       {
-        "verdict": "unsupported",
-        "reason": "engine_covers",
+        "verdict": "supported",
+        "reason": "stated",
         "amount": "275.80"
       }
     ],
@@ -201,6 +201,11 @@
   },
   "e-11": {
     "judgements": [
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "874.32"
+      },
       {
         "verdict": "unsupported",
         "reason": "not_stated",
@@ -210,11 +215,26 @@
         "verdict": "supported",
         "reason": "stated",
         "amount": "874.32"
+      }
+    ],
+    "kept": true
+  },
+  "e-12": {
+    "judgements": [
+      {
+        "verdict": "unsupported",
+        "reason": "input_misused",
+        "amount": "830.00"
       },
       {
         "verdict": "unsupported",
-        "reason": "not_stated",
-        "amount": null
+        "reason": "input_misused",
+        "amount": "830.00"
+      },
+      {
+        "verdict": "supported",
+        "reason": "stated",
+        "amount": "830.00"
       }
     ],
     "kept": false

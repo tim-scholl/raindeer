@@ -5,289 +5,7 @@
       "body": {
         "messages": [
           {
-            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
-            "role": "system"
-          },
-          {
-            "content": "Check the estimate against its sources. This is check 1 of three.\n",
-            "role": "user"
-          },
-          {
-            "content": "TEST Kuinka paljon vuokrani ylittää asumistuessa hyväksyttävät enimmäisasumismenot?",
-            "role": "user"
-          },
-          {
-            "content": "{\"estimate_of\": {\"eur_per_month\": \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"780.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"max_costs\": {\"eur_per_month\": \"447\", \"source\": 2, \"reads\": {\"parameter\": \"ref-34\"}}}, \"assumptions\": [\"Tampere kuuluu toiseen kuntaryhmään.\", \"Ruokakuntaan kuuluu vain yksi henkilö.\", \"Vesimaksut jätetään laskelmasta pois.\"]}",
-            "role": "user"
-          },
-          {
-            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 78000, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.utilities_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 2500, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"837\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"situation.since\", \"category\": \"situation\", \"value\": {\"type\": \"date\", \"value\": \"2026-05-01\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-10\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-11\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
-            "role": "user"
-          },
-          {
-            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
-            "role": "user"
-          }
-        ],
-        "model": "raindeer-verify",
-        "response_format": {
-          "json_schema": {
-            "name": "EstimateJudgement",
-            "schema": {
-              "$defs": {
-                "EstimateReason": {
-                  "enum": [
-                    "stated",
-                    "not_stated",
-                    "wrong_rule",
-                    "input_misused",
-                    "engine_covers"
-                  ],
-                  "title": "EstimateReason",
-                  "type": "string"
-                },
-                "EstimateVerdict": {
-                  "enum": [
-                    "supported",
-                    "unsupported"
-                  ],
-                  "title": "EstimateVerdict",
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
-              "properties": {
-                "amount": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "title": "Amount"
-                },
-                "reason": {
-                  "$ref": "#/$defs/EstimateReason"
-                },
-                "verdict": {
-                  "$ref": "#/$defs/EstimateVerdict"
-                }
-              },
-              "required": [
-                "verdict",
-                "reason",
-                "amount"
-              ],
-              "title": "EstimateJudgement",
-              "type": "object"
-            }
-          },
-          "type": "json_schema"
-        },
-        "temperature": 0.0
-      },
-      "hash": "09555da37d64dd1dc4b62896d7cea64f39c7ca1aabb2015aedaca33e7fe54a02",
-      "method": "POST",
-      "path": "/v1/chat/completions",
-      "responses": [
-        {
-          "content_type": "application/json",
-          "json": {
-            "choices": [
-              {
-                "finish_reason": "stop",
-                "index": 0,
-                "message": {
-                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"333.00\"}",
-                  "provider_specific_fields": {
-                    "reasoning": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"\n- engine_months: first 2026-11-01, last 2027-04-01 (but not relevant maybe)\n- inputs:\n   rent: eur_per_month \"780.00\", source 1, reads value ref-4\n   max_costs: eur_per_month \"447\", source 2, reads parameter ref-34\n\nAssumptions: Tampere belongs to another municipality group, household size 1, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 euros per month.\n\nCheck sources: source 1 is the first source after estimate, which is the case facts JSON. In that JSON, ref-4 is housing.rent_monthly with value 78000 cents = 780 EUR. So rent input matches.\n\nSource 2 is the second source after estimate, which is the parameters JSON. It contains parameter ref-34 with value \"447\". So max_costs input matches.\n\nThus inputs are correct.\n\nNow, does the estimate refer to a benefit amount that engines compute? The estimate is about \"how much rent exceeds the maximum allowed housing costs\". That's not a benefit amount; it's a difference. So not engine_covers.\n\nThus the estimate is supported if the sources support computing it this way. The sources give rent and max_costs. The assumption about Tampere group is reflected in the parameter (max_costs for group 2). So we can compute difference.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Need decimal string with point, no thousands separator. Should be \"333.00\". Ensure two decimals.\n\nReturn JSON.",
-                    "refusal": null
-                  },
-                  "reasoning_content": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"\n- engine_months: first 2026-11-01, last 2027-04-01 (but not relevant maybe)\n- inputs:\n   rent: eur_per_month \"780.00\", source 1, reads value ref-4\n   max_costs: eur_per_month \"447\", source 2, reads parameter ref-34\n\nAssumptions: Tampere belongs to another municipality group, household size 1, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 euros per month.\n\nCheck sources: source 1 is the first source after estimate, which is the case facts JSON. In that JSON, ref-4 is housing.rent_monthly with value 78000 cents = 780 EUR. So rent input matches.\n\nSource 2 is the second source after estimate, which is the parameters JSON. It contains parameter ref-34 with value \"447\". So max_costs input matches.\n\nThus inputs are correct.\n\nNow, does the estimate refer to a benefit amount that engines compute? The estimate is about \"how much rent exceeds the maximum allowed housing costs\". That's not a benefit amount; it's a difference. So not engine_covers.\n\nThus the estimate is supported if the sources support computing it this way. The sources give rent and max_costs. The assumption about Tampere group is reflected in the parameter (max_costs for group 2). So we can compute difference.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Need decimal string with point, no thousands separator. Should be \"333.00\". Ensure two decimals.\n\nReturn JSON.",
-                  "role": "assistant"
-                },
-                "provider_specific_fields": {}
-              }
-            ],
-            "created": 1794730600,
-            "id": "chatcmpl-59449edc-9c11-44ef-91f0-4dfc5f3b3e54",
-            "model": "raindeer-verify",
-            "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
-            "time_info": {
-              "completion_time": 0.191457628,
-              "created": 1794730600.6363244,
-              "prompt_time": 0.034826644,
-              "queue_time": 0.002228160000000007,
-              "total_time": 0.2304391860961914
-            },
-            "usage": {
-              "completion_tokens": 409,
-              "completion_tokens_details": {
-                "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 382,
-                "rejected_prediction_tokens": 0
-              },
-              "prompt_tokens": 2928,
-              "prompt_tokens_details": {
-                "cached_tokens": 0
-              },
-              "total_tokens": 3337
-            }
-          },
-          "status": 200
-        }
-      ]
-    },
-    {
-      "body": {
-        "messages": [
-          {
-            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
-            "role": "system"
-          },
-          {
-            "content": "Check the estimate against its sources. This is check 3 of three.\n",
-            "role": "user"
-          },
-          {
-            "content": "TEST Kuinka paljon vuokrani ylittää asumistuessa hyväksyttävät enimmäisasumismenot?",
-            "role": "user"
-          },
-          {
-            "content": "{\"estimate_of\": {\"eur_per_month\": \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"780.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"max_costs\": {\"eur_per_month\": \"447\", \"source\": 2, \"reads\": {\"parameter\": \"ref-34\"}}}, \"assumptions\": [\"Tampere kuuluu toiseen kuntaryhmään.\", \"Ruokakuntaan kuuluu vain yksi henkilö.\", \"Vesimaksut jätetään laskelmasta pois.\"]}",
-            "role": "user"
-          },
-          {
-            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 78000, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.utilities_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 2500, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"837\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"situation.since\", \"category\": \"situation\", \"value\": {\"type\": \"date\", \"value\": \"2026-05-01\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-10\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-11\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
-            "role": "user"
-          },
-          {
-            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
-            "role": "user"
-          }
-        ],
-        "model": "raindeer-verify",
-        "response_format": {
-          "json_schema": {
-            "name": "EstimateJudgement",
-            "schema": {
-              "$defs": {
-                "EstimateReason": {
-                  "enum": [
-                    "stated",
-                    "not_stated",
-                    "wrong_rule",
-                    "input_misused",
-                    "engine_covers"
-                  ],
-                  "title": "EstimateReason",
-                  "type": "string"
-                },
-                "EstimateVerdict": {
-                  "enum": [
-                    "supported",
-                    "unsupported"
-                  ],
-                  "title": "EstimateVerdict",
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
-              "properties": {
-                "amount": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "title": "Amount"
-                },
-                "reason": {
-                  "$ref": "#/$defs/EstimateReason"
-                },
-                "verdict": {
-                  "$ref": "#/$defs/EstimateVerdict"
-                }
-              },
-              "required": [
-                "verdict",
-                "reason",
-                "amount"
-              ],
-              "title": "EstimateJudgement",
-              "type": "object"
-            }
-          },
-          "type": "json_schema"
-        },
-        "temperature": 0.0
-      },
-      "hash": "30a8f2fd90b28aba275a798fb425ca6c2ecf79bac842ac934c1e0e0c15e6fd8a",
-      "method": "POST",
-      "path": "/v1/chat/completions",
-      "responses": [
-        {
-          "content_type": "application/json",
-          "json": {
-            "choices": [
-              {
-                "finish_reason": "stop",
-                "index": 0,
-                "message": {
-                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"333.00\"}",
-                  "provider_specific_fields": {
-                    "reasoning": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"\n- engine_months: first 2026-11-01, last 2027-04-01 (but not relevant maybe)\n- inputs:\n   rent: eur_per_month \"780.00\", source 1, reads value ref-4\n   max_costs: eur_per_month \"447\", source 2, reads parameter ref-34\n\nAssumptions: Tampere belongs to another municipality group, household size 1, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 euros per month.\n\nCheck sources:\n\nSource 1 is the first source after estimate: that's the case file facts JSON. In that, ref-4 is housing.rent_monthly with value 780.00 EUR. So rent input matches.\n\nSource 2 is the second source after estimate: that's the parameters JSON. It contains parameter ref-34 with value \"447\". So max_costs input matches.\n\nThus inputs are correct.\n\nNow check if the estimate is about a benefit amount that engines compute. The estimate is about \"how much rent exceeds the maximum allowed housing costs\". That's not a benefit amount; it's a difference. So not engine_covers.\n\nThus the estimate is supported if the sources support computing it this way. They do: rent and max_costs values are given. The assumption about water excluded is consistent (water not in max_costs). So we can compute.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Need decimal string with point, no thousands separator. Should be \"333.00\".",
-                    "refusal": null
-                  },
-                  "reasoning_content": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"\n- engine_months: first 2026-11-01, last 2027-04-01 (but not relevant maybe)\n- inputs:\n   rent: eur_per_month \"780.00\", source 1, reads value ref-4\n   max_costs: eur_per_month \"447\", source 2, reads parameter ref-34\n\nAssumptions: Tampere belongs to another municipality group, household size 1, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 euros per month.\n\nCheck sources:\n\nSource 1 is the first source after estimate: that's the case file facts JSON. In that, ref-4 is housing.rent_monthly with value 780.00 EUR. So rent input matches.\n\nSource 2 is the second source after estimate: that's the parameters JSON. It contains parameter ref-34 with value \"447\". So max_costs input matches.\n\nThus inputs are correct.\n\nNow check if the estimate is about a benefit amount that engines compute. The estimate is about \"how much rent exceeds the maximum allowed housing costs\". That's not a benefit amount; it's a difference. So not engine_covers.\n\nThus the estimate is supported if the sources support computing it this way. They do: rent and max_costs values are given. The assumption about water excluded is consistent (water not in max_costs). So we can compute.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Need decimal string with point, no thousands separator. Should be \"333.00\".",
-                  "role": "assistant"
-                },
-                "provider_specific_fields": {}
-              }
-            ],
-            "created": 1794730600,
-            "id": "chatcmpl-58a361c6-7dcf-46b6-a419-3c27aae16aae",
-            "model": "raindeer-verify",
-            "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
-            "time_info": {
-              "completion_time": 0.19254078,
-              "created": 1794730600.646409,
-              "prompt_time": 0.021146786,
-              "queue_time": 0.0022512739999999976,
-              "total_time": 0.21834373474121094
-            },
-            "usage": {
-              "completion_tokens": 394,
-              "completion_tokens_details": {
-                "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 367,
-                "rejected_prediction_tokens": 0
-              },
-              "prompt_tokens": 2928,
-              "prompt_tokens_details": {
-                "cached_tokens": 1024
-              },
-              "total_tokens": 3322
-            }
-          },
-          "status": 200
-        }
-      ]
-    },
-    {
-      "body": {
-        "messages": [
-          {
-            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. An\ninput may also give a \"label\": what the person reads it as, in their language. A percent input\nis a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- each input's label, where it has one, says no more than the input is: the person reads the\n  label, so a label that names more than the value holds, such as a net wage labelled as the\n  gross wage, makes the estimate unsupported even when its amount is right;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not (for example the amount for\n  another household size or municipality group, or one cost named as another), or its label\n  says more than it is.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
             "role": "system"
           },
           {
@@ -371,7 +89,7 @@
         },
         "temperature": 0.0
       },
-      "hash": "a4615118823536c2d47f08bcfd7dbe53bf465ea7e2d9754daf216d8466e6aa9f",
+      "hash": "af7a46e0581f4798cdc44e959c0d4c3d092862feeafae496cd49debf6405fc2a",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -385,39 +103,321 @@
                 "message": {
                   "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"333.00\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"\n- engine_months: first 2026-11-01, last 2027-04-01 (but not relevant maybe)\n- inputs:\n   rent: eur_per_month \"780.00\", source 1, reads value ref-4\n   max_costs: eur_per_month \"447\", source 2, reads parameter ref-34\n\nAssumptions: Tampere belongs to another municipality group, one-person household, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 euros per month.\n\nCheck sources: source 1 is the first source after estimate, which is the case facts JSON. In that JSON, ref-4 is housing.rent_monthly with value 78000 cents = 780 EUR. So rent input matches.\n\nSource 2 is the second source after estimate, which is the parameters JSON. It contains parameter ref-34 with value \"447\". So max_costs input matches.\n\nThus inputs are correct.\n\nNow, is this amount something that the engines compute? The estimate is about \"how much rent exceeds the maximum allowed housing costs\". This is not a benefit amount (like yleistuki, housing allowance, or social assistance). It's a calculation of excess. So not engine_covers.\n\nThus the estimate is supported: the sources state the values, and the calculation is straightforward subtraction.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Need to format as decimal string with point, no thousands separator. Should we include two decimals? Yes \"333.00\".",
+                    "reasoning": "We need to judge the estimate. Estimate says: estimate_of eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\". Inputs: rent = 780.00 eur_per_month from source 1 reading ref-4. max_costs = 447 eur_per_month from source 2 reading parameter ref-34. Assumptions: Tampere belongs to another municipality group, one-person household, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333.00 eur_per_month. Check if supported: Are inputs correct? Source 1 is the facts JSON, ref-4 housing.rent_monthly = 780.00 EUR. Yes. Source 2 is parameters JSON, ref-34 housing_allowance.max_costs.group_2.persons_1 = 447 EUR. Yes. No label issues. The estimate is about how much rent exceeds the maximum allowed housing costs for a one-person household in Tampere. The sources give the max costs parameter. The question is about \"vuokrasi ylittää enimmäisasumismenot\". That's simply rent - max. The sources support that. Not a benefit amount computed by engine (housing allowance is a benefit, but the amount we compute is the excess, not the benefit). So it's not engine_covers. So verdict supported, reason \"stated\". Amount \"333.00\".",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"\n- engine_months: first 2026-11-01, last 2027-04-01 (but not relevant maybe)\n- inputs:\n   rent: eur_per_month \"780.00\", source 1, reads value ref-4\n   max_costs: eur_per_month \"447\", source 2, reads parameter ref-34\n\nAssumptions: Tampere belongs to another municipality group, one-person household, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 euros per month.\n\nCheck sources: source 1 is the first source after estimate, which is the case facts JSON. In that JSON, ref-4 is housing.rent_monthly with value 78000 cents = 780 EUR. So rent input matches.\n\nSource 2 is the second source after estimate, which is the parameters JSON. It contains parameter ref-34 with value \"447\". So max_costs input matches.\n\nThus inputs are correct.\n\nNow, is this amount something that the engines compute? The estimate is about \"how much rent exceeds the maximum allowed housing costs\". This is not a benefit amount (like yleistuki, housing allowance, or social assistance). It's a calculation of excess. So not engine_covers.\n\nThus the estimate is supported: the sources state the values, and the calculation is straightforward subtraction.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Need to format as decimal string with point, no thousands separator. Should we include two decimals? Yes \"333.00\".",
+                  "reasoning_content": "We need to judge the estimate. Estimate says: estimate_of eur_per_month: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\". Inputs: rent = 780.00 eur_per_month from source 1 reading ref-4. max_costs = 447 eur_per_month from source 2 reading parameter ref-34. Assumptions: Tampere belongs to another municipality group, one-person household, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333.00 eur_per_month. Check if supported: Are inputs correct? Source 1 is the facts JSON, ref-4 housing.rent_monthly = 780.00 EUR. Yes. Source 2 is parameters JSON, ref-34 housing_allowance.max_costs.group_2.persons_1 = 447 EUR. Yes. No label issues. The estimate is about how much rent exceeds the maximum allowed housing costs for a one-person household in Tampere. The sources give the max costs parameter. The question is about \"vuokrasi ylittää enimmäisasumismenot\". That's simply rent - max. The sources support that. Not a benefit amount computed by engine (housing allowance is a benefit, but the amount we compute is the excess, not the benefit). So it's not engine_covers. So verdict supported, reason \"stated\". Amount \"333.00\".",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794730600,
-            "id": "chatcmpl-855b971e-5f62-4639-98a5-27450c950d77",
+            "created": 1794925384,
+            "id": "chatcmpl-58349b83-4328-4b0b-843f-0df0f37f135e",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.226015226,
+              "created": 1794925384.8883429,
+              "prompt_time": 0.007956425,
+              "queue_time": 0.04567123299999998,
+              "total_time": 0.28809595108032227
+            },
+            "usage": {
+              "completion_tokens": 327,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 300,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 3022,
+              "prompt_tokens_details": {
+                "cached_tokens": 1152
+              },
+              "total_tokens": 3349
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. An\ninput may also give a \"label\": what the person reads it as, in their language. A percent input\nis a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- each input's label, where it has one, says no more than the input is: the person reads the\n  label, so a label that names more than the value holds, such as a net wage labelled as the\n  gross wage, makes the estimate unsupported even when its amount is right;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not (for example the amount for\n  another household size or municipality group, or one cost named as another), or its label\n  says more than it is.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 1 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Kuinka paljon vuokrani ylittää asumistuessa hyväksyttävät enimmäisasumismenot?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"780.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"max_costs\": {\"eur_per_month\": \"447\", \"source\": 2, \"reads\": {\"parameter\": \"ref-34\"}}}, \"assumptions\": [\"Tampere kuuluu toiseen kuntaryhmään.\", \"Ruokakuntaan kuuluu vain yksi henkilö.\", \"Vesimaksut jätetään laskelmasta pois.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 78000, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.utilities_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 2500, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"837\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"situation.since\", \"category\": \"situation\", \"value\": {\"type\": \"date\", \"value\": \"2026-05-01\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-10\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-11\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "c1db99b4aad84865f2c7cf35795b9b6890bc4b541c227ae0a9982de2405bab09",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"333.00\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge the estimate. Estimate says: estimate_of: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\". So it's asking how much rent exceeds the max allowed housing costs for a one-person household in Tampere.\n\nInputs:\n- rent: eur_per_month \"780.00\", source 1, reads value ref-4. Source 1 is the first source after estimate, which is the facts JSON. Indeed ref-4 is housing.rent_monthly = 780.00 EUR. So rent input matches.\n\n- max_costs: eur_per_month \"447\", source 2, reads parameter ref-34. Source 2 is the parameters JSON, which gives housing_allowance.max_costs.group_2.persons_1 = 447 EUR. So max_costs input matches.\n\nAssumptions: Tampere belongs to another municipality group, one-person household, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 EUR per month.\n\nCheck if any label issues: No label fields.\n\nCheck if any rule misuse: The max_costs parameter is for housing allowance max costs. The question is about \"vuokrasi ylittää enimmäisasumismenot\". That's exactly rent exceeding max allowed costs. So using rent and max_costs is correct.\n\nCheck if engine covers: The engines compute housing allowance amounts, not the excess. This is not a benefit amount, it's a difference. So not engine_covers.\n\nThus the estimate is supported if sources support computing it this way. The sources give rent and max_costs. The assumption about Tampere group is reflected in parameter group_2 (maybe group 2 is Tampere). So yes.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Ensure format: string with point, two decimals.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge the estimate. Estimate says: estimate_of: \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\". So it's asking how much rent exceeds the max allowed housing costs for a one-person household in Tampere.\n\nInputs:\n- rent: eur_per_month \"780.00\", source 1, reads value ref-4. Source 1 is the first source after estimate, which is the facts JSON. Indeed ref-4 is housing.rent_monthly = 780.00 EUR. So rent input matches.\n\n- max_costs: eur_per_month \"447\", source 2, reads parameter ref-34. Source 2 is the parameters JSON, which gives housing_allowance.max_costs.group_2.persons_1 = 447 EUR. So max_costs input matches.\n\nAssumptions: Tampere belongs to another municipality group, one-person household, water charges excluded.\n\nWe need to compute amount: rent - max_costs = 780 - 447 = 333 EUR per month.\n\nCheck if any label issues: No label fields.\n\nCheck if any rule misuse: The max_costs parameter is for housing allowance max costs. The question is about \"vuokrasi ylittää enimmäisasumismenot\". That's exactly rent exceeding max allowed costs. So using rent and max_costs is correct.\n\nCheck if engine covers: The engines compute housing allowance amounts, not the excess. This is not a benefit amount, it's a difference. So not engine_covers.\n\nThus the estimate is supported if sources support computing it this way. The sources give rent and max_costs. The assumption about Tampere group is reflected in parameter group_2 (maybe group 2 is Tampere). So yes.\n\nThus verdict: supported, reason: stated, amount \"333.00\". Ensure format: string with point, two decimals.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794925384,
+            "id": "chatcmpl-13a5fd2e-ae04-4056-a8c0-6db393bab0a8",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.289867101,
+              "created": 1794925384.8772447,
+              "prompt_time": 0.002797898,
+              "queue_time": 0.04089330999999996,
+              "total_time": 0.3395664691925049
+            },
+            "usage": {
+              "completion_tokens": 418,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 391,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 3022,
+              "prompt_tokens_details": {
+                "cached_tokens": 1152
+              },
+              "total_tokens": 3440
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. An\ninput may also give a \"label\": what the person reads it as, in their language. A percent input\nis a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- each input's label, where it has one, says no more than the input is: the person reads the\n  label, so a label that names more than the value holds, such as a net wage labelled as the\n  gross wage, makes the estimate unsupported even when its amount is right;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not (for example the amount for\n  another household size or municipality group, or one cost named as another), or its label\n  says more than it is.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 3 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Kuinka paljon vuokrani ylittää asumistuessa hyväksyttävät enimmäisasumismenot?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur_per_month\": \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"rent\": {\"eur_per_month\": \"780.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}}, \"max_costs\": {\"eur_per_month\": \"447\", \"source\": 2, \"reads\": {\"parameter\": \"ref-34\"}}}, \"assumptions\": [\"Tampere kuuluu toiseen kuntaryhmään.\", \"Ruokakuntaan kuuluu vain yksi henkilö.\", \"Vesimaksut jätetään laskelmasta pois.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"facts\": [{\"id\": \"ref-1\", \"key\": \"household.adults\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 1}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-2\", \"key\": \"household.children\", \"category\": \"household\", \"value\": {\"type\": \"integer\", \"value\": 0}, \"unit\": \"persons\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-3\", \"key\": \"housing.type\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"rental\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-4\", \"key\": \"housing.rent_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 78000, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"[NAME]\", \"key\": \"housing.utilities_monthly\", \"category\": \"housing\", \"value\": {\"type\": \"money\", \"value\": {\"cents\": 2500, \"currency\": \"EUR\"}}, \"unit\": \"[NAME]\", \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-6\", \"key\": \"housing.municipality\", \"category\": \"housing\", \"value\": {\"type\": \"code\", \"value\": \"837\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-7\", \"key\": \"situation.main\", \"category\": \"situation\", \"value\": {\"type\": \"code\", \"value\": \"unemployed\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-8\", \"key\": \"situation.since\", \"category\": \"situation\", \"value\": {\"type\": \"date\", \"value\": \"2026-05-01\"}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-9\", \"key\": \"benefits.receives_yleistuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-10\", \"key\": \"benefits.receives_housing_allowance\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": true}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}, {\"id\": \"ref-11\", \"key\": \"benefits.receives_toimeentulotuki\", \"category\": \"benefits\", \"value\": {\"type\": \"boolean\", \"value\": false}, \"unit\": null, \"provenance\": \"user\", \"source_id\": null, \"valid_from\": null, \"valid_to\": null, \"status\": \"confirmed\", \"supersedes_id\": null, \"created_at\": \"2026-10-04T09:00:00Z\", \"updated_at\": \"2026-10-04T09:00:00Z\", \"actions\": [\"correct_fact\"]}]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"benefit\": \"housing_allowance\", \"month\": \"2026-11-01\", \"parameters\": [{\"id\": \"ref-34\", \"name\": \"housing_allowance.max_costs.group_2.persons_1\", \"value\": \"447\", \"unit\": \"eur\", \"valid_from\": \"2026-01-01\", \"valid_to\": \"2027-01-01\", \"source\": {\"kind\": \"external\", \"title\": \"Kela: Asumismenojen ylärajat\", \"url\": \"https://www.kela.fi/asumismenojen-ylarajat\", \"published\": \"2026-09-26\", \"read_on\": \"2026-11-10\"}}]}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "e38bbb45d5b6d72301b06b10d7a8eb5f6f7085cd03774d3d5e23ef1ffef3552a",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"333.00\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to evaluate the estimate.\n\nEstimate:\n\n{\n \"estimate_of\": {\"eur_per_month\": \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"},\n \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"},\n \"inputs\": {\n   \"rent\": {\"eur_per_month\": \"780.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}},\n   \"max_costs\": {\"eur_per_month\": \"447\", \"source\": 2, \"reads\": {\"parameter\": \"ref-34\"}}\n },\n \"assumptions\": [\"Tampere kuuluu toiseen kuntaryhmään.\", \"Ruokakuntaan kuuluu vain yksi henkilö.\", \"Vesimaksut jätetään laskelmasta pois.\"]\n}\n\nSources:\n\nSource 1 is the first source after estimate: the facts JSON. It includes ref-4: housing.rent_monthly = 780.00 EUR (cents 78000). So rent input matches.\n\nSource 2 is the second source after estimate: the parameters JSON. It includes ref-34: housing_allowance.max_costs.group_2.persons_1 = 447 EUR. So max_costs input matches.\n\nWe need to compute \"how much rent exceeds the maximum allowed housing costs for a one-person household in Tampere\". The estimate uses rent (780) and max_costs (447). The difference = 780 - 447 = 333 EUR per month.\n\nCheck assumptions: Tampere belongs to another municipality group (group_2?). The parameter is for group_2 persons_1, which matches assumption. Also \"Vesimaksut jätetään laskelmasta pois\" (water charges excluded) - not relevant because we only use rent and max costs (which presumably already exclude water). So fine.\n\nNow we need to verify if the estimate is supported.\n\nCheck each input: rent is correct, source 1 reads ref-4, which is rent monthly 780. Good.\n\nmax_costs: source 2 reads parameter ref-34, which is 447 EUR. Good.\n\nLabel: none.\n\nNow compute amount: 333 EUR per month.\n\nCheck if any rule violation: The estimate is about amount exceeding max costs, not a benefit amount computed by engine. The engine_months are given but not used for benefit simulation; it's just a period. The rule is not a benefit amount, so engine_covers does not apply.\n\nThus the estimate is supported: inputs are correct, assumptions align, and the calculation is straightforward subtraction.\n\nThus verdict: supported, reason: stated (the sources support computing it this way). amount: \"333.00\". Ensure format: decimal string with point, no thousands separator.\n\nReturn JSON.\n\n",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to evaluate the estimate.\n\nEstimate:\n\n{\n \"estimate_of\": {\"eur_per_month\": \"Kuinka paljon vuokrasi ylittää yhden hengen ruokakunnan enimmäisasumismenot Tampereella\"},\n \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"},\n \"inputs\": {\n   \"rent\": {\"eur_per_month\": \"780.00\", \"source\": 1, \"reads\": {\"value\": \"ref-4\"}},\n   \"max_costs\": {\"eur_per_month\": \"447\", \"source\": 2, \"reads\": {\"parameter\": \"ref-34\"}}\n },\n \"assumptions\": [\"Tampere kuuluu toiseen kuntaryhmään.\", \"Ruokakuntaan kuuluu vain yksi henkilö.\", \"Vesimaksut jätetään laskelmasta pois.\"]\n}\n\nSources:\n\nSource 1 is the first source after estimate: the facts JSON. It includes ref-4: housing.rent_monthly = 780.00 EUR (cents 78000). So rent input matches.\n\nSource 2 is the second source after estimate: the parameters JSON. It includes ref-34: housing_allowance.max_costs.group_2.persons_1 = 447 EUR. So max_costs input matches.\n\nWe need to compute \"how much rent exceeds the maximum allowed housing costs for a one-person household in Tampere\". The estimate uses rent (780) and max_costs (447). The difference = 780 - 447 = 333 EUR per month.\n\nCheck assumptions: Tampere belongs to another municipality group (group_2?). The parameter is for group_2 persons_1, which matches assumption. Also \"Vesimaksut jätetään laskelmasta pois\" (water charges excluded) - not relevant because we only use rent and max costs (which presumably already exclude water). So fine.\n\nNow we need to verify if the estimate is supported.\n\nCheck each input: rent is correct, source 1 reads ref-4, which is rent monthly 780. Good.\n\nmax_costs: source 2 reads parameter ref-34, which is 447 EUR. Good.\n\nLabel: none.\n\nNow compute amount: 333 EUR per month.\n\nCheck if any rule violation: The estimate is about amount exceeding max costs, not a benefit amount computed by engine. The engine_months are given but not used for benefit simulation; it's just a period. The rule is not a benefit amount, so engine_covers does not apply.\n\nThus the estimate is supported: inputs are correct, assumptions align, and the calculation is straightforward subtraction.\n\nThus verdict: supported, reason: stated (the sources support computing it this way). amount: \"333.00\". Ensure format: decimal string with point, no thousands separator.\n\nReturn JSON.\n\n",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794925384,
+            "id": "chatcmpl-de4f19d0-958d-470c-881f-c6a2a239007d",
             "model": "raindeer-verify",
             "object": "chat.completion",
             "system_fingerprint": "fp_4e63ac9396838fe79c69",
             "time_info": {
-              "completion_time": 0.202598937,
-              "created": 1794730600.8400044,
-              "prompt_time": 0.022335728000000003,
-              "queue_time": 0.00229579399999999,
-              "total_time": 0.23009037971496582
+              "completion_time": 0.351848323,
+              "created": 1794925384.783984,
+              "prompt_time": 0.076814835,
+              "queue_time": 0.00233863099999998,
+              "total_time": 0.43763089179992676
             },
             "usage": {
-              "completion_tokens": 391,
+              "completion_tokens": 607,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 364,
+                "reasoning_tokens": 580,
                 "rejected_prediction_tokens": 0
               },
-              "prompt_tokens": 2928,
+              "prompt_tokens": 3022,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 0
               },
-              "total_tokens": 3319
+              "total_tokens": 3629
             }
           },
           "status": 200
