@@ -93,7 +93,10 @@ Live calls on the development mapping only. The gateway's cap is 23 USD with 18.
 
 Not known, for the owner to read before Q.2: the gateway's spend since 2026-11-16, Cerebras'
 prepaid balance (auto-recharge is off; about 7 USD is needed), and the co-developers' spend
-against the 40 € development share.
+against the 40 € development share. 2026-11-17: the cap raised to 27 USD (`config.dev.yaml`,
+`docs/local-environment.md`, the gateway restarted and serving it); the owner confirmed Cerebras'
+balance covers the plan. The gateway's spend since 2026-11-16 and the co-developers' spend are
+still to be read at Q.2 (R5).
 
 ## Decisions
 
@@ -101,21 +104,23 @@ Taken by the owner on 2026-11-17 with the plan:
 - [x] D1 Scope — full (13 tasks, about 13 USD, cap 35) / core — **core** (owner, 2026-11-17)
 - [x] D2 The cap — **27 USD**, with the ceilings above (follows from D1)
 
-Recommended in the plan and not answered one by one; each is confirmed at its task's plan:
-- [ ] D3 The tree between Q.3 and Q.5 — `wip:` commits with the stale tests listed (R4) / each
-  task records its own set, at about double the cost — recommendation: R4
-- [ ] D4 The branch — phase 11's pull request merged first, then `agent-quality/recording` from
-  `main` / continue on `phase-11/what-if-assistant` — recommendation: merge first
-- [ ] D5 A red gate after the recording — one second round, then accepted with its cause (R3) /
-  more rounds — recommendation: R3
-- [ ] D6 Who rates the What if sheet again (18 answers came back from the last recording) —
+Answered by the owner on 2026-11-17, each as recommended:
+- [x] D3 The tree between Q.3 and Q.5 — `wip:` commits with the stale tests listed (R4) / each
+  task records its own set, at about double the cost — recommendation: R4 — **R4** (owner, 2026-11-17)
+- [x] D4 The branch — phase 11's pull request merged first, then `agent-quality/recording` from
+  `main` / continue on `phase-11/what-if-assistant` — recommendation: merge first — **merged first**
+  (owner, 2026-11-17: PR #15 merged as `e0e6e59`). The planning commits were made on the phase 11
+  branch after the merge; Q.1 starts `agent-quality/recording` from `main` and cherry-picks them
+- [x] D5 A red gate after the recording — one second round, then accepted with its cause (R3) /
+  more rounds — recommendation: R3 — **R3** (owner, 2026-11-17)
+- [x] D6 Who rates the What if sheet again (18 answers came back from the last recording) —
   recommendation: the owner, as in 11.10b; in-10 is rated only if it is one of the agents' 20
-  sampled answers
-- [ ] D7 est-04's levers — the prompt and `find_municipality` first; a reasoning setting on
+  sampled answers — **as recommended** (owner, 2026-11-17)
+- [x] D7 est-04's levers — the prompt and `find_municipality` first; a reasoning setting on
   `raindeer-scenario` only with a measured need (an ADR-0022 amendment); no `max_tokens`
-  (ADR-0022 amendment 2026-11-09) — recommendation: as written
-- [ ] D8 The demo's What if question — recommendation: one turn; which question is settled at
-  Q.6's plan from what the story's user has in the file
+  (ADR-0022 amendment 2026-11-09) — recommendation: as written — **as written** (owner, 2026-11-17)
+- [x] D8 The demo's What if question — recommendation: one turn; which question is settled at
+  Q.6's plan from what the story's user has in the file — **as recommended** (owner, 2026-11-17)
 
 ## Stale until Q.5
 
