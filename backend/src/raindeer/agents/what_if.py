@@ -111,7 +111,7 @@ from raindeer.prompts.registry import Prompt, load
 logger = structlog.get_logger(__name__)
 
 ROUTE_PROMPT: Final = ("what_if_route", "v2")
-ANSWER_PROMPT: Final = ("what_if_answer", "v3")
+ANSWER_PROMPT: Final = ("what_if_answer", "v5")
 STEP_LIMIT: Final = 10
 # The system actor that records What if turns, and the runs' agent name (tracing).
 WHAT_IF_AGENT: Final = "what_if"

@@ -138,6 +138,14 @@ request that judges an estimate; `just test` on 2026-11-17: 16 failed, 8877 pass
   (a `CassetteMissError` at the estimate step)
 - `just eval what_if` in replay: stops at est-01, the first case whose estimate reaches a judge
 
+From Q.4 (`what_if_answer` v5 and `find_municipality`'s description change every What if answer
+request; `just test` on 2026-11-17: the same 16 failed, 8887 passed, 4 skipped):
+- `test_agents_what_if_cassettes.py` and `test_phase11_flow.py` as above, the flow now missing
+  at its first What if turn (`aleksi-takes-a-job`) rather than at the estimate step
+- `just eval what_if` in replay: every case's answer request misses, from the first case asked
+  (Q.4's lint green; the frontend didn't run after the backend's failures, and Q.4 changes no
+  frontend file)
+
 ---
 
 ## Q.1 The What if form keeps to the simulation's inputs
@@ -305,7 +313,7 @@ Notes:
   `test_agents_estimates.py`, `tests/prompts`, `tests/evals`): 972 passed.
 
 ## Q.4 `what_if_answer` v4: est-04, cat-08, est-06 and the wording
-Status: todo
+Status: done (2026-11-17)
 Depends on: Q.3
 Suggested model: opus high
 
@@ -328,15 +336,84 @@ Files: `backend/src/raindeer/prompts/what_if_answer/` (a new version file),
 `docs/adr/0022-hosted-model-providers.md` (only with a reasoning setting), `backend/tests/agents/`.
 
 Done when:
-- [ ] est-04 answers in three live runs of three on the final version, without a failed turn
-- [ ] cat-08 holds its expected simulation and est-06 shows its estimate in a live run each, or
-  the cause that remains is noted
-- [ ] A live run of cat-01, com-01 and four more of the noted answers shows none of the four
-  wording flaws (read by the session, listed in Notes)
-- [ ] The final version is locked; a statement of the law it gains is under "Needs owner review"
-- [ ] `just lint` green; `just test` green but for "Stale until Q.5"; the spend in Notes; `wip:`
+- [x] est-04 answers in three live runs of three on the final version, without a failed turn
+  (v5: 3/3, the estimate shown)
+- [x] cat-08 holds its expected simulation and est-06 shows its estimate in a live run each, or
+  the cause that remains is noted (v5: both)
+- [x] A live run of cat-01, com-01 and four more of the noted answers shows none of the four
+  wording flaws (read by the session, listed in Notes) (v5: cat-01, cat-04, cat-05, cat-12,
+  com-01, com-06, and com-04's Swedish total)
+- [x] The final version is locked; a statement of the law it gains is under "Needs owner review"
+  (`what_if_answer` v5; STATUS)
+- [x] `just lint` green; `just test` green but for "Stale until Q.5"; the spend in Notes; `wip:`
+  (16 failed, all listed, 8887 passed; 1.6581 USD)
 
 Notes:
+- Opus 5.5, with the owner, 2026-11-17. Plan approved as proposed, with the four choices as
+  recommended: `--live --only` runs only its cases and prints the answer; cat-08 by one general
+  sentence; `find_municipality` gives the housing allowance group; est-06's English labels fixed
+  with the digit rule.
+- Causes, read from the 2026-11-16 cassettes: est-04's case file holds `housing.municipality`
+  905, `find_municipality` searched by name only, so the model guessed names (Kuusamo, Kittilä,
+  Rääkkylä; the last came back as `[NAME]`, a redaction miss for the second part) and reasoned
+  to the 40,960-token limit. est-06: a step label "The total increase over 12 months" (a digit),
+  and the subject, labels and assumption in English, copied from v3's English example. cat-08:
+  the utilities fact (25 €) has no label, so the model asked what it covered.
+- Changes: `find_municipality` finds a municipality by its number too (`905`, `91`) and gives
+  each its `housing_allowance_group` (the engine's table; Åland `null`); `what_if_answer` v4,
+  then v5 (both locked; v5 in use). v4: the municipality looked up by the case file's number, its
+  group the `group_N` of the `max_costs` parameters (938/2014 § 10); a separate charge that ends
+  takes the utilities to zero; no digit or number in words in a subject, label or assumption,
+  the example's texts in the answer's language; no currency word after a slot, a signed
+  difference after a verb with no direction, a difference never said as the amount; the Finnish
+  benefits' names in their basic form; "wages and benefits together" word for word per language.
+  v5: no municipality name or group number in a claim ("your municipality's group"); a case
+  claim has no slot; cat-08's sentence on the charge as a calculation claim citing the
+  simulation; the month phrases in fi and sv. The eval's CLI: `--live --only` runs only the
+  named cases (the others' replays are stale until Q.5) and prints each live case's shown claims
+  and estimates as the rating sheet does, and what was left out with its reason.
+- Live, on scratch cassettes outside the repo through the eval's own runner (as Q.3), so each
+  answer could be read; no cassette in the repo written (R2). One plain `--live --only est-04`
+  run first, the same answer as the scratch run.
+  - v4: est-04 twice, no failed turn (64k tokens), the group found (905 → `group_3`) and 246 €
+    computed, but the estimate refused for a digit ("grupp 3" in a label) and a case claim with
+    made-up fact slots refused. Nine more cases: no failed turn, engine 8/8, est-06's estimate
+    shown with Finnish labels; none of the four wording flaws; three claims left out
+    (`partly/not_stated`): cat-08's case claim on the charge, com-01's "Tampere" (the case file
+    holds the number), com-04's "[NAME]" (redaction, second part). Finnish month phrases
+    misspelled ("jatkumiskuissa").
+  - v5 (final): est-04 three runs of three answered, the estimate shown (246 €, labels in
+    Swedish, "din kommuns grupp"), nothing left out. cat-08 holds its expected simulation, est-06
+    shows its estimates (30 €/month and 360 €), cat-01, cat-04, cat-05, cat-12, com-01, com-04 and
+    com-06: engine 8/8 with the expected simulation, no claim left out in any of the 12 runs, no
+    failed turn.
+  - Wording on v5, read by the session: no currency word after a slot, no minus sign after a word
+    that says lower, the benefits' names right in all three languages, every total said with
+    `scenario_total` and every difference with "muuttuu"/"förändras med" (cat-01's "palaavat
+    ennalleen: [0,00]" now reads the fifth month's total). The Swedish total reads "summan av din
+    lön och dina stöd förändras med". Left, none of the four flaws: a typo in cat-08 ("ei lasse"
+    for "ei laske"), a number in words ("kuuden kuukauden" in cat-01 and cat-08, "de sex
+    månaderna" in com-04; no code check reads number words), com-01 saying one month's total
+    holds "seuraavina kuukausina".
+- Spend (owner's readings of the gateway's total): 19.8215 USD before, 20.6895 after v4 (0.868),
+  21.4796 after v5: **1.6581 USD** of the 2.00 ceiling, as the eval's own estimate (0.868 and
+  0.790). 5.52 USD left under 27 against Q.5 to Q.7's 4.50 of ceilings.
+- Review (`reviewer`): R1 holds (`find_municipality` is in `SCENARIO_TOOLS` alone). Blocking:
+  v4/v5's statements of the law were missing from "Needs owner review"; added (the group as the
+  `max_costs` parameters' `group_N`, 938/2014 § 10; an ending separate charge taking the
+  utilities to zero). Fixed: the CLI's docstrings (a live run without `--only` prints every
+  case; a live subset's gates are read on the subset alone), a test for a live run without
+  `--only`, `isascii()` before `isdigit()`, a literal `group_3` in the group test. Left in v5's
+  text, since v5 is the version measured and a third version isn't allowed: its cat-08 sentence
+  says "from then on" where v3's kept rule warns against it for a claim without the months'
+  slots; "a fact's value goes into an estimate as an input" could read as a reason to estimate;
+  "the case file holds neither" (it holds the municipality's number). For the owner and Q.5:
+  none changed an answer in the twelve v5 runs.
+- New texts for sign-off (R6): no user-facing text changed. The prompt's fixed phrases, model
+  texts: fi "palkkasi ja tukesi yhteensä", sv "summan av din lön och dina stöd", en "your wages
+  and benefits together"; the month phrases fi "ensimmäisenä kuukautena", "työn
+  alkamiskuukautena", "seuraavina kuukausina", sv "den första månaden", "den månad jobbet
+  börjar", "de följande månaderna".
 
 ## Q.5 The What if cassettes recorded again
 Status: todo

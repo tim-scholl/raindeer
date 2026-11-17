@@ -1,17 +1,22 @@
 """`just eval what_if` (task 11.8): what it refuses before touching a database, that `all` runs it,
-the report it writes, that a replay must reproduce the recorded outcomes, and that a gate that
-doesn't hold fails it (task 11.10b)."""
+the report it writes, that a replay must reproduce the recorded outcomes, that a gate that
+doesn't hold fails it (task 11.10b), and what a live run asks and prints (task Q.4)."""
 
 import json
 import re
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from test_eval_what_if_metrics import _case, _matched, _run
+from test_eval_what_if_metrics import _answer, _case, _matched, _run
+from test_eval_what_if_rating import _estimated
 
 from raindeer.agents.claims import RunEvidence, SlotSources
-from raindeer.agents.what_if import RecordedWhatIfTurn
+from raindeer.agents.estimates import EstimateRefusal
+from raindeer.agents.verifier import ClaimOutcome, Judgement, Verdict, VerdictReason
+from raindeer.agents.what_if import EstimateOutcome, RecordedWhatIfTurn
 from raindeer.domain.chat import ChatAnswerContent, ChatAnswerKind, ChatErrorCode, ChatFailure
 from raindeer.domain.corpus import Language
 from raindeer.evals import __main__ as evals_main
@@ -20,7 +25,7 @@ from raindeer.evals.retrieval.report import EvalMode
 from raindeer.evals.what_if import cli
 from raindeer.evals.what_if.metrics import compute
 from raindeer.evals.what_if.outcomes import outcomes_of, read_outcomes, write_outcomes
-from raindeer.evals.what_if.questions import EstimateCase, load_questions
+from raindeer.evals.what_if.questions import EstimateCase, WhatIfQuestion, load_questions
 from raindeer.evals.what_if.report import RunInfo, report_stem, write_report
 from raindeer.evals.what_if.runner import ModelsStoppedError
 from raindeer.evals.what_if.runs import CaseRun
@@ -104,6 +109,70 @@ def test_only_the_chosen_cases_call_the_gateway() -> None:
 
     assert run.mode_of("cat-01") == "record" and run.mode_of("cat-02") == "replay"
     assert cli._Run(None, "", "replay", ()).mode_of("cat-01") == "replay"  # type: ignore[arg-type]
+
+
+def test_a_live_run_with_only_asks_those_cases_alone(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Task Q.4: a live run writes nothing, so the other cases' replays (stale after a prompt
+    # change) aren't asked; a recording still replays them for its outcomes.
+    asked: list[list[str]] = []
+
+    async def evaluate(self: object, cases: list[WhatIfQuestion]) -> list[CaseRun]:
+        asked.append([case.id for case in cases])
+        return _passing()
+
+    monkeypatch.setattr(cli._Run, "evaluate", evaluate)
+    monkeypatch.setattr(cli, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr(cli, "RATING_FILE", tmp_path / "owner-rating.yaml")
+    monkeypatch.setattr(cli, "OUTCOMES_FILE", tmp_path / "outcomes.json")
+    suite = load_suite()
+    # The report names the gateway of a run that calls it.
+    settings = SimpleNamespace(llm_base_url="http://gateway.test:4000")
+
+    cli._evaluate(suite, QUESTIONS, settings, "", "live", ("est-04", "cat-08"))  # type: ignore[arg-type]
+    cli._evaluate(suite, QUESTIONS, settings, "", "record", ("est-04",))  # type: ignore[arg-type]
+
+    assert asked == [["cat-08", "est-04"], [case.id for case in QUESTIONS.cases]]
+
+
+def test_a_live_case_prints_what_the_person_reads(capsys: pytest.CaptureFixture[str]) -> None:
+    cli._Run(None, "", "live", ("est-01",))._ended(_estimated("est-01"))  # type: ignore[arg-type]
+
+    printed = capsys.readouterr().out
+    assert "\n  claim: TEST The share is[" in printed
+    # The estimate as its card shows it, with its working.
+    assert "TEST A child's basic amount" in printed and "Working:" in printed
+
+
+def test_a_live_case_prints_what_was_left_out_and_why(capsys: pytest.CaptureFixture[str]) -> None:
+    run = _run(
+        _case("est-06", EstimateCase),
+        _answer(removed=1),
+        estimates=(EstimateOutcome(refusal=EstimateRefusal.DIGIT),),
+    )
+    left_out = ClaimOutcome(
+        judgement=Judgement(verdict=Verdict.PARTLY, reason=VerdictReason.OVERSTATED)
+    )
+    run = replace(run, recorded=replace(run.recorded, claim_outcomes=(left_out,)))
+
+    cli._Run(None, "", "live", ("est-06",))._ended(run)  # type: ignore[arg-type]
+
+    printed = capsys.readouterr().out
+    assert "  left out: partly (overstated)" in printed
+    assert "  estimate 1: refused (digit)" in printed
+
+
+def test_a_live_run_without_only_prints_every_case(capsys: pytest.CaptureFixture[str]) -> None:
+    cli._Run(None, "", "live", ())._ended(_estimated("est-01"))  # type: ignore[arg-type]
+
+    assert "\n  claim: TEST The share is[" in capsys.readouterr().out
+
+
+def test_a_replayed_case_prints_its_summary_alone(capsys: pytest.CaptureFixture[str]) -> None:
+    cli._Run(None, "", "replay", ())._ended(_estimated("est-01"))  # type: ignore[arg-type]
+
+    assert "claim:" not in capsys.readouterr().out
 
 
 # --- the report ----------------------------------------------------------------------------------

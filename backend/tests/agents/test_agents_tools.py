@@ -736,8 +736,22 @@ async def test_a_handle_redaction_takes_for_a_name_moves_to_the_end(
         ("Kauha", [("232", "Kauhajoki"), ("233", "Kauhava")]),
         ("Tukholma", []),
         ("   ", []),
+        # The case file holds the number (task Q.4, est-04): it finds its own municipality.
+        ("905", [("905", "Vaasa")]),
+        # A number written without its leading zero.
+        ("91", [("091", "Helsinki")]),
+        ("999", []),
     ],
-    ids=["exact", "case-and-spaces", "start", "none", "blank"],
+    ids=[
+        "exact",
+        "case-and-spaces",
+        "start",
+        "none",
+        "blank",
+        "number",
+        "short-number",
+        "no-number",
+    ],
 )
 async def test_find_municipality_gives_a_places_three_digit_number(
     services: CommandServices, name: str, found: list[tuple[str, str]]
@@ -750,6 +764,27 @@ async def test_find_municipality_gives_a_places_three_digit_number(
     assert output.error is None and output.objects == () and output.results == ()
     data = json.loads(output.text)
     assert [(m["municipality"], m["name"]) for m in data["municipalities"]] == found
+
+
+@pytest.mark.parametrize(
+    ("name", "group"),
+    [
+        ("Helsinki", "group_1"),
+        ("905", "group_3"),
+        # Åland has no group (D16).
+        ("Brändö", None),
+    ],
+)
+async def test_find_municipality_gives_the_housing_allowance_group(
+    services: CommandServices, name: str, group: str | None
+) -> None:
+    # Task Q.4: the group names the max_costs parameter (group_N), from the engine's own table.
+    tool: Tool[Any] = SCENARIOS["find_municipality"]
+
+    output = await tool.run(tool_context(services), tool.arguments(name=name))
+
+    [found] = json.loads(output.text)["municipalities"]
+    assert found["housing_allowance_group"] == group
 
 
 def test_find_municipality_takes_a_name() -> None:
