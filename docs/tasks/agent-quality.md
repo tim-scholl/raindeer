@@ -132,7 +132,7 @@ Answered by the owner on 2026-11-17, each as recommended:
 ---
 
 ## Q.1 The What if form keeps to the simulation's inputs
-Status: todo
+Status: done (2026-11-17)
 Depends on: —
 Suggested model: sonnet medium
 
@@ -147,12 +147,22 @@ Files: `frontend/src/app/(app)/what-if/form.tsx`, `frontend/src/app/(app)/what-i
 `frontend/src/app/(app)/what-if/assistant.test.tsx`, `frontend/src/app/(app)/what-if/inputs.test.ts`.
 
 Done when:
-- [ ] A Vitest case prefills the form from a simulation without an optional input and shows
+- [x] A Vitest case prefills the form from a simulation without an optional input and shows
   that the request the form sends holds the simulation's inputs and nothing from the file
-- [ ] The badge: fixed with a test, or noted as gone, with the file that shows it
-- [ ] `just lint test` green; `frontend/e2e/what-if-assistant.spec.ts` passes on `just demo-up`
+  (`assistant.test.tsx`: preview and `save_scenario` requests; `inputs.test.ts`: `initialDrafts`)
+- [x] The badge: noted as gone. `frontend/src/components/objects/claims.tsx` renders no
+  `ProvenanceBadge`; phase 10's `0ae555e` moved the origin onto the values as underline marks
+- [x] `just lint test` green (frontend 689 passed); `frontend/e2e/what-if-assistant.spec.ts`
+  passes on `just demo-up` (1 passed, `default` project)
 
 Notes:
+- Sonnet 5.5, with the owner (2026-11-17). Status: done.
+- Branch `agent-quality/recording` was cut from `origin/main` (`e0e6e59`): local `main` is stale.
+  The three planning commits were cherry-picked; they remain on `phase-11/what-if-assistant`.
+- Assumption taken: with a simulation's inputs the form uses no file defaults at all, a required
+  input included (a simulation can't lack one). The engine never applies `default_from`
+  (`domain/scenarios.py`, `queries/catalog.py`): it only fills the form.
+- No text, prompt or request to a model changed; no live call, no spend.
 
 ## Q.2 in-10 recorded again, the agents' eval replays to its end
 Status: todo

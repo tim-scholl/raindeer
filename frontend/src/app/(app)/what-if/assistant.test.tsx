@@ -17,7 +17,7 @@ import {
 import type { components } from "@/lib/api/schema";
 import { messages, renderIn, violations } from "@/test-utils";
 
-import { catalog, file } from "./fixtures";
+import { catalog, file, specs } from "./fixtures";
 import { WhatIf } from "./what-if";
 
 type S = components["schemas"];
@@ -80,15 +80,20 @@ type Sent = { headers: Headers; body: Record<string, unknown> };
 function serve({
   chat = [simulationStream],
   history,
+  caseCatalog = catalog,
+  caseFile = file,
 }: {
   chat?: (() => Response)[];
   history?: S["ChatThreadDetail"];
+  caseCatalog?: S["CatalogView"];
+  caseFile?: S["FileView"];
 } = {}) {
   const sent: Sent[] = [];
   const queries: URLSearchParams[] = [];
   const paths: string[] = [];
   const saves: unknown[] = [];
-  const state = { sent, queries, paths, saves };
+  const previews: unknown[] = [];
+  const state = { sent, queries, paths, saves, previews };
   fetchMock.mockImplementation(async (input, init) => {
     if (typeof input === "string") {
       sent.push({
@@ -118,12 +123,14 @@ function serve({
     }
     if (history && url.pathname === `/api/v1/chat/threads/${history.id}`)
       return Response.json(history);
-    if (url.pathname === "/api/v1/catalog") return Response.json(catalog);
-    if (url.pathname === "/api/v1/file") return Response.json(file);
+    if (url.pathname === "/api/v1/catalog") return Response.json(caseCatalog);
+    if (url.pathname === "/api/v1/file") return Response.json(caseFile);
     if (url.pathname === "/api/v1/scenarios")
       return Response.json({ scenarios: [] });
-    if (url.pathname === "/api/v1/scenarios/preview")
+    if (url.pathname === "/api/v1/scenarios/preview") {
+      previews.push(await input.clone().json());
       return Response.json(preview);
+    }
     if (url.pathname === `/api/v1/scenarios/${SAVED}`)
       return Response.json({ ...savedExample, id: SAVED });
     if (url.pathname === "/api/v1/commands/save_scenario") {
@@ -666,6 +673,92 @@ describe("the form a simulation opens", () => {
     expect(
       await screen.findByText(messages.en.whatIf.saved.justSaved),
     ).toBeTruthy();
+  });
+
+  it("leaves an optional input the simulation left out empty, whatever the file holds", async () => {
+    const answer = answerOf("what-if-simulation.sse");
+    const [simulation] = answer.simulations;
+    if (simulation.kind !== "catalog") throw new Error("a catalog example");
+    const { gross_monthly_pay: _left, ...inputs } = simulation.inputs;
+    void _left;
+    const left: S["ChatAnswer"] = {
+      ...answer,
+      simulations: [{ ...simulation, inputs }],
+    };
+    // The pay is optional here, and the file holds a pay the form would otherwise offer.
+    const caseCatalog: S["CatalogView"] = {
+      ...catalog,
+      scenario_types: catalog.scenario_types.map((entry) =>
+        entry.code === "take_job"
+          ? {
+              code: "take_job",
+              spec: {
+                ...specs.take_job,
+                inputs: specs.take_job.inputs.map((i) =>
+                  i.name === "gross_monthly_pay"
+                    ? { ...i, required: false }
+                    : i,
+                ),
+              },
+            }
+          : entry,
+      ),
+    };
+    const caseFile: S["FileView"] = {
+      facts: file.facts.map((f) =>
+        f.key === "income.earned_monthly_gross"
+          ? {
+              ...f,
+              value: {
+                type: "money",
+                value: { cents: 120000, currency: "EUR" },
+              },
+            }
+          : f,
+      ),
+    };
+    const { saves, previews } = serve({
+      chat: [streamWith("what-if-simulation.sse", left)],
+      caseCatalog,
+      caseFile,
+    });
+    renderIn("en", <WhatIf />);
+    const { panel, user } = await ask();
+    await user.click(
+      await within(panel).findByRole("button", { name: "Open in the form" }),
+    );
+    const form = await screen.findByRole("form", { name: "I take a job" });
+    expect(
+      (
+        within(form).getByRole("textbox", {
+          name: "Gross pay per month",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("");
+    expect(within(form).queryByText("Filled in from your file.")).toBeNull();
+    expect(within(form).getAllByText("Taken from your question.")).toHaveLength(
+      4,
+    );
+
+    // The form asks for, and saves, the simulation's inputs and nothing from the file.
+    const expected = {
+      work_time: "full_time",
+      start_month: "2026-11-01",
+      duration: "three_months",
+      replaces_current_job: true,
+    };
+    await waitFor(() =>
+      expect(previews).toContainEqual({ type: "take_job", inputs: expected }),
+    );
+    const save = within(form).getByRole("button", {
+      name: "Save this scenario",
+    });
+    await waitFor(() =>
+      expect((save as HTMLButtonElement).disabled).toBe(false),
+    );
+    await user.click(save);
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(saves[0]).toEqual({ type: "take_job", inputs: expected });
   });
 
   it("shows the form's error on a taken value it rejects, without a touch", async () => {
