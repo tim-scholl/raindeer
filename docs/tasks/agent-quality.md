@@ -165,7 +165,7 @@ Notes:
 - No text, prompt or request to a model changed; no live call, no spend.
 
 ## Q.2 in-10 recorded again, the agents' eval replays to its end
-Status: todo
+Status: done (2026-11-17)
 Depends on: owner: the cap at 27 USD, the stack up on the development mapping
 Suggested model: sonnet medium
 
@@ -181,14 +181,39 @@ Files: `evals/fixtures/llm/agents/eval/`, `evals/reports/`, `evals/golden/agents
 (only if an answer in it changed).
 
 Done when:
-- [ ] `just eval agents` in replay runs every case and reproduces the stored outcomes; its exit
+- [x] `just eval agents` in replay runs every case and reproduces the stored outcomes; its exit
   code and each failing gate are noted (the rating gate failed before, accepted in 7.16b)
-- [ ] Phase 11's open criterion "nothing recorded before the phase changes" is ticked in
+  (exit 0; every measured gate passes; "owner-rated supported" is not run: 9 claims unrated)
+- [x] Phase 11's open criterion "nothing recorded before the phase changes" is ticked in
   `docs/tasks/phase-11.md` with this evidence, or what still misses is listed with its cause
-- [ ] The cases recorded, the spend before and after (R5) and the answers to rate again are in Notes
-- [ ] `just lint test` green
+- [x] The cases recorded, the spend before and after (R5) and the answers to rate again are in Notes
+- [x] `just lint test` green
 
 Notes:
+- Sonnet 5.5 medium, with the owner (2026-11-17). Status: done.
+- Recorded, four cases, all for one named cause: the document view's `actions` is `[]` where
+  `["retry_document"]` was recorded (phase 10's `170f896`, L9). Checked each time by diffing the
+  request the replay sent with the recorded one: that field was the only difference.
+  `answer/in-10` (the planned one), then `answer/in-31` (a failed `rental_agreement`),
+  `answer/in-32` (a failed `unclassified` document) and `judge/c-77` (a case claim citing a
+  failed `receipt`), all `unsupported_type`, each found when the replay stopped on it. A scan of every
+  cassette under `evals/fixtures/llm/agents/eval/` finds no `retry_document` left.
+- `just eval agents` in replay: exit 0, every case ran, outcomes reproduced. Gates: text without
+  a digit, value slots, citations, referrals and verifier precision pass; "owner-rated
+  supported" is not run (9 claims unrated). One failed run, in-11 (`agent_failed`), as in the
+  recording before: not changed by this task. `outcomes.json` changed only for in-10, in-31 and
+  in-32 (their fingerprints and counts; the token totals by the four calls).
+- Spend (R5, read by the owner on LiteLLM's page): 19.4189 USD before, 19.5317 USD after:
+  0.1128 USD for four recordings, under the 0.30 ceiling; 7.47 USD left under 27 against the
+  later tasks' ceilings of 7.00.
+- To rate again (D6): **in-10** (4 claims) and **in-31** (5 claims) of
+  `evals/golden/agents/owner-rating.yaml` came back unrated, as their fingerprints changed; the
+  other 18 answers keep their ratings (checked: identical claims, ratings and notes). in-32 is
+  not in the sample. The sheet's line diff is large because the writer re-wraps its lines.
+- in-10's recording needed a second model request (the first answer was `too_long`, the chat
+  agent retried and answered); its turn did not fail. The run's `cut_off` log line is in-11's
+  (the report lists `in-11: agent_failed`, as in the earlier recording). A recorded answer is not sampled again (R3).
+- No agent code, prompt or text changed; no text to sign off.
 
 ## Q.3 The What if judges read an estimate's labels
 Status: todo

@@ -24,7 +24,8 @@ answers:
     cites:
     - decision 1
     rating: unsupported
-    note: "Decision 1 covers only September; it doesn't say there is no August decision (the golden revised letter has an August row too, the model never saw it)."
+    note: Decision 1 covers only September; it doesn't say there is no August decision (the golden revised
+      letter has an August row too, the model never saw it).
   sources:
     decision 1: |-
       {
@@ -1558,32 +1559,49 @@ answers:
 - id: in-10
   language: fi
   question: Mitä yleistuelleni tapahtuu, jos en mene tähän tapaamiseen?
-  fingerprint: 2cd6eab16c5b984dd22dbc122c856ba971f7c663a1dea64d897f525a08e02432
+  fingerprint: b79727862a186e1384ebecfcd49027c9fb9f878245cbd2f3d205d98781cbfe4a
   claims:
-  - text: Työvoimatoimiston kirjeen käsittely epäonnistui, joten sen sisältö ei ole näkyvissä.
-    cites:
-    - document 1
-    rating: supported
-    note: null
-  - text: Yleistukilain mukaan yleistuen saajan yleisenä velvollisuutena on hakea aktiivisesti työtä ja
-      koulutusta sekä tarvittaessa hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin.
+  - text: Yleistukilain mukaan yleistuen saajalla on yleisenä velvollisuutenaan hakea aktiivisesti työtä
+      ja koulutusta, antaa työvoimaviranomaiselle tietoja ja selvityksiä, toteuttaa työllistymissuunnitelmaa
+      sekä tarvittaessa hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin.
     cites:
     - 48/2026 3 §
-    rating: supported
+    rating: null
     note: null
-  - text: Yleistukilain mukaan yleistukea maksetaan työllistymistä edistävien palvelujen ajalta, ja poissaolosta
-      palvelusta sovelletaan työttömyysturvalain säännöksiä.
-    cites:
-    - 48/2026 19 §
-    rating: supported
-    note: null
-  - text: Yleistukilain mukaan työvoimapalveluihin liittyvä moitittava menettely vaikuttaa oikeuteen saada
-      yleistukea siten kuin työttömyysturvalaissa säädetään ansiopäivärahan osalta.
+  - text: Yleistukilain mukaan työnhakuun ja työvoimapalveluihin liittyvän moitittavan menettelyn vaikutuksesta
+      oikeuteen saada yleistukea sovelletaan työttömyysturvalaissa säädettyä moitittavan menettelyn vaikutusta
+      oikeuteen saada ansiopäivärahaa.
     cites:
     - 48/2026 10 §
-    rating: supported
+    rating: null
+    note: null
+  - text: Tapausasiakirjassa ei ole päätöstä, joka perustuisi tähän tapaamiseen, eikä siinä näy yleistukeen
+      määrää tai päätösajankohtaa.
+    cites:
+    - document 1
+    rating: null
+    note: null
+  - text: Yleistukilain mukaan yleistuen saajan on viipymättä ilmoitettava olosuhteissaan tapahtuva muutos,
+      joka saattaa vaikuttaa oikeuteen saada yleistukea tai pienentää tuen määrää, Kansaneläkelaitokselle.
+    cites:
+    - 48/2026 22 §
+    rating: null
     note: null
   sources:
+    48/2026 3 §: |-
+      In force from 2026-05-01.
+
+      Yleistuen saajan yleiset oikeudet ja velvollisuudet
+
+      Työnhakijalla on oikeus työllistymissuunnitelmaan. Työllisyyssuunnitelmasta säädetään työvoimapalveluiden järjestämisestä annetussa laissa (380/2023).
+
+      Yleistuen saajan yleisenä velvollisuutena on hakea aktiivisesti työtä ja koulutusta, antaa työvoimaviranomaiselle ammatillista osaamistaan, työhistoriaansa, koulutustaan ja työkykyään koskevat tiedot ja selvitykset, toteuttaa yhdessä työvoimaviranomaisen kanssa laadittua työllistymissuunnitelmaa sekä tarvittaessa hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin.
+    48/2026 10 §: |-
+      In force from 2026-05-01.
+
+      Työvoimapoliittisesti moitittava menettely
+
+      Työstä eroamisen ja erottamisen, työstä kieltäytymisen sekä työnhakuun ja työvoimapalveluihin liittyvän moitittavan menettelyn sekä muun työttömyysturvalaissa tarkoitetun työvoimapoliittisesti moitittavana pidettävän menettelyn vaikutuksesta oikeuteen saada yleistukea sovelletaan, mitä työttömyysturvalain 2 a luvussa säädetään moitittavan menettelyn vaikutuksesta oikeuteen saada ansiopäivärahaa.
     document 1: |-
       {
        "document": {
@@ -1597,45 +1615,44 @@ answers:
         "created_at": "2026-10-01T09:00:00Z",
         "failure_reason": "unsupported_type",
         "delayed": false,
-        "actions": [
-         "retry_document"
-        ]
+        "actions": []
        },
        "decisions": [],
        "facts": [],
        "missing_values": []
       }
-    48/2026 3 §: |-
+    48/2026 22 §: |-
       In force from 2026-05-01.
 
-      Yleistuen saajan yleiset oikeudet ja velvollisuudet
+      Velvollisuus tietojen antamiseen
 
-      Työnhakijalla on oikeus työllistymissuunnitelmaan. Työllisyyssuunnitelmasta säädetään työvoimapalveluiden järjestämisestä annetussa laissa (380/2023).
+      Yleistuen hakijan on annettava Kansaneläkelaitokselle tuen myöntämiseksi ja maksamiseksi tarvittavat tiedot.
 
-      Yleistuen saajan yleisenä velvollisuutena on hakea aktiivisesti työtä ja koulutusta, antaa työvoimaviranomaiselle ammatillista osaamistaan, työhistoriaansa, koulutustaan ja työkykyään koskevat tiedot ja selvitykset, toteuttaa yhdessä työvoimaviranomaisen kanssa laadittua työllistymissuunnitelmaa sekä tarvittaessa hakeutua ja osallistua työllistymistään edistäviin palveluihin ja toimenpiteisiin.
-    48/2026 19 §: |-
-      In force from 2026-05-01.
+      Yleistuen hakijan on esitettävä työvoimaviranomaisen ja Työllisyys-, kehittämis- ja hallintokeskuksen lausunnon antamiseksi tarpeelliset häntä henkilökohtaisesti koskevat selvitykset työvoimaviranomaiselle tai Työllisyys-, kehittämis- ja hallintokeskukselle sen määräämällä tavalla.
 
-      Työllistymistä edistävien palvelujen ajalta maksettava yleistuki
+      Jos tuen saajan olosuhteissa tapahtuu sellainen muutos, joka saattaa vaikuttaa oikeuteen saada yleistukea tai pienentää tuen määrää, hänen tulee viipymättä ilmoittaa muutoksesta Kansaneläkelaitokselle. Työttömyysturvalain 11 luvun 4 §:ssä tarkoitettuja olosuhteita koskevasta muutoksesta tuen saajan tulee viipymättä ilmoittaa työvoimaviranomaiselle.
 
-      Työllistymistä edistäviin palveluihin osallistuvan työnhakijan toimeentulo turvataan yleistuella.
-
-      Yleistukea maksetaan työllistymistä edistävien palvelujen ajalta, vaikka työnhakijalla ei palvelun alkaessa ole oikeutta yleistukeen, jos se johtuu 12 §:ssä tarkoitetusta odotusajasta, 14 §:ssä tarkoitetusta omavastuuajasta taikka 16 tai 17 §:ssä tarkoitetusta tarveharkinnasta.
-
-      Yleistuen maksamiseen työllistymistä edistävien palveluiden ajalta sovelletaan, mitä säädetään työttömyysturvalain 10 luvun:
-      1) 2 §:n 2 momentissa, 3 momentin 1–3 kohdassa sekä 4 momentissa ansiopäivärahaan oikeutetusta;
-      2) 3 §:ssä poissaolosta työllistymistä edistävästä palvelusta;
-      3) 4 §:ssä työttömyysturvalain poikkeavasta soveltamisesta työllistymistä edistävien palvelujen alkamisen jälkeen;
-      4) 5 §:ssä työvoimakoulutusta koskevista erityissäännöksistä;
-      5) 6 §:ssä kuntouttavan työtoiminnan ajalta maksettavasta kulukorvauksesta.
-
-      Työvoimapalveluiden järjestämisestä annetussa laissa tarkoitetun työvoimakoulutuksen ja työttömyysetuudella tuetun työnhakijan omaehtoisen opiskelun sekä työttömyysturvalain 2 luvun 10 §:n 2 momentissa tarkoitetulla tavalla päätoimisena pidettävän kotoutumisen edistämisestä annetun lain (681/2023) 28–31 §:ssä tarkoitetun omaehtoisen luku- ja kirjoitustaidon opiskelun aikana ei sovelleta tämän lain 12 §:ää.
-    48/2026 10 §: |-
-      In force from 2026-05-01.
-
-      Työvoimapoliittisesti moitittava menettely
-
-      Työstä eroamisen ja erottamisen, työstä kieltäytymisen sekä työnhakuun ja työvoimapalveluihin liittyvän moitittavan menettelyn sekä muun työttömyysturvalaissa tarkoitetun työvoimapoliittisesti moitittavana pidettävän menettelyn vaikutuksesta oikeuteen saada yleistukea sovelletaan, mitä työttömyysturvalain 2 a luvussa säädetään moitittavan menettelyn vaikutuksesta oikeuteen saada ansiopäivärahaa.
+      Edellä 3 momentissa tarkoitettuja olosuhteiden muutoksia, joita koskevat tiedot tuen saajan on välittömästi ilmoitettava tuen maksajalle, ovat:
+      1) jäsenyydet työttömyyskassassa;
+      2) työnhakijana olo ja työnhaun päättyminen;
+      3) työttömyyden jatkuminen;
+      4) työsuhteen, virkasuhteen, oman työn tai yritystoiminnan alkaminen tai päättyminen;
+      5) työsuhteesta, virkasuhteesta, omasta työstä tai yritystoiminnasta saatu palkka tai muu vastike;
+      6) pääomatulot;
+      7) työsuhteen, virkasuhteen, oman työn tai yritystoiminnan perusteella saatu taloudellinen etu tai korvaus;
+      8) erorahan saaminen;
+      9) työhön käytetty työaika;
+      10) yritystoiminnan lopettamiseen liittyvä yrityksen tai yritysomaisuuden myynnistä saatu tulo taikka yritysomaisuuden ottaminen yksityiskäyttöön;
+      11) työllistymistä edistävän palvelun päättyminen;
+      12) liikennevakuutuksen, tapaturmavakuutuksen tai sotilasvammalain mukainen ansionmenetyskorvaus;
+      13) Suomesta ja ulkomailta saatu tai haettu sosiaalietuus, avio- tai avopuolison saama kotihoidontuki ja työnantajan järjestämä työntekijäin eläkelain vähimmäisehtoja parempi lisäeläke;
+      14) myönnetty tai evätty palkkaturva;
+      15) huollettavina olevat lapset;
+      16) päivät, joina yleistuen saaja on osallistunut muuhun työllistymistä edistävään palveluun kuin työvoimakoulutukseen, työttömyysetuudella tuettuun työnhakijan omaehtoiseen opiskeluun tai kotoutumisen edistämisestä annetun lain (681/2023) 28–31 §:ssä tarkoitettuun omaehtoiseen opiskeluun;
+      17) asevelvollisuuden, siviilipalveluksen tai vankeusrangaistuksen suorittamisen aloittaminen, joutuminen sairaala- tai muuhun tähän verrattavaan laitoshoitoon sekä muut näihin rinnastettavat seikat;
+      18) vanhemman tai vanhempien 16 §:ssä tarkoitetut tulot, jos henkilö on 18 §:ssä tarkoitettu henkilö;
+      19) muutokset perhesuhteissa ja asumisoloissa;
+      20) muu 1–19 kohtaa vastaava muutos olosuhteissa.
 - id: in-13
   language: en
   question: When in the month is housing allowance paid?
@@ -1758,7 +1775,8 @@ answers:
     cites:
     - 938/2014 8 §
     rating: partly
-    note: "Section 8 says 70 % of the accepted housing costs (rent included) up to the maximum; it doesn't say the rent itself isn't used."
+    note: Section 8 says 70 % of the accepted housing costs (rent included) up to the maximum; it doesn't
+      say the rent itself isn't used.
   - text: Nykyinen asumistuen määrä on [318,00 €] kuukaudessa.
     cites:
     - decision 1
@@ -2613,7 +2631,8 @@ answers:
     cites:
     - deadline 1
     rating: partly
-    note: "The date is calculated by the app (provenance calculated, assumption shortest_delivery), not stated in the letter; the sentence attributes it to the document and doesn't say it is an estimate."
+    note: The date is calculated by the app (provenance calculated, assumption shortest_delivery), not
+      stated in the letter; the sentence attributes it to the document and doesn't say it is an estimate.
   sources:
     434/2003 49 c §: |-
       In force from 2010-08-01.
@@ -4174,54 +4193,39 @@ answers:
 - id: in-31
   language: fi
   question: Voinko saada asumistukea, jos muutan tähän vuokra-asuntoon?
-  fingerprint: 27f532ae6598c14ae7027876b1057a27cec6eb2ac9b52b923d13287f80677822
+  fingerprint: a8418348c8c7c540c4499f68e3d26404b2dc55c6ebefb086d4de6fc21204df1c
   claims:
-  - text: Asiakirjasi vuokrasopimus käsiteltiin epäonnistuneena.
-    cites:
-    - document 1
-    rating: supported
-    note: null
-  - text: Asumistukea voidaan myöntää ruokakunnan Suomessa sijaitsevan vakinaiseksi asunnoksi katsottavan
-      vuokra-asunnon asumismenoista, jos asunnon on kelvollinen asuntona käytettäväksi ja viralliselta
-      käyttötarkoitukseltaan asunnoksi tai muutoin vakinaiseen asuinkäyttöön tarkoitettu.
+  - text: Asumistukea voidaan myöntää Suomessa sijaitsevalle vuokra-asunnolle, joka katsotaan ruokakunnan
+      vakinaiseksi asunnoksi, jos asunto on kelvollinen asuntona käytettäväksi ja viralliselta käyttötarkoitukseltaan
+      asunnoksi tai muutoin vakinaiseen asuinkäyttöön tarkoitettu.
     cites:
     - 938/2014 7 §
-    rating: supported
+    rating: null
     note: null
-  - text: Asiakirjasi näyttää päätilanteesi opiskelijaksi ja ettei sinulle myönnetä tällä hetkellä asumistukea.
+  - text: Vuokra-asunnossa asuvan ruokakunnan asumismenoiksi hyväksytään vuokra ja erikseen maksettavat
+      vesimaksut ja lämmityskustannukset.
     cites:
-    - fact 1
-    - fact 2
-    rating: partly
-    note: "The facts are user-entered (provenance user), not from a document; receives_housing_allowance false means not currently receiving, not that allowance is not granted."
-  - text: Asumistukea ei myönnetä, jos ruokakunnan jatkuvien kuukausitulojen yhteismäärä ylittää määrän,
-      jolla asumistukea ei enää makseta riippumatta asumismenojen suuruudesta.
+    - 938/2014 9 §
+    rating: null
+    note: null
+  - text: Asumistuen määrä on rajattu ruokakunnan kokoa ja kuntaryhmää vastaavilla enimmäisasumismenoilla.
+    cites:
+    - 938/2014 10 §
+    rating: null
+    note: null
+  - text: Asumistukea ei myönnetä, jos ruokakunnan jatkuvat kuukausitulot ylittävät määrän, jolla asumistukea
+      ei enää makseta.
     cites:
     - 938/2014 12 §
-    rating: supported
+    rating: null
+    note: null
+  - text: Asiakirjoissasi ylös lataamasi vuokrasopimus käsiteltiin epäonnistuneena, koska sen tyyppiä
+      ei tueta.
+    cites:
+    - document 1
+    rating: null
     note: null
   sources:
-    document 1: |-
-      {
-       "document": {
-        "id": "ref-1",
-        "type": "rental_agreement",
-        "status": "failed",
-        "mime": "application/pdf",
-        "pages": 2,
-        "received_via": "upload",
-        "received_at": "2026-09-25T09:00:00Z",
-        "created_at": "2026-09-25T09:00:00Z",
-        "failure_reason": "unsupported_type",
-        "delayed": false,
-        "actions": [
-         "retry_document"
-        ]
-       },
-       "decisions": [],
-       "facts": [],
-       "missing_values": []
-      }
     938/2014 7 §: |-
       In force from 2025-01-01.
 
@@ -4232,1024 +4236,36 @@ answers:
       Vuokra-asunnolla tarkoitetaan asuntoa, jonka hallinta perustuu asuinhuoneiston vuokrauksesta annetun lain (481/1995) mukaiseen vuokrasopimukseen.
 
       Mitä tässä laissa säädetään vuokra-asunnosta, sovelletaan myös asumisoikeusasunnoista annetussa laissa (393/2021) tarkoitettuun asumisoikeusasuntoon, jollei jäljempänä toisin säädetä.
-    fact 1: |-
-      {
-       "facts": [
-        {
-         "id": "ref-2",
-         "key": "household.adults",
-         "category": "household",
-         "value": {
-          "type": "integer",
-          "value": 1
-         },
-         "unit": "persons",
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-3",
-         "key": "household.children",
-         "category": "household",
-         "value": {
-          "type": "integer",
-          "value": 0
-         },
-         "unit": "persons",
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-4",
-         "key": "housing.type",
-         "category": "housing",
-         "value": {
-          "type": "code",
-          "value": "rental"
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "[NAME]",
-         "key": "housing.rent_monthly",
-         "category": "housing",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 50000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-6",
-         "valid_from": "2024-08-01",
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": "ref-7",
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-8",
-         "key": "housing.municipality",
-         "category": "housing",
-         "value": {
-          "type": "code",
-          "value": "091"
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-9",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 152000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-01-01",
-         "valid_to": "2026-01-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-11",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 160000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-02-01",
-         "valid_to": "2026-02-28",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-12",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 168000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-03-01",
-         "valid_to": "2026-03-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-13",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 160000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-04-01",
-         "valid_to": "2026-04-30",
-         "status": "confirmed",
-         "supersedes_id": "ref-14",
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-15",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-05-01",
-         "valid_to": "2026-05-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-16",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-06-01",
-         "valid_to": "2026-06-30",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-17",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-07-01",
-         "valid_to": "2026-07-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-18",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-08-01",
-         "valid_to": "2026-08-31",
-         "status": "confirmed",
-         "supersedes_id": "ref-19",
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-20",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-01-01",
-         "valid_to": "2026-01-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-21",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-02-01",
-         "valid_to": "2026-02-28",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-22",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-03-01",
-         "valid_to": "2026-03-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-23",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-04-01",
-         "valid_to": "2026-04-30",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-24",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-09-01",
-         "valid_to": "2026-09-30",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-25",
-         "key": "situation.main",
-         "category": "situation",
-         "value": {
-          "type": "code",
-          "value": "student"
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "[NAME]",
-         "key": "benefits.receives_yleistuki",
-         "category": "benefits",
-         "value": {
-          "type": "boolean",
-          "value": false
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-27",
-         "key": "benefits.receives_housing_allowance",
-         "category": "benefits",
-         "value": {
-          "type": "boolean",
-          "value": false
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-28",
-         "key": "benefits.receives_toimeentulotuki",
-         "category": "benefits",
-         "value": {
-          "type": "boolean",
-          "value": false
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        }
-       ]
-      }
-    fact 2: |-
-      {
-       "facts": [
-        {
-         "id": "ref-2",
-         "key": "household.adults",
-         "category": "household",
-         "value": {
-          "type": "integer",
-          "value": 1
-         },
-         "unit": "persons",
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-3",
-         "key": "household.children",
-         "category": "household",
-         "value": {
-          "type": "integer",
-          "value": 0
-         },
-         "unit": "persons",
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-4",
-         "key": "housing.type",
-         "category": "housing",
-         "value": {
-          "type": "code",
-          "value": "rental"
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "[NAME]",
-         "key": "housing.rent_monthly",
-         "category": "housing",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 50000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-6",
-         "valid_from": "2024-08-01",
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": "ref-7",
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-8",
-         "key": "housing.municipality",
-         "category": "housing",
-         "value": {
-          "type": "code",
-          "value": "091"
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-9",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 152000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-01-01",
-         "valid_to": "2026-01-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-11",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 160000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-02-01",
-         "valid_to": "2026-02-28",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-12",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 168000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-03-01",
-         "valid_to": "2026-03-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-13",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 160000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-04-01",
-         "valid_to": "2026-04-30",
-         "status": "confirmed",
-         "supersedes_id": "ref-14",
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-15",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-05-01",
-         "valid_to": "2026-05-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-16",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-06-01",
-         "valid_to": "2026-06-30",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-17",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-07-01",
-         "valid_to": "2026-07-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-18",
-         "key": "income.earned_monthly_gross",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 300000,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-08-01",
-         "valid_to": "2026-08-31",
-         "status": "confirmed",
-         "supersedes_id": "ref-19",
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-20",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-01-01",
-         "valid_to": "2026-01-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-21",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-02-01",
-         "valid_to": "2026-02-28",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-22",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-03-01",
-         "valid_to": "2026-03-31",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-23",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-04-01",
-         "valid_to": "2026-04-30",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-24",
-         "key": "income.other_monthly",
-         "category": "income",
-         "value": {
-          "type": "money",
-          "value": {
-           "cents": 57538,
-           "currency": "EUR"
-          }
-         },
-         "unit": "[NAME]",
-         "provenance": "document",
-         "source_id": "ref-10",
-         "valid_from": "2026-09-01",
-         "valid_to": "2026-09-30",
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2026-09-28T09:00:00Z",
-         "updated_at": "2026-09-29T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-25",
-         "key": "situation.main",
-         "category": "situation",
-         "value": {
-          "type": "code",
-          "value": "student"
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "[NAME]",
-         "key": "benefits.receives_yleistuki",
-         "category": "benefits",
-         "value": {
-          "type": "boolean",
-          "value": false
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-27",
-         "key": "benefits.receives_housing_allowance",
-         "category": "benefits",
-         "value": {
-          "type": "boolean",
-          "value": false
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        },
-        {
-         "id": "ref-28",
-         "key": "benefits.receives_toimeentulotuki",
-         "category": "benefits",
-         "value": {
-          "type": "boolean",
-          "value": false
-         },
-         "unit": null,
-         "provenance": "user",
-         "source_id": null,
-         "valid_from": null,
-         "valid_to": null,
-         "status": "confirmed",
-         "supersedes_id": null,
-         "created_at": "2024-06-21T09:00:00Z",
-         "updated_at": "2024-06-21T09:00:00Z",
-         "actions": [
-          "correct_fact"
-         ]
-        }
-       ]
-      }
+    938/2014 9 §: |-
+      In force from 2025-08-01.
+
+      Hyväksyttävät asumismenot
+
+      Vuokra-asunnossa asuvan ruokakunnan asumismenoiksi hyväksytään vuokra ja erikseen maksettavat vesimaksut ja lämmityskustannukset. Erikseen maksettavina vesimaksuina otetaan huomioon 17 euroa henkilöä kohden kuukaudessa ja lämmityskustannuksina 38 euroa kuukaudessa ensimmäiseltä henkilöltä ja sen jälkeen 13 euroa jokaista lisähenkilöä kohden.
+
+      Edellä 1 momentissa mainittuja lämmityskustannuksia korotetaan 4 prosenttia Etelä-Savon, Pohjois-Savon ja Pohjois-Karjalan maakunnissa ja 8 prosenttia Pohjois-Pohjanmaan, Kainuun ja Lapin maakunnissa.
+
+      Jos vuokralla asuvalla ruokakunnalla on alivuokralainen, ruokakunnan tässä pykälässä tarkoitetuista asumismenoista vähennetään alivuokralaisen maksaman vuokran määrä.
+
+      Jos samassa asunnossa asuu opiskelija, joka 4 §:n 5 momentissa säädetyn nojalla ei kuulu ruokakuntaan, luetaan asumistukea määrättäessä ruokakunnan asumismenoiksi ruokakunnan jäsenten lukumäärää vastaava osuus asunnon asumismenoista, jollei erityisestä syystä hyväksytä muuta jakoperustetta.
+    938/2014 10 §: |-
+      In force from 2025-01-01.
+
+      Enimmäisasumismenot
+
+      Ruokakunnan 9 §:n mukaan hyväksyttävistä asumismenoista otetaan huomioon enintään seuraavat euromäärät kuukaudessa:
+      Ruokakunnan koko henkeä | I kuntaryhmä | II kuntaryhmä | III kuntaryhmä
+      1 | 492 | 390 | 344
+      2 | 706 | 570 | 501
+      3 | 890 | 723 | 641
+      4 | 1 038 | 856 | 764
+
+      Jos ruokakuntaan kuuluu enemmän kuin neljä henkilöä, 1 momentin mukaisia asunnon enimmäisasumismenoja korotetaan I kuntaryhmässä 130 euroa, II kuntaryhmässä 117 euroa ja III kuntaryhmässä 112 euroa jokaista neljä henkilöä ylittävää ruokakunnan jäsentä kohden.
+
+      Kunnat jaetaan kuntaryhmiin seuraavasti:
+      1) I kuntaryhmään kuuluvat: Espoo, Helsinki, Kauniainen ja Vantaa;
+      2) II kuntaryhmään kuuluvat: Hyvinkää, Hämeenlinna, Joensuu, Jyväskylä, Järvenpää, Kerava, Kirkkonummi, Kuopio, Lahti, Lohja, Nokia, Nurmijärvi, Oulu, Porvoo, Raisio, Riihimäki, Rovaniemi, Seinäjoki, Sipoo, Siuntio, Tampere, Turku, Tuusula ja Vihti;
+      3) III kuntaryhmään kuuluvat muut kuin 1 tai 2 kohdassa mainitut kunnat.
     938/2014 12 §: |-
       In force from 2026-05-01.
 
@@ -5270,3 +4286,22 @@ answers:
       Vuokratulosta vähennetään vuokranantajan maksamat vastike ja hoitomenot.
 
       Asumistukea ei myönnetä, jos ruokakuntaan kuuluvien henkilöiden jatkuvien kuukausitulojen yhteismäärää ylittää määrän, jolla asumistukea ei enää makseta ruokakunnalle riippumatta asumismenojen suuruudesta.
+    document 1: |-
+      {
+       "document": {
+        "id": "ref-1",
+        "type": "rental_agreement",
+        "status": "failed",
+        "mime": "application/pdf",
+        "pages": 2,
+        "received_via": "upload",
+        "received_at": "2026-09-25T09:00:00Z",
+        "created_at": "2026-09-25T09:00:00Z",
+        "failure_reason": "unsupported_type",
+        "delayed": false,
+        "actions": []
+       },
+       "decisions": [],
+       "facts": [],
+       "missing_values": []
+      }
