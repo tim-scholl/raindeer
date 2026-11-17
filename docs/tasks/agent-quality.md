@@ -225,7 +225,7 @@ Notes:
 - No agent code, prompt or text changed; no text to sign off.
 
 ## Q.3 The What if judges read an estimate's labels
-Status: in progress (the owner accepts e-06 and e-11, then done)
+Status: done (2026-11-17)
 Depends on: Q.2 (the cap and the spend read)
 Suggested model: opus high
 
@@ -248,7 +248,7 @@ only if the labels need a sentence), `evals/golden/what_if/estimates.yaml`, `bac
 Done when:
 - [x] Tests show the labels in both renderings, and that a judge request of a claim citing no
   simulation and no estimate is byte for byte what it was (R1)
-- [ ] Live: the labelled estimates keep their expected verdicts and the overstating label is
+- [x] Live: the labelled estimates keep their expected verdicts and the overstating label is
   refused; the two `value_mismatch` cases and the Swedish totals are each fixed or listed with
   the cause found
 - [x] `just lint` green; `just test` green but for "Stale until Q.5", brought up to date; the
@@ -289,7 +289,7 @@ Notes:
     runs; 3 of 3 on the first v2). e-11 kept (3 of 3) and e-06 kept (2 of 3) against their
     labels; both are borderline on v1 too: one `--live --case` run each on v1 the same day kept
     e-11 3 of 3 and e-06 2 of 3 (recorded on v1 2026-11-15: e-11 1 of 3, e-06 0 of 3). Sample
-    variance, not v2; for the owner to accept, and to read again in Q.5's recording.
+    variance, not v2; accepted by the owner 2026-11-17, read again in Q.5's recording.
   - `just eval what_if --live --only est-03 --only est-06` stops at est-01's stale replay (R4)
     before any live call. Run instead through the eval's own runner on the two cases alone, into
     scratch cassettes outside the repo: both estimates refused by the digit check (a digit in a
