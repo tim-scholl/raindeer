@@ -525,6 +525,8 @@ Merged (2026-11-04): phase 8 to `main` as PR #10, after 8.15a and 8.15b took the
 
 Re-planned (owner, 2026-10-28): the university project isn't deployed, so phase 9 becomes showcase readiness: demo data, the showcase model mapping, a budget check, and a reliable way to run the demo. The ASVS review, malware scanning, backup and restore, retention jobs, the DPIA inputs and staging are out of scope.
 
+Planned (2026-11-18): `docs/tasks/phase-9.md`, six attended tasks on `phase-9/showcase-readiness`, stacked on `agent-quality/recording`. 9.1 is the showcase smoke run. 9.2 measures the verifier and runs eval subsets on the showcase mapping. 9.3 fixes the demo's data. 9.4 records the Aleksi story once on the showcase models and adds one command, a reset and a runbook. 9.5 is core hardening: `_to_model` without decrypted values in errors, the `users.origin_event_id` index and a read-only audit. 9.6 is two dress rehearsals and the sign-off. Owner's decisions D1 to D12: the showcase replays a recording made on Sonnet 5.5 and Haiku 5.5, with a live run as the rehearsed fallback. The showcase cap is the spend at the switch plus 35 USD, behind a 20 USD Anthropic balance. Haiku stays the verifier only at a precision of at least 0.95 on three runs. Live ceilings total about 7.5 USD. Rate limits, row-level security and a cloud KMS stay out. ADR-0022 and ADR-0027 have proposed amendments.
+
 ### Phase 10 — UI redesign
 
 Added 2026-11-11 (owner), after phase 6 and before phase 9. No new product feature.

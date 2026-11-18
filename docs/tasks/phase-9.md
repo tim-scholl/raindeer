@@ -1,0 +1,364 @@
+# Phase 9 — Showcase readiness
+
+Goal: the final showcase runs reliably. The showcase mapping's models are checked live and
+priced, the verifier on it is measured, and the Aleksi story is recorded once on the showcase
+models (Sonnet 5.5, Haiku 5.5) and replayed free from one command. A few cheap hardening fixes
+are done, and two dress rehearsals pass within the showcase share of the budget.
+Spec: `docs/implementation-plan.md`, "Phase 9" with the owner's re-plan of 2026-10-28;
+`STATUS.md` ("Later / parked ideas": the showcase smoke run, "From 10.7", "From Q.6",
+"From 6.14", `CaseRepository._to_model`, `users.origin_event_id`; "Owner actions needed": the
+Finlex terms).
+Decisions: ADR-0022 (the mappings, the budget and caps; amendments of 2026-11-09 on `max_tokens`
+and 2026-11-14 on the showcase pairing), ADR-0004 (amendment 2026-11-14: the verifier of the
+writers' family on this mapping only), ADR-0024 (the verifier; its amendment of 2026-11-09 on
+repeatability), ADR-0027 with its amendment of 2026-11-08 (the demo's cassettes), ADR-0033 (the
+What if assistant on Sonnet 5.5 for the showcase; "a run on the showcase mapping waits for its
+smoke run"), ADR-0009 and ADR-0015 (the cloud KMS and the retention job, both out).
+Execution: attended, one task per session; the owner is present for every live call.
+Branch: `phase-9/showcase-readiness`, from `agent-quality/recording` at `8591443` (D1); it
+rebases onto `main` once the agent-quality pull request is merged.
+
+Planned 2026-11-18 (docs only, no application code in that session). Comes after the "export
+fonts" task (`STATUS.md`, "Later / parked ideas"), which 9.6's PDF export needs; 9.1 to 9.5 don't
+depend on it.
+
+## Phase done when
+
+- [ ] The showcase mapping's Anthropic aliases have answered live through the gateway. The
+  routing, the prices LiteLLM counts, the `response_format` sent, the dropped `temperature`
+  and the `max_tokens` caps are checked and written into ADR-0022 (9.1)
+- [ ] Haiku 5.5 meets `verifier_supported_precision` of at least 0.95 on each of three runs of
+  7.16's 78 labelled claims, or `raindeer-verify` on the showcase mapping is back on GPT-OSS
+  120B (D5, 9.2)
+- [ ] The Aleksi story is recorded once on the showcase mapping with Aleksi's own onboarding
+  answers. It then passes twice in both Playwright projects on the replayed demo stack, with
+  nothing sent to a model (9.3, 9.4)
+- [ ] One command brings the demo up from a stopped stack, and one command resets it. A runbook
+  holds the demo's script, the reset and the live fallback (9.4)
+- [ ] A row that fails validation in `CaseRepository._to_model` puts no decrypted value in the
+  error or the log. `users.origin_event_id` is indexed, and the owner has run `just migrate`.
+  The audit's findings are listed (9.5)
+- [ ] Two dress rehearsals have passed, the spend is read against the showcase share, and the
+  plan's outcome is written (9.6)
+- [ ] `just lint test` green on the branch
+
+## Scope
+
+In, each with its source:
+- the showcase smoke run: routing and prices of `claude-sonnet-5-5` and `claude-haiku-5-5` in
+  LiteLLM v1.103.0, the `response_format`, `temperature` and a `max_tokens` cap (ADR-0022
+  amendments 2026-11-09 and 2026-11-14; STATUS, "The showcase smoke run") → 9.1
+- the verifier of the writers' family measured on 7.16's labelled claims (ADR-0004 and ADR-0022
+  amendments 2026-11-14), the What if assistant's first run on the showcase mapping (ADR-0033
+  amendment 2026-11-16) → 9.2
+- the demo's data: the story's onboarding with Aleksi's own answers, not 1 EUR (STATUS,
+  "From Q.6"); the What if form's months from the server, not the browser (STATUS, "From 6.14");
+  the recorded API examples drifted from the seed (STATUS, "From 10.7") → 9.3
+- a reliable way to run the demo: the story recorded on the showcase mapping, one command, a
+  reset, a runbook, the live fallback (plan, "Phase 9", re-plan: "a reliable way to run the
+  demo") → 9.4
+- core hardening, the cheap items tagged for phase 9: `CaseRepository._to_model` (AGENTS.md
+  rule 6; STATUS: "at the latest phase 9"), the `users.origin_event_id` index (STATUS: "at the
+  latest phase 9"), a read-only dependency audit → 9.5
+- the budget check and the rehearsals (plan, re-plan: "a budget check") → 9.6
+
+Out, with the reason:
+- The OWASP ASVS review, malware scanning, backup and restore, retention jobs (ADR-0015), the
+  DPIA inputs and staging: out by the re-plan of 2026-10-28 (plan, "Phase 9").
+- Rate limits on upload and chat: dropped by the owner on 2026-10-28 as deployment-only ("upload
+  concurrency with rate limits", STATUS).
+- Postgres row-level security and a cloud KMS behind `KeyProvider` (ADR-0009): tagged "phase 9"
+  before the re-plan. Both belong to a deployment, and the project isn't deployed.
+- The full eval suite in CI (the original phase 9 list): the replays need the database with the
+  corpus fixtures, and their run time isn't known. Not in the re-plan's list; the owner can pull it in.
+- Any prompt change. It would mean the agents', the What if and the demo cassettes recorded
+  again, and the ratings done again (agent quality's second part, unplanned). This covers the
+  redaction over-match in the What if case-file message (STATUS, "From Q.6"; needs an ADR-0017
+  amendment) and "Muuttomukavasi" (STATUS, "From Q.7").
+- More draft types in the demo (D7): the story keeps its one appeal.
+
+## Rules for every task
+
+- R1 Live calls only where the budget table lists them, on the showcase mapping, with the owner
+  present. Tests and CI never call a model.
+- R2 The mapping is the owner's to switch (`LITELLM_MAPPING` in `infra/compose/.env`, then
+  `docker restart raindeer-litellm-1`). A session never reads `.env`. It checks which mapping is
+  mounted from the container's mount (`docker inspect raindeer-litellm-1`, the source of the
+  mounted config), not from `.env`.
+- R3 Cassettes are written once in this phase: the demo's, in 9.4. 9.1 and 9.2 run
+  `just smoke-models` without `--record` and the evals with `--live`, which write none. A live
+  eval's report must not overwrite a committed baseline under `evals/reports/`. The task checks
+  how the CLI names it, and keeps each run's report under a name of its own or outside the repo.
+- R4 Each live task has a ceiling (below). A `budget_exceeded` answer or a reached ceiling stops
+  the task at a `wip:` commit, with what remains written in `STATUS.md`. The gateway reports no
+  cost to a session, so the owner reads LiteLLM's spend page before and after each live task,
+  and the task notes both figures. The owner also watches the Anthropic balance (D8).
+- R5 No prompt, tool list or redaction change (Scope, "Out"). If Sonnet 5.5 or Haiku 5.5 needs
+  one to work, the task stops and asks the owner.
+- R6 New or changed user-facing texts are drafted in en, fi and sv and listed in the task's Notes
+  for sign-off.
+
+## Budget
+
+The showcase share is 30 € (ADR-0022), taken as 35 USD of gateway headroom. The gateway keeps
+one spend counter for both mappings. That is an inference, and 9.1 checks it before any spend.
+So the showcase mapping's `max_budget` becomes the spend read at the switch plus 35 USD (D3).
+The hard cap behind it is the Anthropic account's prepaid balance: 20 USD, auto-reload off,
+monitored and topped up by the owner (D8, 2026-11-18). Cerebras, Voyage and Mistral keep their
+own prepaid balances.
+
+| Task | Live calls | Ceiling USD | From |
+| --- | --- | --- | --- |
+| 9.1 | the smoke suite's checks of the Anthropic aliases (`just smoke-models --alias explain --alias draft --alias verify --alias scenario`, no `--record`), a few single requests to read what the gateway sends | 0.50 | the smoke cassettes on the development mapping: 33 calls, 140,581 prompt and 8,714 completion tokens; all of them at Sonnet's 2 / 10 USD would be about 0.37 |
+| 9.2 | `eval agents --live --only judge/` three times (Haiku); `eval what_if --live --only` on 6 cases; `eval agents --live --only` on Aleksi's explanation and draft cases and 6 chat answers | 3.00 | judge: 78 calls, 78,740 / 23,704 tokens on the development mapping, about 0.02 a run at Haiku's 0.10 / 0.50; What if: 30 cases, 1.46 M / 0.20 M tokens, about 0.15 a case on Sonnet, so 6 cases about 1.0; the agents' subset about 1.0 |
+| 9.4 | `just demo-record` on the showcase mapping, the story once, one retry | 2.50 | the demo cassettes on the development mapping: `api.json` 88,616 / 9,169 and `worker.json` 30,100 / 38,285 tokens, about 0.70 at Sonnet's prices; Q.6 cost 0.31 on Qwen |
+| 9.6 | optional: one live run of the story on the showcase mapping (the fallback rehearsed) | 1.50 | as 9.4, one run |
+
+Total ceilings: 7.50 USD, within 35 USD of headroom and, being mostly Anthropic calls, within
+the 20 USD balance. The figures come from token counts recorded on Qwen and GPT-OSS. Anthropic's
+tokenizer differs, and both models bill their thinking as output, so they are estimates. The
+owner's spend readings are the measure. A live showcase on the day costs about 1 to 1.5 USD a
+run on top (9.4's figure), which the balance covers if the rehearsals stay within their
+ceilings.
+
+## Decisions
+
+Answered by the owner on 2026-11-18, each as recommended unless noted:
+- [x] D1 The branch: stacked on `agent-quality/recording` (its pull request isn't merged yet) /
+  from `origin/main` / wait. **Stacked**, as `phase-9/showcase-readiness` in its own worktree
+- [x] D2 What the showcase shows: the Aleksi story recorded once on the showcase mapping, then
+  replayed / live on every run / the Qwen cassettes replayed. **Recorded on Sonnet, replayed**; a
+  live run stays a rehearsed option (9.4, 9.6)
+- [x] D3 The showcase cap: `max_budget` = the spend read at the switch + 35 USD / 35 as one total
+  for both mappings. **Spend at switch + 35** (9.1)
+- [x] D4 The task set: six tasks / four with 9.1 + 9.2 and 9.5 into 9.4 merged. **Six**
+- [x] D5 The verifier's rule: `verifier_supported_precision` of at least 0.95 (the agents eval's
+  existing gate) on each of three runs of the 78 labelled claims, else `raindeer-verify` on the
+  showcase mapping goes back to Cerebras GPT-OSS 120B, the cross-family pick before 2026-11-14 /
+  measure, then decide / keep Haiku regardless. **0.95 gate, else GPT-OSS** (9.2)
+- [x] D6 The evals on the showcase mapping: subsets of about 2.5 USD / both in full, about
+  11 USD / the labelled claims only. **Subsets** (9.2)
+- [x] D7 Draft types in the demo: the appeal only / add a change report from the chat.
+  **Appeal only**
+- [x] D8 The Anthropic balance: 30 USD, no auto-reload (recommended) / 15 USD. **20 USD, no
+  auto-reload**: the owner's own figure, monitored and topped up as needed (owner, 2026-11-18)
+- [x] D9 `max_tokens` in the gateway (ADR-0022 amendment 2026-11-09): 32,000 on the Sonnet
+  aliases, 16,000 on Haiku / set from 9.1's measurement. **32k / 16k**. A cut-off answer
+  raises a cap, never the reverse (9.1)
+- [x] D10 extract, vision and small on the showcase mapping: stay on Qwen 3.8 27B / small to
+  Haiku 5.5. **Stay on Qwen**: the routing prompts were tuned on it, and intake replays in the
+  demo (9.1 writes it into ADR-0022)
+- [x] D11 The dependency audit: `pnpm audit` and `uvx pip-audit` run once, nothing added to the
+  manifests or CI, no version changed without the owner / `pnpm audit` only / none.
+  **Both, read-only** (9.5)
+- [x] D12 The story's onboarding: Aleksi's own answers (`evals/personas/aleksi.yaml`, signed
+  off 2026-11-09) / leave 1 EUR. **Aleksi's own answers** (9.3), before 9.4 records
+
+Taken from the sources, not asked again:
+- Rate limits, RLS and the cloud KMS are out (Scope, "Out").
+- If LiteLLM sends a forced tool choice for the JSON-schema `response_format`, explain and draft
+  go back to `claude-sonnet-5` (ADR-0022 amendment 2026-11-14). **To confirm at 9.1's plan:**
+  planning reads that rule as covering `raindeer-scenario` too, since ADR-0033 put the What if
+  assistant on the same model as explain.
+
+---
+
+## 9.1 Showcase smoke run
+Status: todo
+Depends on: owner: the Anthropic account with 20 USD prepaid and auto-reload off,
+`ANTHROPIC_API_KEY` in `infra/compose/.env`, Anthropic's region, retention and training terms
+noted in `docs/local-environment.md` (as for Cerebras and Voyage on 2026-10-29); the stack up
+Suggested model: opus high
+
+- Before any spend: the owner reads LiteLLM's total on the development mapping, switches to
+  `showcase` and restarts the gateway, then reads it again. The same figure confirms one counter
+  for both mappings. Then `max_budget` in `config.showcase.yaml` becomes that figure + 35 (D3),
+  and the gateway restarts.
+- Check that LiteLLM v1.103.0 routes and prices both model ids. If its table lacks them, add
+  `model_info` costs from Anthropic's price page, read by the owner, so the cap counts them.
+  Haiku's price above 100,000 prompt tokens: note whether LiteLLM can express it. The verify
+  prompts recorded on the development mapping average about 1,000 tokens, so the tier is
+  unlikely to apply.
+- Check how LiteLLM sends the client's JSON-schema `response_format` to Anthropic, with a single
+  request through the gateway and its debug output, no `.env` read. A forced tool choice means
+  explain, draft (and scenario, if the owner confirms) go to `claude-sonnet-5` (Decisions).
+- Check that dropping `temperature` is needed and enough, and set `max_tokens` at 32,000 on the
+  Sonnet aliases and 16,000 on Haiku in the gateway config (D9). Then run the smoke suite's
+  checks of the four Anthropic aliases, without `--record` (R3).
+- An ADR-0022 amendment with what was found: the prices, the counter and the cap, the
+  `response_format`, `temperature`, the caps, and extract, vision and small staying on Qwen
+  (D10). `docs/local-environment.md` gets the same.
+
+Files: `infra/litellm/config.showcase.yaml`, `docs/adr/0022-hosted-model-providers.md`,
+`docs/local-environment.md`, `docs/owner-checklist.md`, `evals/reports/smoke-models-<date>*`.
+
+Done when:
+- [ ] The smoke suite's checks of explain, draft, verify and scenario pass live on the showcase
+  mapping; its report is committed
+- [ ] LiteLLM's spend page shows a cost for each Anthropic model called (read by the owner),
+  and the counter's behaviour across the switch is written in ADR-0022
+- [ ] `config.showcase.yaml` holds the new `max_budget`, the `max_tokens` caps and any
+  model change the `response_format` check forced; `just lint` green (`test_external_aliases_config.py`)
+- [ ] The ADR-0022 amendment and `docs/local-environment.md` record what was checked and
+  what wasn't; the spend before and after is in Notes (R4)
+
+Notes:
+
+## 9.2 The verifier and the evals on the showcase mapping
+Status: todo
+Depends on: 9.1
+Suggested model: opus high
+
+- `just eval agents --live --only judge/` three times on the showcase mapping (Haiku 5.5),
+  keeping each run's report (R3). Report the precision of each run and how far the three runs
+  agree. That is the repeatability ADR-0024's amendment of 2026-11-09 asks for, on this mapping.
+- Apply D5. If any run is below 0.95, `raindeer-verify` on the showcase mapping goes back to
+  GPT-OSS 120B. Its figures on the labelled claims are the development mapping's recorded ones
+  (7.16), so no extra run is needed. Either way, an ADR-0022 amendment records the result, and
+  ADR-0004's exception is closed if it no longer applies.
+- `just eval what_if --live --only` on 6 cases: 2 engine, 2 estimate, 1 combined, 1 referral,
+  chosen at the task's plan. Then `just eval agents --live --only` on Aleksi's explanation and
+  draft cases and 6 chat answers, the track-deadline proposal among them. Read for failed turns,
+  the invariants, a missing proposal and the Finnish wording. Nothing is rated (D6).
+- The findings that matter for the demo go into 9.4's plan. Examples: a turn that fails, or a
+  chat that doesn't propose the deadline.
+
+Files: `infra/litellm/config.showcase.yaml` (only if D5 moves verify),
+`docs/adr/0022-hosted-model-providers.md`, `docs/adr/0004-litellm-role-aliases.md` (only if so),
+`evals/reports/` (the live reports, named per R3), `docs/tasks/phase-9.md`.
+
+Done when:
+- [ ] Three runs' precision and their agreement are in Notes and the ADR-0022 amendment, and
+  D5's outcome is applied in the config
+- [ ] The What if and agents subsets have run live, with each case's outcome and any failed
+  turn listed in Notes
+- [ ] The spend before and after is in Notes and within the ceiling (R4)
+- [ ] `just lint test` green
+
+Notes:
+
+## 9.3 Demo data
+Status: todo
+Depends on: —
+Suggested model: sonnet medium
+Parallel: yes (with 9.1, 9.2 and 9.5; no live call)
+
+- `aleksi.spec.ts` answers onboarding with Aleksi's own answers from `evals/personas/aleksi.yaml`
+  (D12), without a new dependency. The other stories keep `answerOnboarding`'s current values
+  unless they need the change; the Notes list which ones changed. A test holds the story's answers
+  equal to the persona file.
+- The What if form takes its months from the server's today, not the browser's: from
+  `GET /v1/me` or the demo clock, settled at the task's plan (STATUS, "From 6.14"). The page-scoped
+  `Date` pin in `aleksi.spec.ts` and the clock pin in `what-if.spec.ts` go. If `MeView` changes,
+  `backend/openapi.json` and the generated client follow, and no agent tool result changes (R5).
+- `docs/api/examples/decision-seeded.json`, `now-seeded.json` and `now-tracked.json` are
+  recorded again on the current seed (the found deadline is an appeal since `a0768f2`).
+  `decision.test.tsx` and the Now tests move with them, and a test rebuilds the examples from the
+  seed so they stay in step (STATUS, "From 10.7").
+- No live call. The demo cassettes now miss the story's requests, which is expected until 9.4
+  records them. `aleksi.spec.ts` on `just demo-up` is the one check that stays red until then.
+
+Files: `frontend/e2e/aleksi.spec.ts`, `frontend/e2e/support.ts`, `frontend/e2e/what-if.spec.ts`,
+`frontend/src/app/(app)/what-if/`, `backend/src/raindeer/queries/me.py` (if chosen),
+`backend/openapi.json`, `frontend/src/lib/api/schema.d.ts`, `docs/api/examples/`,
+`backend/tests/queries/test_queries_agents_examples.py`,
+`frontend/src/app/(app)/decisions/[id]/decision.test.tsx`, `frontend/src/app/(app)/now/now.test.tsx`.
+
+Done when:
+- [ ] A test holds the story's onboarding answers equal to `evals/personas/aleksi.yaml`
+- [ ] A Vitest or backend test shows the form offering months from the server's today under the
+  demo clock; `what-if.spec.ts` passes on `just demo-up` without a clock pin
+- [ ] The three examples show the appeal, and a test fails if they drift from the seed again
+- [ ] `just lint test` green; the stories that don't call agents pass on `just demo-up`
+
+Notes:
+
+## 9.4 The demo recorded on the showcase models, one command and a runbook
+Status: todo
+Depends on: 9.2, 9.3; owner: present for the recording, the mapping on `showcase`
+Suggested model: opus high
+
+- Record the story once on the showcase mapping: `just demo-record`, then
+  `just e2e aleksi --project=default` (`evals/fixtures/llm/demo/README.md`). One retry is allowed
+  if the chat doesn't propose the deadline or a turn fails. After the recording, the owner reads
+  the recorded answers: they are the showcase's text, and Sonnet's answers are unrated.
+- An ADR-0027 amendment: the committed demo cassettes are the showcase recording from now on,
+  and any later recording of them uses the showcase mapping.
+- One command over `just demo-up` for a stopped stack: `just up`, `just migrate`, the Keycloak
+  realm in place, then the demo processes, the frontend and a readiness check that the API, worker
+  and frontend answer. A reset between runs removes the story user's case file (or the realm's
+  test user) so the next run starts at the landing page. The names and mechanics are settled at
+  the task's plan. A reset that deletes data uses the existing commands (`delete_account`), never
+  a direct database write (AGENTS.md rule 2).
+- A runbook for the showcase: the setup, the demo's script step by step with what each screen
+  shows, the reset, and what to do if a step fails. It also covers the live fallback on the
+  showcase mapping (`just demo-record` without committing the cassettes, its cost per run, and the
+  balance to check). The place (`docs/showcase.md` or `docs/demo/`) is settled at the plan.
+
+Files: `evals/fixtures/llm/demo/api.json`, `evals/fixtures/llm/demo/worker.json`,
+`evals/fixtures/llm/demo/README.md`, `justfile`, `docs/adr/0027-demo-clock-replayed-intake-and-seed.md`,
+the runbook, `README.md` (pointer).
+
+Done when:
+- [ ] The story passes twice in each Playwright project on the replayed stack, nothing sent to
+  a model, after the recording
+- [ ] From a stopped stack, the one command brings the demo up and the readiness check passes;
+  the reset returns it to the landing page, and the story passes again after it
+- [ ] The runbook exists, and the owner has walked through it once
+- [ ] The spend before and after is in Notes (R4); `just lint test` green
+
+Notes:
+
+## 9.5 Core hardening
+Status: todo
+Depends on: —; owner: `just migrate` after the migration
+Suggested model: sonnet high
+Parallel: yes (with 9.1 to 9.3; no live call, no cassette)
+
+- `CaseRepository._to_model` (`backend/src/raindeer/db/repositories/_base.py`): a decrypted row
+  that fails `model_validate` raises an error without the input values. Neither its message nor
+  its traceback (`__context__` and `__cause__` included) holds them (AGENTS.md rule 6). Test
+  first with a stored row that fails validation and a log capture.
+- Migration 0013: an index on `users.origin_event_id` (STATUS: `delete_account` scans `users`
+  for each event's `ON DELETE SET NULL`). The owner runs `just migrate`.
+- `pnpm audit` in `frontend/` and `uvx pip-audit` against `backend/`'s locked dependencies, once
+  each, read-only (D11). The findings and their severity go in Notes. Each fix is proposed, and
+  none is made without the owner's approval (a version bump is a dependency change).
+
+Files: `backend/src/raindeer/db/repositories/_base.py`, `backend/tests/db/` (the test),
+`backend/src/raindeer/db/migrations/versions/0013_users_origin_event_index.py`.
+
+Done when:
+- [ ] A test shows a validation failure in `_to_model` with no decrypted value in the error's
+  text, its chain or the captured log
+- [ ] The migration applies and reverses on a test database; the owner has run `just migrate`
+- [ ] The audit's findings are listed with a proposal for each; none applied unasked
+- [ ] `just lint test` green
+
+Notes:
+
+## 9.6 Dress rehearsal and sign-off
+Status: todo
+Depends on: 9.4, 9.5; the "export fonts" task (the PDF in the story)
+Suggested model: sonnet medium
+
+- Two rehearsals from a stopped stack, following the runbook alone. Note each step's time and
+  anything the runbook doesn't say, and fix the runbook.
+- Optional, with the owner's go: one live run on the showcase mapping, to rehearse the fallback
+  (budget table).
+- The spend read against the showcase share (the spend at 9.1's switch, now, and the Anthropic
+  balance), and what is left for a live run on the day.
+- The owner's checks before the showcase: the Finlex open data terms (STATUS, "Owner actions
+  needed"), and that the showcase share's remainder and the Anthropic balance are enough.
+- The plan's outcome under "Phase 9"; STATUS updated and its closed parked entries removed.
+
+Files: the runbook, `docs/implementation-plan.md`, `STATUS.md`, `docs/tasks/phase-9.md`,
+`docs/owner-checklist.md`.
+
+Done when:
+- [ ] Two rehearsals passed by the runbook alone, with their times in Notes
+- [ ] The spend figures and the remaining headroom are in Notes and in the plan's outcome
+- [ ] Every phase criterion above is ticked with its evidence, or listed as open with its cause
+- [ ] `just lint test` green
+
+Notes:

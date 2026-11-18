@@ -301,3 +301,23 @@ per-model `max_tokens` default is expected, not checked.
   answer's code checks and the judges. The setting is in the gateway, so request bodies and
   cassettes don't carry it.
 - The showcase and local mappings aren't changed.
+
+**2026-11-18 — Proposed: the showcase mapping's cap, verifier and limits (owner, phase 9 planning).**
+Status: Proposed. The owner answered these decisions in phase 9's planning
+(`docs/tasks/phase-9.md`, D3, D5, D8 to D10). Task 9.1 adds what it measures, and the amendment
+is accepted with it.
+- The cap: the gateway is expected to keep one spend counter for both mappings (an inference,
+  checked in 9.1 before any spend). The showcase mapping's `max_budget` is the total read at
+  the switch plus 35 USD, so the showcase share stands on its own. The hard cap behind it is the
+  Anthropic account's prepaid balance, 20 USD with auto-reload off, monitored and topped up by
+  the owner.
+- `max_tokens` (the 2026-11-09 amendment's open question): 32,000 on the Sonnet 5.5 aliases and
+  16,000 on Haiku 5.5, in the gateway's model config. A cut-off answer raises a cap, never
+  the reverse.
+- The verifier of the writers' family (2026-11-14) stays only if Haiku 5.5 meets the agents
+  eval's `verifier_supported_precision` of at least 0.95 on each of three runs of 7.16's labelled
+  claims (task 9.2). Otherwise `raindeer-verify` on the showcase mapping goes back to Cerebras
+  GPT-OSS 120B.
+- extract, vision and small stay on Qwen 3.8 27B on the showcase mapping ("as development, until
+  the showcase preparation decides", Decision): the routing prompts were tuned on it, and the
+  demo replays intake.
