@@ -26,6 +26,10 @@ from raindeer.evals.what_if.estimate_cases import (
 from raindeer.llm.aliases import DEFAULT_EXTERNAL_ALIASES
 
 CASES = {case.id: case for case in cases()}
+# Recorded kept (2 of 3) against a dropping label: borderline cases whose majority varies between
+# samples on v1 and v2 alike, accepted by the owner as sample variance (agent quality, Q.3 and
+# Q.5, 2026-11-17). They still replay as recorded; R3 forbids a new sample of the same request.
+ACCEPTED_AGAINST_LABEL = frozenset({"e-06", "e-11"})
 
 
 @pytest.fixture
@@ -81,7 +85,8 @@ async def test_each_case_replays_its_recorded_judgements(settings: Settings, cas
     case = CASES[case_id]
     found = await run_case(settings, "replay", case)
     assert outcome_data(found) == read_outcomes()[case_id]
-    assert found.kept is (case.label is EstimateReason.STATED)
+    expected = case.label is EstimateReason.STATED
+    assert found.kept is (not expected if case_id in ACCEPTED_AGAINST_LABEL else expected)
 
 
 @pytest.mark.parametrize("case_id", sorted(CASES))

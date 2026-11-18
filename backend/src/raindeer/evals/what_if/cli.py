@@ -9,8 +9,11 @@ the turns (`metrics.py`). All in one transaction that is rolled back.
   case; the outcomes must match the recording's `outcomes.json`;
 - `--record`: calls the gateway (the development mapping), rewrites the cassettes it runs and
   writes each case's outcome as it ends;
-- `--live`: calls the gateway and writes no cassette;
-- `--only CASE`: with `--record` or `--live`, only these cases call the gateway; the others replay;
+- `--live`: calls the gateway and writes no cassette; each live case prints its shown claims,
+  estimates and what was left out (task Q.4), as nothing else keeps them;
+- `--only CASE`: with `--record`, only these cases call the gateway and the others replay; with
+  `--live`, only these cases run (task Q.4), so the invariants and gates are read on that subset
+  alone and a gate with nothing to measure fails;
 - `--rating-sheet`: with a replay or `--record`, writes the owner's rating sheet for the run's
   sample (`rating.py`, task 11.10a), keeping the ratings of unchanged answers. Every replay and
   recording reads the sheet back into the report, against its gate (task 11.10b);
@@ -75,6 +78,7 @@ from raindeer.evals.what_if.rating import (
     sample,
     score,
     sheet_of,
+    shown_answer,
     write_sheet,
 )
 from raindeer.evals.what_if.report import RunInfo, write_report
@@ -174,8 +178,13 @@ def _evaluate(
 ) -> int:
     started_at = datetime.now(UTC)
     run = _Run(settings, database_url, mode, only)
+    # A live run writes nothing, so it asks only its chosen cases; a recording replays the
+    # others for the outcomes it writes.
+    cases = questions.cases
+    if mode == "live" and only:
+        cases = tuple(case for case in cases if case.id in only)
     try:
-        runs = asyncio.run(run.evaluate(questions.cases))
+        runs = asyncio.run(run.evaluate(cases))
     except (CorpusNotEmptyError, SetMismatchError) as error:
         print(f"eval what_if: {error}", file=sys.stderr)
         return 2
@@ -294,13 +303,17 @@ class _Run:
         return LlmClient.from_settings(self.settings, transport=transport, tracer=tracer)
 
     def mode_of(self, case_id: str) -> LlmReplayMode:
-        """Only the chosen cases call the gateway; the others replay."""
+        """Only the chosen cases call the gateway; in a recording the others replay (a live run
+        with `--only` asks only the chosen ones)."""
         if self.mode == "replay" or (self.only and case_id not in self.only):
             return "replay"
         return "record" if self.mode == "record" else "live"
 
     def _ended(self, run: CaseRun) -> None:
         _print_case(run)
+        if self.mode_of(run.case.id) == "live":
+            # A live run writes no cassette: what it said is read here or not at all.
+            _print_answer(run)
         if self.mode == "record":
             if self.recorded is None:
                 self.recorded = read_outcomes(OUTCOMES_FILE) or {}
@@ -360,6 +373,34 @@ def _print_case(run: CaseRun) -> None:
         )
     tokens = sum(u.prompt_tokens + u.completion_tokens for u in run.usage.by_alias.values())
     print(f"{run.case.id}: {summary}; {tokens} tokens", flush=True)
+
+
+def _print_answer(run: CaseRun) -> None:
+    """The shown claims and estimates as the rating sheet gives them, then what was left out."""
+    answer = shown_answer(run)
+    if answer is not None:
+        for claim in answer.claims:
+            print(f"  claim: {claim.text}  <- {', '.join(claim.cites)}")
+        for key, text in answer.sources.items():
+            if key.startswith("estimate "):
+                print(f"  {key}:\n" + "\n".join(f"    {line}" for line in text.splitlines()))
+    for outcome in run.recorded.claim_outcomes:
+        if outcome.refusal is not None:
+            print(f"  left out: refused ({outcome.refusal.value})")
+        elif outcome.judgement is None:
+            print("  left out: the judge's answer was invalid")
+        elif not outcome.kept:
+            judged = outcome.judgement
+            print(f"  left out: {judged.verdict.value} ({judged.reason.value})")
+    for number, estimate in enumerate(run.recorded.estimate_outcomes, start=1):
+        if estimate.refusal is not None:
+            print(f"  estimate {number}: refused ({estimate.refusal.value})")
+        elif estimate.verification is not None and not estimate.kept:
+            verdicts = ", ".join(
+                f"{j.verdict.value} ({j.reason.value})" if j is not None else "invalid"
+                for j in estimate.verification.judgements
+            )
+            print(f"  estimate {number}: not kept: {verdicts}")
 
 
 def _print_summary(suite: Suite, metrics: Metrics) -> None:

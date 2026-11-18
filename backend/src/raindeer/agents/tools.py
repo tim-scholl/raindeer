@@ -879,16 +879,28 @@ _MUNICIPALITIES_SHOWN: Final = 5
 
 async def _find_municipality(ctx: ToolContext, args: MunicipalityArguments) -> ToolOutput:
     """The engine's own municipality numbers by Finnish name (L10, task 11.10a): an exact name
-    first, else the names it starts."""
+    first, else the names it starts. A number finds its own municipality (task Q.4: the case
+    file holds the number), and each comes with its housing allowance group."""
     wanted = args.name.strip().casefold()
     table = REFERENCE_TABLES.municipalities
-    exact = [code for code, m in table.items() if m.name_fi.casefold() == wanted]
-    # A blank name starts every name: it finds none.
-    starts = [code for code, m in table.items() if m.name_fi.casefold().startswith(wanted)]
-    found = exact or (starts if wanted else [])
+    groups = REFERENCE_TABLES.housing_allowance_groups
+    if wanted.isascii() and wanted.isdigit():
+        code = wanted.zfill(3)
+        found = [code] if code in table else []
+    else:
+        exact = [code for code, m in table.items() if m.name_fi.casefold() == wanted]
+        # A blank name starts every name: it finds none.
+        starts = [code for code, m in table.items() if m.name_fi.casefold().startswith(wanted)]
+        found = exact or (starts if wanted else [])
     data = {
         "municipalities": [
-            {"municipality": code, "name": table[code].name_fi, "region": table[code].region_fi}
+            {
+                "municipality": code,
+                "name": table[code].name_fi,
+                "region": table[code].region_fi,
+                # Åland's municipalities have none (D16).
+                "housing_allowance_group": group.value if (group := groups.get(code)) else None,
+            }
             for code in sorted(found)[:_MUNICIPALITIES_SHOWN]
         ]
     }
@@ -939,8 +951,9 @@ SCENARIO_TOOLS: tuple[Tool[Any], ...] = (
     Tool(
         "find_municipality",
         "A municipality's three-digit number, which preview_scenario and simulate_changes take, "
-        "by its Finnish name (Helsinki, Vaasa, Turku); a name's start gives the municipalities "
-        "it starts.",
+        "by its Finnish name (Helsinki, Vaasa, Turku), or a municipality by its number (the case "
+        "file's housing.municipality); a name's start gives the municipalities it starts. Each "
+        "comes with its housing allowance group, the group_N of the max_costs parameters.",
         MunicipalityArguments,
         _find_municipality,
     ),

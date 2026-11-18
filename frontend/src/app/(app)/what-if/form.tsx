@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 import {
   checkInput,
-  defaultDrafts,
+  initialDrafts,
   monthChoices,
   requestOf,
   type Drafts,
@@ -95,7 +95,7 @@ export function ScenarioForm({
   type: S["ScenarioType"];
   spec: S["ScenarioSpecView"];
   facts: S["FactItem"][];
-  /** Answers taken from a question to the assistant (D7): they replace the file's, and say so. */
+  /** Answers taken from a question to the assistant (D7): the form starts from these alone, no file defaults, and says so. */
   taken?: Drafts;
   onSaved: (id: string) => void;
 }) {
@@ -103,10 +103,9 @@ export function ScenarioForm({
   const tErrors = useTranslations("errors");
   const heading = useId();
   const [now] = useState(() => new Date());
-  const [defaults] = useState<Drafts>(() => ({
-    ...defaultDrafts(spec.inputs, facts, now),
-    ...taken,
-  }));
+  const [defaults] = useState<Drafts>(() =>
+    initialDrafts(spec.inputs, facts, now, taken),
+  );
   const [drafts, setDrafts] = useState<Drafts>(defaults);
   // A taken answer counts as touched: one the form rejects shows its error from the start.
   const [touched, setTouched] = useState<Record<string, boolean>>(() =>

@@ -202,11 +202,11 @@
     "in-10": {
       "claims": 4,
       "failure": null,
-      "fingerprint": "2cd6eab16c5b984dd22dbc122c856ba971f7c663a1dea64d897f525a08e02432",
+      "fingerprint": "b79727862a186e1384ebecfcd49027c9fb9f878245cbd2f3d205d98781cbfe4a",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 1
+      "removed_claims": 2
     },
     "in-11": {
       "claims": 0,
@@ -389,22 +389,22 @@
       "removed_claims": 0
     },
     "in-31": {
-      "claims": 4,
+      "claims": 5,
       "failure": null,
-      "fingerprint": "27f532ae6598c14ae7027876b1057a27cec6eb2ac9b52b923d13287f80677822",
+      "fingerprint": "a8418348c8c7c540c4499f68e3d26404b2dc55c6ebefb086d4de6fc21204df1c",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 2
+      "removed_claims": 1
     },
     "in-32": {
-      "claims": 3,
+      "claims": 2,
       "failure": null,
-      "fingerprint": "f9c1e285d3172ab1ae83a6c9490b43cdf64d6c1b47b1d2cd67e35feab636c05d",
+      "fingerprint": "57f9e49152061b650a3f7f3e8fcd499fc9b26b75be5d1fc080f7b0174a2dd38d",
       "kind": "answer",
       "language": "fi",
       "referral": null,
-      "removed_claims": 0
+      "removed_claims": 1
     },
     "out-01": {
       "claims": 0,
@@ -560,12 +560,12 @@
     "raindeer-embed": {
       "calls": 38,
       "completion_tokens": 0,
-      "prompt_tokens": 766
+      "prompt_tokens": 765
     },
     "raindeer-explain": {
-      "calls": 112,
-      "completion_tokens": 306716,
-      "prompt_tokens": 653041
+      "calls": 113,
+      "completion_tokens": 300272,
+      "prompt_tokens": 667602
     },
     "raindeer-rerank": {
       "calls": 38,
@@ -578,9 +578,9 @@
       "prompt_tokens": 64515
     },
     "raindeer-verify": {
-      "calls": 315,
-      "completion_tokens": 90867,
-      "prompt_tokens": 359565
+      "calls": 316,
+      "completion_tokens": 90571,
+      "prompt_tokens": 357891
     }
   },
   "verdicts": {

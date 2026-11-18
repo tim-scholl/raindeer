@@ -114,13 +114,29 @@ export async function expectNoSeriousViolations(page: Page) {
   ).toEqual([]);
 }
 
-/** No element extends past a 360 px viewport; a failure names the elements. */
+/**
+ * No element extends past a 360 px viewport; a failure names the elements. A table in a box
+ * that scrolls sideways doesn't count: the What if result's month tables sit in their own
+ * focusable box (tables are exempt from reflow, WCAG 1.4.10). Only tables: a box with
+ * `overflow-y: auto`, like the chat's thread, computes `overflow-x: auto` too, and everything in
+ * it would pass.
+ */
 export async function expectNoOverflow(page: Page) {
-  const overflowing = await page.evaluate(() =>
-    [...document.querySelectorAll("body *")]
+  const overflowing = await page.evaluate(() => {
+    const scrolls = (e: Element) =>
+      ["auto", "scroll"].includes(getComputedStyle(e).overflowX);
+    const inScrolledTable = (e: Element) => {
+      const table = e.closest("table");
+      if (!table) return false;
+      for (let p = table.parentElement; p; p = p.parentElement)
+        if (scrolls(p)) return true;
+      return false;
+    };
+    return [...document.querySelectorAll("body *")]
       .filter((e) => e.getBoundingClientRect().right > innerWidth)
-      .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")}`),
-  );
+      .filter((e) => !inScrolledTable(e))
+      .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class")}`);
+  });
   expect(overflowing).toEqual([]);
 }
 

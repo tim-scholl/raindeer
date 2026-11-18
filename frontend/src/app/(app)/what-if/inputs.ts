@@ -112,6 +112,20 @@ export function draftsOf(
   return drafts;
 }
 
+/**
+ * The form's first answers. Taken from a simulation they are its inputs alone: an optional input
+ * it left out stays empty, since the engine ran without it and the case file's value would make
+ * the form's preview a different calculation. Otherwise the case file's defaults.
+ */
+export function initialDrafts(
+  inputs: Input[],
+  facts: S["FactItem"][],
+  now: Date,
+  taken?: Drafts,
+): Drafts {
+  return taken ? { ...taken } : defaultDrafts(inputs, facts, now);
+}
+
 /** An answer's value for the request, or why it is none. An optional input left empty is fine. */
 export function checkInput(
   input: Input,

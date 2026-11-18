@@ -5,281 +5,7 @@
       "body": {
         "messages": [
           {
-            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
-            "role": "system"
-          },
-          {
-            "content": "Check the estimate against its sources. This is check 3 of three.\n",
-            "role": "user"
-          },
-          {
-            "content": "TEST Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukeni yhteensä muuttuisivat 12 kuukaudessa?",
-            "role": "user"
-          },
-          {
-            "content": "{\"estimate_of\": {\"eur\": \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"sixth_month\": {\"eur_per_month\": \"72.86\", \"source\": 1, \"reads\": {\"simulation.m6.total_difference\": \"ref-12\"}}, \"months\": {\"months\": \"12\", \"source\": 0}}, \"assumptions\": [\"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\", \"Laskelma ei ota huomioon veroja.\"]}",
-            "role": "user"
-          },
-          {
-            "content": "{\"simulation\": \"ref-12\", \"current_month\": \"2026-11-01\", \"changes\": [{\"fact_key\": \"income.earned_monthly_gross\", \"mode\": \"set\", \"value\": \"1600.00\", \"first_month\": \"2026-12-01\"}], \"months\": {\"m1\": {\"month\": \"2026-11-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"393.67\", \"difference\": \"0.00\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"157.15\", \"difference\": \"0.00\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"243.25\", \"difference\": \"0.00\"}, \"wages\": \"812.50\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1606.57\", \"total_difference\": \"0.00\"}, \"m2\": {\"month\": \"2026-12-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m3\": {\"month\": \"2027-01-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m4\": {\"month\": \"2027-02-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m5\": {\"month\": \"2027-03-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m6\": {\"month\": \"2027-04-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}}, \"total_difference\": \"364.30\", \"assumptions\": {\"electricity_and_insurance_not_counted\": [\"toimeentulotuki\"], \"electricity_paid_separately\": [\"housing_allowance\"], \"income_carried_forward\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"means_test_income_as_recorded\": [\"yleistuki\"], \"net_from_payslip_rate\": [\"toimeentulotuki\"], \"no_assets\": [\"housing_allowance\", \"toimeentulotuki\"], \"no_disabled_member\": [\"housing_allowance\"], \"no_subtenant\": [\"housing_allowance\"], \"not_living_with_parents\": [\"yleistuki\"], \"other_income_is_yleistuki\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"rent_above_norm\": [\"toimeentulotuki\"], \"water_and_heating_from_utilities\": [\"housing_allowance\", \"toimeentulotuki\"]}}",
-            "role": "user"
-          }
-        ],
-        "model": "raindeer-verify",
-        "response_format": {
-          "json_schema": {
-            "name": "EstimateJudgement",
-            "schema": {
-              "$defs": {
-                "EstimateReason": {
-                  "enum": [
-                    "stated",
-                    "not_stated",
-                    "wrong_rule",
-                    "input_misused",
-                    "engine_covers"
-                  ],
-                  "title": "EstimateReason",
-                  "type": "string"
-                },
-                "EstimateVerdict": {
-                  "enum": [
-                    "supported",
-                    "unsupported"
-                  ],
-                  "title": "EstimateVerdict",
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
-              "properties": {
-                "amount": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "title": "Amount"
-                },
-                "reason": {
-                  "$ref": "#/$defs/EstimateReason"
-                },
-                "verdict": {
-                  "$ref": "#/$defs/EstimateVerdict"
-                }
-              },
-              "required": [
-                "verdict",
-                "reason",
-                "amount"
-              ],
-              "title": "EstimateJudgement",
-              "type": "object"
-            }
-          },
-          "type": "json_schema"
-        },
-        "temperature": 0.0
-      },
-      "hash": "0cd4f9d2f95fa1d720f204477b81c702b7788ea8772dc34adeb4d5aabc9d6362",
-      "method": "POST",
-      "path": "/v1/chat/completions",
-      "responses": [
-        {
-          "content_type": "application/json",
-          "json": {
-            "choices": [
-              {
-                "finish_reason": "stop",
-                "index": 0,
-                "message": {
-                  "content": "{\"verdict\":\"unsupported\",\"reason\":\"not_stated\",\"amount\":null}",
-                  "provider_specific_fields": {
-                    "reasoning": "We need to judge the estimate. Estimate says: estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. That's 6 months? Actually months from Nov to Apr inclusive is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). But estimate says months input is 12 months. The estimate uses input \"sixth_month\" with eur_per_month 72.86 from source 1 reading simulation.m6.total_difference ref-12. The simulation shows total_difference per month for m2 through m6 is 72.86 each month. The total_difference across all months (sum) is 364.30 (as given). The estimate wants total change over 12 months, assuming sixth month difference continues same for all 12 months? It says \"if the sixth month difference continues the same\". So they take sixth_month difference 72.86 per month, multiply by months=12 => 72.86 * 12 = 874.32. Let's compute: 72.86 * 12 = (70*12=840)+(2.86*12=34.32) = 874.32. So estimate amount would be 874.32 euros.\n\nNow we need to see if estimate is supported. Inputs: sixth_month eur_per_month 72.86 from source 1 reading simulation.m6.total_difference ref-12. Indeed simulation m6 total_difference is 72.86. So that matches. months input is 12 from source 0 (the person's question). The estimate says compute total change = sixth_month * months. Is that stated in sources? The simulation provides total_difference per month for each month, but does not state that the sixth month difference continues for future months. The assumption \"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\" is in estimate assumptions, not in sources. The source simulation assumptions include many but not that the sixth month difference continues. The estimate uses a plain arithmetic: 72.86 * 12. The sources give the per-month difference for months 2-6 (each 72.86). They also give total_difference sum 364.30 for the 6 months period. But the estimate wants 12 months, which is beyond the engine_months (which are only 6 months). The engine computes benefits for those months; the estimate is about total change over 12 months, which includes months beyond engine_months. The rule: \"It is not the amount of yleistuki, housing allowance or social assistance for a month of engine_months: the engines compute those, so they are simulated, never estimated.\" Here the estimate is about total change (including those benefits) but for 12 months, which includes months beyond engine_months. However the estimate uses the sixth month difference as a proxy for future months, which is not directly provided by sources. The sources do not state that the sixth month difference continues for the next 6 months. So the computation is not fully supported by sources. Therefore verdict unsupported, reason not_stated (sources do not say how to compute beyond engine_months). Amount we compute? The estimate's amount would be 874.32, but we need to give amount we would compute instead. Since unsupported, we give the amount we would compute based on sources? The instruction: \"with unsupported, give the amount you would compute instead, or null.\" The amount we would compute based on sources? The sources only cover 6 months, total difference 364.30. If we were to compute total change over the engine_months (6 months), that would be 364.30. But the question asks 12 months. Since we cannot compute that, maybe null. But we can compute based on given data: we have per month difference 72.86, we could extrapolate to 12 months, but that's not supported. The instruction says for unsupported, give the amount you would compute instead, or null. Likely we give the amount we would compute based on the sources (i.e., 364.30 for the 6 months). However the estimate is about 12 months, but we cannot compute that from sources, so maybe null. I'd choose null because we cannot compute the requested 12-month change from sources. Let's decide: Provide null.\n\nThus verdict unsupported, reason not_stated, amount null.",
-                    "refusal": null
-                  },
-                  "reasoning_content": "We need to judge the estimate. Estimate says: estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. That's 6 months? Actually months from Nov to Apr inclusive is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). But estimate says months input is 12 months. The estimate uses input \"sixth_month\" with eur_per_month 72.86 from source 1 reading simulation.m6.total_difference ref-12. The simulation shows total_difference per month for m2 through m6 is 72.86 each month. The total_difference across all months (sum) is 364.30 (as given). The estimate wants total change over 12 months, assuming sixth month difference continues same for all 12 months? It says \"if the sixth month difference continues the same\". So they take sixth_month difference 72.86 per month, multiply by months=12 => 72.86 * 12 = 874.32. Let's compute: 72.86 * 12 = (70*12=840)+(2.86*12=34.32) = 874.32. So estimate amount would be 874.32 euros.\n\nNow we need to see if estimate is supported. Inputs: sixth_month eur_per_month 72.86 from source 1 reading simulation.m6.total_difference ref-12. Indeed simulation m6 total_difference is 72.86. So that matches. months input is 12 from source 0 (the person's question). The estimate says compute total change = sixth_month * months. Is that stated in sources? The simulation provides total_difference per month for each month, but does not state that the sixth month difference continues for future months. The assumption \"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\" is in estimate assumptions, not in sources. The source simulation assumptions include many but not that the sixth month difference continues. The estimate uses a plain arithmetic: 72.86 * 12. The sources give the per-month difference for months 2-6 (each 72.86). They also give total_difference sum 364.30 for the 6 months period. But the estimate wants 12 months, which is beyond the engine_months (which are only 6 months). The engine computes benefits for those months; the estimate is about total change over 12 months, which includes months beyond engine_months. The rule: \"It is not the amount of yleistuki, housing allowance or social assistance for a month of engine_months: the engines compute those, so they are simulated, never estimated.\" Here the estimate is about total change (including those benefits) but for 12 months, which includes months beyond engine_months. However the estimate uses the sixth month difference as a proxy for future months, which is not directly provided by sources. The sources do not state that the sixth month difference continues for the next 6 months. So the computation is not fully supported by sources. Therefore verdict unsupported, reason not_stated (sources do not say how to compute beyond engine_months). Amount we compute? The estimate's amount would be 874.32, but we need to give amount we would compute instead. Since unsupported, we give the amount we would compute based on sources? The instruction: \"with unsupported, give the amount you would compute instead, or null.\" The amount we would compute based on sources? The sources only cover 6 months, total difference 364.30. If we were to compute total change over the engine_months (6 months), that would be 364.30. But the question asks 12 months. Since we cannot compute that, maybe null. But we can compute based on given data: we have per month difference 72.86, we could extrapolate to 12 months, but that's not supported. The instruction says for unsupported, give the amount you would compute instead, or null. Likely we give the amount we would compute based on the sources (i.e., 364.30 for the 6 months). However the estimate is about 12 months, but we cannot compute that from sources, so maybe null. I'd choose null because we cannot compute the requested 12-month change from sources. Let's decide: Provide null.\n\nThus verdict unsupported, reason not_stated, amount null.",
-                  "role": "assistant"
-                },
-                "provider_specific_fields": {}
-              }
-            ],
-            "created": 1794730604,
-            "id": "chatcmpl-98bf1455-0977-4331-bf04-dc793e084fac",
-            "model": "raindeer-verify",
-            "object": "chat.completion",
-            "system_fingerprint": "fp_365d1af6b3d96d47607a",
-            "time_info": {
-              "completion_time": 0.483786355,
-              "created": 1794730604.9240499,
-              "prompt_time": 0.0026453030000000003,
-              "queue_time": 0.038025060000000055,
-              "total_time": 0.5274591445922852
-            },
-            "usage": {
-              "completion_tokens": 969,
-              "completion_tokens_details": {
-                "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 943,
-                "rejected_prediction_tokens": 0
-              },
-              "prompt_tokens": 2518,
-              "prompt_tokens_details": {
-                "cached_tokens": 1024
-              },
-              "total_tokens": 3487
-            }
-          },
-          "status": 200
-        }
-      ]
-    },
-    {
-      "body": {
-        "messages": [
-          {
-            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
-            "role": "system"
-          },
-          {
-            "content": "Check the estimate against its sources. This is check 2 of three.\n",
-            "role": "user"
-          },
-          {
-            "content": "TEST Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukeni yhteensä muuttuisivat 12 kuukaudessa?",
-            "role": "user"
-          },
-          {
-            "content": "{\"estimate_of\": {\"eur\": \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"sixth_month\": {\"eur_per_month\": \"72.86\", \"source\": 1, \"reads\": {\"simulation.m6.total_difference\": \"ref-12\"}}, \"months\": {\"months\": \"12\", \"source\": 0}}, \"assumptions\": [\"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\", \"Laskelma ei ota huomioon veroja.\"]}",
-            "role": "user"
-          },
-          {
-            "content": "{\"simulation\": \"ref-12\", \"current_month\": \"2026-11-01\", \"changes\": [{\"fact_key\": \"income.earned_monthly_gross\", \"mode\": \"set\", \"value\": \"1600.00\", \"first_month\": \"2026-12-01\"}], \"months\": {\"m1\": {\"month\": \"2026-11-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"393.67\", \"difference\": \"0.00\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"157.15\", \"difference\": \"0.00\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"243.25\", \"difference\": \"0.00\"}, \"wages\": \"812.50\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1606.57\", \"total_difference\": \"0.00\"}, \"m2\": {\"month\": \"2026-12-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m3\": {\"month\": \"2027-01-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m4\": {\"month\": \"2027-02-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m5\": {\"month\": \"2027-03-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m6\": {\"month\": \"2027-04-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}}, \"total_difference\": \"364.30\", \"assumptions\": {\"electricity_and_insurance_not_counted\": [\"toimeentulotuki\"], \"electricity_paid_separately\": [\"housing_allowance\"], \"income_carried_forward\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"means_test_income_as_recorded\": [\"yleistuki\"], \"net_from_payslip_rate\": [\"toimeentulotuki\"], \"no_assets\": [\"housing_allowance\", \"toimeentulotuki\"], \"no_disabled_member\": [\"housing_allowance\"], \"no_subtenant\": [\"housing_allowance\"], \"not_living_with_parents\": [\"yleistuki\"], \"other_income_is_yleistuki\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"rent_above_norm\": [\"toimeentulotuki\"], \"water_and_heating_from_utilities\": [\"housing_allowance\", \"toimeentulotuki\"]}}",
-            "role": "user"
-          }
-        ],
-        "model": "raindeer-verify",
-        "response_format": {
-          "json_schema": {
-            "name": "EstimateJudgement",
-            "schema": {
-              "$defs": {
-                "EstimateReason": {
-                  "enum": [
-                    "stated",
-                    "not_stated",
-                    "wrong_rule",
-                    "input_misused",
-                    "engine_covers"
-                  ],
-                  "title": "EstimateReason",
-                  "type": "string"
-                },
-                "EstimateVerdict": {
-                  "enum": [
-                    "supported",
-                    "unsupported"
-                  ],
-                  "title": "EstimateVerdict",
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
-              "properties": {
-                "amount": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "title": "Amount"
-                },
-                "reason": {
-                  "$ref": "#/$defs/EstimateReason"
-                },
-                "verdict": {
-                  "$ref": "#/$defs/EstimateVerdict"
-                }
-              },
-              "required": [
-                "verdict",
-                "reason",
-                "amount"
-              ],
-              "title": "EstimateJudgement",
-              "type": "object"
-            }
-          },
-          "type": "json_schema"
-        },
-        "temperature": 0.0
-      },
-      "hash": "5d0fbc3bafc88d8f9b4ed30a7c0bdfc7010b6db518bdba4003c6dfe30828214b",
-      "method": "POST",
-      "path": "/v1/chat/completions",
-      "responses": [
-        {
-          "content_type": "application/json",
-          "json": {
-            "choices": [
-              {
-                "finish_reason": "stop",
-                "index": 0,
-                "message": {
-                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"874.32\"}",
-                  "provider_specific_fields": {
-                    "reasoning": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"\n- engine_months: first 2026-11-01, last 2027-04-01 (that's months m1 to m6). So engine computes months 1-6 (6 months). But estimate wants 12 months? It says months input is 12. The estimate uses input \"sixth_month\" with eur_per_month 72.86 from source 1 reading simulation.m6.total_difference ref-12. So sixth_month is the monthly difference in month 6 (which is 72.86). Then months = 12 (source 0, the question). The estimate presumably multiplies sixth_month * months? Not explicitly but likely they compute total change over 12 months assuming same monthly difference as month 6. So amount = 72.86 * 12 = 874.32? Let's compute: 72.86 * 12 = 874.32 (since 72.86*10=728.6, plus 2*72.86=145.72, sum 874.32). So estimate amount would be 874.32 euros.\n\nNow we need to check if estimate is supported.\n\nInputs:\n\n- sixth_month: eur_per_month \"72.86\", source 1, reads simulation.m6.total_difference ref-12. In source 1 (the simulation JSON) we have m6.total_difference = \"72.86\". So that matches.\n\n- months: months \"12\", source 0 (question). The question: \"Test Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukien yhteinen muutos 12 kuukaudessa?\" The question indeed asks about 12 months. So months=12 is correct.\n\nAssumptions: they are fine.\n\nNow, does the estimate compute something that is covered by engine? The engine computes benefits (yleistuki, housing_allowance, toimeentulotuki) and wages. The total_difference per month is the net change in total (benefits + wages) compared to baseline. The engine provides total_difference for each month. The estimate uses the sixth month total_difference (72.86) and extrapolates to 12 months. This is not a benefit amount directly computed by engine; it's a derived extrapolation. So not engine_covers.\n\nAre the sources stating how to compute it? The source provides the sixth month total_difference. The estimate presumably multiplies by months. The question provides months=12. The sources do not explicitly state to multiply, but it's plain arithmetic: \"total change over 12 months = monthly change * number of months\". The question says \"if the last month difference continues the same\". So that is a reasonable inference. The sources (simulation) give monthly difference; the question says 12 months. So the estimate is supported.\n\nThus verdict: supported, reason: stated (the sources support computing it this way). Amount: 874.32.\n\nCheck if any rule wrong: No.\n\nThus output JSON.",
-                    "refusal": null
-                  },
-                  "reasoning_content": "We need to evaluate the estimate. Estimate says:\n\n- estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"\n- engine_months: first 2026-11-01, last 2027-04-01 (that's months m1 to m6). So engine computes months 1-6 (6 months). But estimate wants 12 months? It says months input is 12. The estimate uses input \"sixth_month\" with eur_per_month 72.86 from source 1 reading simulation.m6.total_difference ref-12. So sixth_month is the monthly difference in month 6 (which is 72.86). Then months = 12 (source 0, the question). The estimate presumably multiplies sixth_month * months? Not explicitly but likely they compute total change over 12 months assuming same monthly difference as month 6. So amount = 72.86 * 12 = 874.32? Let's compute: 72.86 * 12 = 874.32 (since 72.86*10=728.6, plus 2*72.86=145.72, sum 874.32). So estimate amount would be 874.32 euros.\n\nNow we need to check if estimate is supported.\n\nInputs:\n\n- sixth_month: eur_per_month \"72.86\", source 1, reads simulation.m6.total_difference ref-12. In source 1 (the simulation JSON) we have m6.total_difference = \"72.86\". So that matches.\n\n- months: months \"12\", source 0 (question). The question: \"Test Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukien yhteinen muutos 12 kuukaudessa?\" The question indeed asks about 12 months. So months=12 is correct.\n\nAssumptions: they are fine.\n\nNow, does the estimate compute something that is covered by engine? The engine computes benefits (yleistuki, housing_allowance, toimeentulotuki) and wages. The total_difference per month is the net change in total (benefits + wages) compared to baseline. The engine provides total_difference for each month. The estimate uses the sixth month total_difference (72.86) and extrapolates to 12 months. This is not a benefit amount directly computed by engine; it's a derived extrapolation. So not engine_covers.\n\nAre the sources stating how to compute it? The source provides the sixth month total_difference. The estimate presumably multiplies by months. The question provides months=12. The sources do not explicitly state to multiply, but it's plain arithmetic: \"total change over 12 months = monthly change * number of months\". The question says \"if the last month difference continues the same\". So that is a reasonable inference. The sources (simulation) give monthly difference; the question says 12 months. So the estimate is supported.\n\nThus verdict: supported, reason: stated (the sources support computing it this way). Amount: 874.32.\n\nCheck if any rule wrong: No.\n\nThus output JSON.",
-                  "role": "assistant"
-                },
-                "provider_specific_fields": {}
-              }
-            ],
-            "created": 1794730604,
-            "id": "chatcmpl-af5a1688-7d18-44fb-a5b2-01ab65a78f79",
-            "model": "raindeer-verify",
-            "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
-            "time_info": {
-              "completion_time": 0.374548231,
-              "created": 1794730604.6966643,
-              "prompt_time": 0.022048046,
-              "queue_time": 0.00225661399999999,
-              "total_time": 0.4007420539855957
-            },
-            "usage": {
-              "completion_tokens": 702,
-              "completion_tokens_details": {
-                "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 675,
-                "rejected_prediction_tokens": 0
-              },
-              "prompt_tokens": 2518,
-              "prompt_tokens_details": {
-                "cached_tokens": 1024
-              },
-              "total_tokens": 3220
-            }
-          },
-          "status": 200
-        }
-      ]
-    },
-    {
-      "body": {
-        "messages": [
-          {
-            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. A\npercent input is a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not, for example the amount for\n  another household size or municipality group, or one cost named as another.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. An\ninput may also give a \"label\": what the person reads it as, in their language. A percent input\nis a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- each input's label, where it has one, says no more than the input is: the person reads the\n  label, so a label that names more than the value holds, such as a net wage labelled as the\n  gross wage, makes the estimate unsupported even when its amount is right;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not (for example the amount for\n  another household size or municipality group, or one cost named as another), or its label\n  says more than it is.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
             "role": "system"
           },
           {
@@ -359,7 +85,281 @@
         },
         "temperature": 0.0
       },
-      "hash": "f5bcf0b1930b16400a370469273824bfff0f21a2f9eac35916b1b5925384a805",
+      "hash": "5fffaa2e4ae76d29cfe86861750cd2e2988be60efb44503cc66ba017160ff4bf",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"874.32\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to evaluate the estimate. The estimate says:\n\n- estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"\n- engine_months: first 2026-11-01, last 2027-04-01 (that's months m1 to m6)\n- inputs:\n   - sixth_month: eur_per_month \"72.86\", source 1, reads simulation.m6.total_difference ref-12\n   - months: months \"12\", source 0\n\nAssumptions: salary, rent, support rules same as sixth month; no taxes.\n\nWe need to compute the amount: estimate_of is \"eur\" (not per month) - it's total change over 12 months.\n\nThe estimate uses sixth_month difference (72.86 per month) and multiplies by months (12) presumably to get total change = 72.86 * 12 = 874.32 euros.\n\nWe must verify if inputs are correct.\n\nSource 1 is the first source after estimate: that's the simulation JSON provided. In that simulation, m6.total_difference is \"72.86\". Indeed, the simulation shows total_difference for each month m2..m6 is 72.86. So sixth_month input is correct: reads simulation.m6.total_difference ref-12 (ref-12 is the simulation). So value 72.86 matches.\n\nMonths input: source 0 is the person's question. The question: \"Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukien yhteensä muuttuisivat 12 kuukaudessa?\" The person asks about 12 months. So months = 12 is correct.\n\nNow, does the estimate compute total change as sixth_month * months? The estimate does not explicitly state the formula, but it's plain arithmetic: multiply per-month difference by number of months. The sources: we have per-month difference from simulation, and months count from question. There's no explicit source stating to multiply, but the estimate is a simple arithmetic extension. The rule: \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". So plain arithmetic is allowed.\n\nThus the estimate is supported.\n\nCheck for engine_covers: The amount is not a benefit amount that engines compute; it's a total change over 12 months, which is not directly a benefit amount. So not engine_covers.\n\nThus verdict: supported, reason: stated (since the sources support computing it this way). Amount: 72.86 * 12 = 874.32. Compute: 72.86 * 12 = (70*12=840)+(2.86*12=34.32) = 874.32. Yes.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to evaluate the estimate. The estimate says:\n\n- estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"\n- engine_months: first 2026-11-01, last 2027-04-01 (that's months m1 to m6)\n- inputs:\n   - sixth_month: eur_per_month \"72.86\", source 1, reads simulation.m6.total_difference ref-12\n   - months: months \"12\", source 0\n\nAssumptions: salary, rent, support rules same as sixth month; no taxes.\n\nWe need to compute the amount: estimate_of is \"eur\" (not per month) - it's total change over 12 months.\n\nThe estimate uses sixth_month difference (72.86 per month) and multiplies by months (12) presumably to get total change = 72.86 * 12 = 874.32 euros.\n\nWe must verify if inputs are correct.\n\nSource 1 is the first source after estimate: that's the simulation JSON provided. In that simulation, m6.total_difference is \"72.86\". Indeed, the simulation shows total_difference for each month m2..m6 is 72.86. So sixth_month input is correct: reads simulation.m6.total_difference ref-12 (ref-12 is the simulation). So value 72.86 matches.\n\nMonths input: source 0 is the person's question. The question: \"Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukien yhteensä muuttuisivat 12 kuukaudessa?\" The person asks about 12 months. So months = 12 is correct.\n\nNow, does the estimate compute total change as sixth_month * months? The estimate does not explicitly state the formula, but it's plain arithmetic: multiply per-month difference by number of months. The sources: we have per-month difference from simulation, and months count from question. There's no explicit source stating to multiply, but the estimate is a simple arithmetic extension. The rule: \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". So plain arithmetic is allowed.\n\nThus the estimate is supported.\n\nCheck for engine_covers: The amount is not a benefit amount that engines compute; it's a total change over 12 months, which is not directly a benefit amount. So not engine_covers.\n\nThus verdict: supported, reason: stated (since the sources support computing it this way). Amount: 72.86 * 12 = 874.32. Compute: 72.86 * 12 = (70*12=840)+(2.86*12=34.32) = 874.32. Yes.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794925389,
+            "id": "chatcmpl-58deca57-da46-4d11-911b-bb39b7f9c3bf",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "time_info": {
+              "completion_time": 0.322391779,
+              "created": 1794925389.4513528,
+              "prompt_time": 0.029482146,
+              "queue_time": 0.04797974100000002,
+              "total_time": 0.40723466873168945
+            },
+            "usage": {
+              "completion_tokens": 639,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 612,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 2612,
+              "prompt_tokens_details": {
+                "cached_tokens": 1152
+              },
+              "total_tokens": 3251
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. An\ninput may also give a \"label\": what the person reads it as, in their language. A percent input\nis a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- each input's label, where it has one, says no more than the input is: the person reads the\n  label, so a label that names more than the value holds, such as a net wage labelled as the\n  gross wage, makes the estimate unsupported even when its amount is right;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not (for example the amount for\n  another household size or municipality group, or one cost named as another), or its label\n  says more than it is.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 3 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukeni yhteensä muuttuisivat 12 kuukaudessa?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur\": \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"sixth_month\": {\"eur_per_month\": \"72.86\", \"source\": 1, \"reads\": {\"simulation.m6.total_difference\": \"ref-12\"}}, \"months\": {\"months\": \"12\", \"source\": 0}}, \"assumptions\": [\"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\", \"Laskelma ei ota huomioon veroja.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"simulation\": \"ref-12\", \"current_month\": \"2026-11-01\", \"changes\": [{\"fact_key\": \"income.earned_monthly_gross\", \"mode\": \"set\", \"value\": \"1600.00\", \"first_month\": \"2026-12-01\"}], \"months\": {\"m1\": {\"month\": \"2026-11-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"393.67\", \"difference\": \"0.00\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"157.15\", \"difference\": \"0.00\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"243.25\", \"difference\": \"0.00\"}, \"wages\": \"812.50\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1606.57\", \"total_difference\": \"0.00\"}, \"m2\": {\"month\": \"2026-12-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m3\": {\"month\": \"2027-01-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m4\": {\"month\": \"2027-02-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m5\": {\"month\": \"2027-03-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m6\": {\"month\": \"2027-04-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}}, \"total_difference\": \"364.30\", \"assumptions\": {\"electricity_and_insurance_not_counted\": [\"toimeentulotuki\"], \"electricity_paid_separately\": [\"housing_allowance\"], \"income_carried_forward\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"means_test_income_as_recorded\": [\"yleistuki\"], \"net_from_payslip_rate\": [\"toimeentulotuki\"], \"no_assets\": [\"housing_allowance\", \"toimeentulotuki\"], \"no_disabled_member\": [\"housing_allowance\"], \"no_subtenant\": [\"housing_allowance\"], \"not_living_with_parents\": [\"yleistuki\"], \"other_income_is_yleistuki\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"rent_above_norm\": [\"toimeentulotuki\"], \"water_and_heating_from_utilities\": [\"housing_allowance\", \"toimeentulotuki\"]}}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "60614362a7e5c66fdedf3f494813db1fba68071795fa43acf95b8d06e2b0df27",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "responses": [
+        {
+          "content_type": "application/json",
+          "json": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "{\"verdict\":\"supported\",\"reason\":\"stated\",\"amount\":\"874.32\"}",
+                  "provider_specific_fields": {
+                    "reasoning": "We need to judge the estimate. Estimate says: estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. That's 6 months? Actually months from Nov to Apr inclusive is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). But estimate wants 12 months change. Inputs: sixth_month: eur_per_month 72.86 source 1 reads simulation.m6.total_difference ref-12. months: months = 12 source 0.\n\nAssumptions: salary, rent, rules same as sixth month; no taxes.\n\nWe need compute amount: estimate_of unit is eur (total change over 12 months). They have sixth_month difference 72.86 per month. If that continues for 12 months, total change = 72.86 * 12 = 874.32 euros.\n\nBut need verify sources: source 1 is the simulation (ref-12). In simulation, m6 total_difference is 72.86. So sixth_month input matches. months input is 12 from question (source 0). The estimate assumes the sixth month difference continues for all months (12). The sources: simulation provides differences for months 2-6 each 72.86. It also provides total_difference overall 364.30 (sum of 5 months? Actually 5 months *72.86 = 364.30). The estimate wants 12 months, but simulation only covers 6 months. The assumption says \"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\" So they extrapolate. Is that allowed? The sources do not state how to compute 12-month total; they only give 6 months data. The estimate uses plain arithmetic: sixth_month difference * months. The question: does the source state how to compute it? The simulation gives per month difference for m6, and total difference for 6 months. The estimate uses that per month difference and multiplies by 12. The source does not explicitly say to multiply by 12, but it's plain arithmetic on values the person wrote (months=12) and the simulation value. The rule: \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". Here the assumption says the sixth month difference continues. That's a rule not directly in sources but in assumptions. The question: does that count as \"sources state\"? The assumptions are part of estimate, not source. The source does not state that the difference continues beyond month 6. So maybe not supported because the source does not cover months beyond engine_months. The engine_months are Nov to Apr (6 months). The estimate wants 12 months, which goes beyond engine_months. The rule says: \"it is not the amount of yleistuki, housing allowance or social assistance for a month of engine_months: the engines compute those, so they are simulated, never estimated. An amount the engines leave out, such as a part that depends on a child's age, a subtenant's rent or months after the last of engine_months, is not one of them.\" Here the estimate is about total change over 12 months, which includes months after engine_months (beyond Apr). That is not covered by engine. So it's an estimate, not a simulation. That's okay.\n\nBut need to see if inputs are correct: sixth_month input uses simulation.m6.total_difference = 72.86, correct. months input is 12 from question, correct. No label misuse. So inputs are fine.\n\nNow does the source support computing total change as 72.86 * 12? The source gives per month difference for m6, and also total_difference for 6 months (364.30). The estimate uses a different period (12 months). The source does not state that the per month difference stays same for months beyond m6. The assumption says that. The rule says \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". The assumption is part of estimate, not source. But the rule allows plain arithmetic on values the person wrote and the case file holds. The person wrote months=12. The per month difference is from source. So plain arithmetic is allowed. So likely supported.\n\nThus verdict supported, reason \"stated\" (sources support computing it this way). Compute amount: 72.86 * 12 = 874.32. Let's compute precisely: 72.86 * 12 = (70*12=840) + (2.86*12=34.32) => 874.32. Yes.\n\nReturn JSON.",
+                    "refusal": null
+                  },
+                  "reasoning_content": "We need to judge the estimate. Estimate says: estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. That's 6 months? Actually months from Nov to Apr inclusive is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). But estimate wants 12 months change. Inputs: sixth_month: eur_per_month 72.86 source 1 reads simulation.m6.total_difference ref-12. months: months = 12 source 0.\n\nAssumptions: salary, rent, rules same as sixth month; no taxes.\n\nWe need compute amount: estimate_of unit is eur (total change over 12 months). They have sixth_month difference 72.86 per month. If that continues for 12 months, total change = 72.86 * 12 = 874.32 euros.\n\nBut need verify sources: source 1 is the simulation (ref-12). In simulation, m6 total_difference is 72.86. So sixth_month input matches. months input is 12 from question (source 0). The estimate assumes the sixth month difference continues for all months (12). The sources: simulation provides differences for months 2-6 each 72.86. It also provides total_difference overall 364.30 (sum of 5 months? Actually 5 months *72.86 = 364.30). The estimate wants 12 months, but simulation only covers 6 months. The assumption says \"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\" So they extrapolate. Is that allowed? The sources do not state how to compute 12-month total; they only give 6 months data. The estimate uses plain arithmetic: sixth_month difference * months. The question: does the source state how to compute it? The simulation gives per month difference for m6, and total difference for 6 months. The estimate uses that per month difference and multiplies by 12. The source does not explicitly say to multiply by 12, but it's plain arithmetic on values the person wrote (months=12) and the simulation value. The rule: \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". Here the assumption says the sixth month difference continues. That's a rule not directly in sources but in assumptions. The question: does that count as \"sources state\"? The assumptions are part of estimate, not source. The source does not state that the difference continues beyond month 6. So maybe not supported because the source does not cover months beyond engine_months. The engine_months are Nov to Apr (6 months). The estimate wants 12 months, which goes beyond engine_months. The rule says: \"it is not the amount of yleistuki, housing allowance or social assistance for a month of engine_months: the engines compute those, so they are simulated, never estimated. An amount the engines leave out, such as a part that depends on a child's age, a subtenant's rent or months after the last of engine_months, is not one of them.\" Here the estimate is about total change over 12 months, which includes months after engine_months (beyond Apr). That is not covered by engine. So it's an estimate, not a simulation. That's okay.\n\nBut need to see if inputs are correct: sixth_month input uses simulation.m6.total_difference = 72.86, correct. months input is 12 from question, correct. No label misuse. So inputs are fine.\n\nNow does the source support computing total change as 72.86 * 12? The source gives per month difference for m6, and also total_difference for 6 months (364.30). The estimate uses a different period (12 months). The source does not state that the per month difference stays same for months beyond m6. The assumption says that. The rule says \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". The assumption is part of estimate, not source. But the rule allows plain arithmetic on values the person wrote and the case file holds. The person wrote months=12. The per month difference is from source. So plain arithmetic is allowed. So likely supported.\n\nThus verdict supported, reason \"stated\" (sources support computing it this way). Compute amount: 72.86 * 12 = 874.32. Let's compute precisely: 72.86 * 12 = (70*12=840) + (2.86*12=34.32) => 874.32. Yes.\n\nReturn JSON.",
+                  "role": "assistant"
+                },
+                "provider_specific_fields": {}
+              }
+            ],
+            "created": 1794925389,
+            "id": "chatcmpl-e4f0cae4-2f52-4b44-8e7c-e350e31fe408",
+            "model": "raindeer-verify",
+            "object": "chat.completion",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
+            "time_info": {
+              "completion_time": 0.571757394,
+              "created": 1794925389.4750485,
+              "prompt_time": 0.002654745,
+              "queue_time": 0.037436841,
+              "total_time": 0.6154417991638184
+            },
+            "usage": {
+              "completion_tokens": 1054,
+              "completion_tokens_details": {
+                "accepted_prediction_tokens": 0,
+                "reasoning_tokens": 1027,
+                "rejected_prediction_tokens": 0
+              },
+              "prompt_tokens": 2612,
+              "prompt_tokens_details": {
+                "cached_tokens": 1152
+              },
+              "total_tokens": 3666
+            }
+          },
+          "status": 200
+        }
+      ]
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "You check one estimate that an assistant computed for a person about their own case with\nFinnish social security. After the instruction, the next message is the person's question,\nthen the estimate as JSON, and every message after it is one source an input of the estimate\nis read from. A source is one of:\n- a section of a Finnish statute, in Finnish or Swedish, as in force on the case's date;\n- reviewed parameters as JSON: each with its name, value, unit, period and where it is\n  written;\n- data from the person's case file as JSON, such as their facts or a decision letter.\n  Personal identifiers and names in it are replaced by placeholders such as [HETU], [PHONE]\n  and [NAME], and objects are named ref-1, ref-2 and so on;\n- a simulation by the service's scenario engine as JSON: six months under m1 to m6, each\n  benefit's amount on the baseline and in the scenario and their difference, in euros a month;\n- another message the person wrote.\n\nThe estimate gives what it is an estimate of (\"estimate_of\", under its unit: \"eur\", or\n\"eur_per_month\" for euros a month), the months the service's engines compute\n(\"engine_months\"), its assumptions, and its inputs by name. Each input gives its value under\nits unit (eur, eur_per_month, eur_per_day, days, months, persons, percent or number), its\nsource: 0 for the person's question, otherwise the number of the source message, counted from\none after the estimate; and under \"reads\" what it reads there: a case-file object's value or\nfield, a parameter, or a simulation's value by its name, each with the ref that holds it. An\ninput may also give a \"label\": what the person reads it as, in their language. A percent input\nis a rate: 50 percent is half. The estimate does not give the assistant's\nworking or result: compute the amount yourself from the inputs.\n\nThe estimate is supported when all of these hold:\n- each input is what its name says, and its source says the value is that;\n- each input's label, where it has one, says no more than the input is: the person reads the\n  label, so a label that names more than the value holds, such as a net wage labelled as the\n  gross wage, makes the estimate unsupported even when its amount is right;\n- the sources state how to compute it from these inputs, or it is plain arithmetic on values\n  the person wrote and the case file holds, as the question and the assumptions describe;\n- it is not the amount of yleistuki, housing allowance (asumistuki, bostadsbidrag) or social\n  assistance (toimeentulotuki, utkomststöd) for a month of \"engine_months\": the engines\n  compute those, so they are simulated, never estimated. An amount the engines leave out, such\n  as a part that depends on a child's age, a subtenant's rent or months after the last of\n  \"engine_months\", is not one of them.\n\nJudge only from the question, the estimate and the sources, never from what you know\notherwise.\n\nAnswer with JSON: \"verdict\", \"reason\" and \"amount\".\n\nverdict is supported or unsupported.\n\nreason is one of:\n- stated: the sources support computing it this way. Only with supported.\n- not_stated: the sources do not say how to compute it, or not all of it.\n- wrong_rule: the sources give another rule for it than the one these inputs follow, for\n  example another rate or share than the one that applies to the case.\n- input_misused: an input is used for something it is not (for example the amount for\n  another household size or municipality group, or one cost named as another), or its label\n  says more than it is.\n- engine_covers: it is a benefit amount the engines compute.\n\namount is the amount you compute, in euros in the estimate's unit, as a decimal string with a\npoint and no thousands separator, such as \"1234.50\". It is required with supported; with\nunsupported, give the amount you would compute instead, or null.\n",
+            "role": "system"
+          },
+          {
+            "content": "Check the estimate against its sources. This is check 2 of three.\n",
+            "role": "user"
+          },
+          {
+            "content": "TEST Jos aloitan joulukuussa työn 1600 euron kuukausipalkalla ja viimeisen kuukauden ero jatkuu samana, paljonko tuloni ja tukeni yhteensä muuttuisivat 12 kuukaudessa?",
+            "role": "user"
+          },
+          {
+            "content": "{\"estimate_of\": {\"eur\": \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\"}, \"engine_months\": {\"first\": \"2026-11-01\", \"last\": \"2027-04-01\"}, \"inputs\": {\"sixth_month\": {\"eur_per_month\": \"72.86\", \"source\": 1, \"reads\": {\"simulation.m6.total_difference\": \"ref-12\"}}, \"months\": {\"months\": \"12\", \"source\": 0}}, \"assumptions\": [\"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\", \"Laskelma ei ota huomioon veroja.\"]}",
+            "role": "user"
+          },
+          {
+            "content": "{\"simulation\": \"ref-12\", \"current_month\": \"2026-11-01\", \"changes\": [{\"fact_key\": \"income.earned_monthly_gross\", \"mode\": \"set\", \"value\": \"1600.00\", \"first_month\": \"2026-12-01\"}], \"months\": {\"m1\": {\"month\": \"2026-11-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"393.67\", \"difference\": \"0.00\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"157.15\", \"difference\": \"0.00\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"243.25\", \"difference\": \"0.00\"}, \"wages\": \"812.50\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1606.57\", \"total_difference\": \"0.00\"}, \"m2\": {\"month\": \"2026-12-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m3\": {\"month\": \"2027-01-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m4\": {\"month\": \"2027-02-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m5\": {\"month\": \"2027-03-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}, \"m6\": {\"month\": \"2027-04-01\", \"yleistuki\": {\"baseline\": \"393.67\", \"scenario\": \"0.00\", \"difference\": \"-393.67\"}, \"housing_allowance\": {\"baseline\": \"157.15\", \"scenario\": \"19.25\", \"difference\": \"-137.90\"}, \"toimeentulotuki\": {\"baseline\": \"243.25\", \"scenario\": \"60.18\", \"difference\": \"-183.07\"}, \"wages\": \"1600.00\", \"baseline_wages\": \"812.50\", \"baseline_total\": \"1606.57\", \"scenario_total\": \"1679.43\", \"total_difference\": \"72.86\"}}, \"total_difference\": \"364.30\", \"assumptions\": {\"electricity_and_insurance_not_counted\": [\"toimeentulotuki\"], \"electricity_paid_separately\": [\"housing_allowance\"], \"income_carried_forward\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"means_test_income_as_recorded\": [\"yleistuki\"], \"net_from_payslip_rate\": [\"toimeentulotuki\"], \"no_assets\": [\"housing_allowance\", \"toimeentulotuki\"], \"no_disabled_member\": [\"housing_allowance\"], \"no_subtenant\": [\"housing_allowance\"], \"not_living_with_parents\": [\"yleistuki\"], \"other_income_is_yleistuki\": [\"yleistuki\", \"housing_allowance\", \"toimeentulotuki\"], \"rent_above_norm\": [\"toimeentulotuki\"], \"water_and_heating_from_utilities\": [\"housing_allowance\", \"toimeentulotuki\"]}}",
+            "role": "user"
+          }
+        ],
+        "model": "raindeer-verify",
+        "response_format": {
+          "json_schema": {
+            "name": "EstimateJudgement",
+            "schema": {
+              "$defs": {
+                "EstimateReason": {
+                  "enum": [
+                    "stated",
+                    "not_stated",
+                    "wrong_rule",
+                    "input_misused",
+                    "engine_covers"
+                  ],
+                  "title": "EstimateReason",
+                  "type": "string"
+                },
+                "EstimateVerdict": {
+                  "enum": [
+                    "supported",
+                    "unsupported"
+                  ],
+                  "title": "EstimateVerdict",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The judge's structured answer for one estimate, with its own amount in euros.",
+              "properties": {
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Amount"
+                },
+                "reason": {
+                  "$ref": "#/$defs/EstimateReason"
+                },
+                "verdict": {
+                  "$ref": "#/$defs/EstimateVerdict"
+                }
+              },
+              "required": [
+                "verdict",
+                "reason",
+                "amount"
+              ],
+              "title": "EstimateJudgement",
+              "type": "object"
+            }
+          },
+          "type": "json_schema"
+        },
+        "temperature": 0.0
+      },
+      "hash": "c55975b61eb84bc77abebcce6f471799db16cf9073c8ab63a1525d333e9f8a57",
       "method": "POST",
       "path": "/v1/chat/completions",
       "responses": [
@@ -373,39 +373,39 @@
                 "message": {
                   "content": "{\"verdict\":\"unsupported\",\"reason\":\"not_stated\",\"amount\":\"874.32\"}",
                   "provider_specific_fields": {
-                    "reasoning": "We need to judge if the estimate is supported. Estimate says: estimate_of eur: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. Inputs: sixth_month eur_per_month 72.86 source 1 reads simulation.m6.total_difference ref-12. months months 12 source 0.\n\nSo estimate wants total change over 12 months, assuming sixth month difference repeats each month? The source provides simulation with total_difference per month = 72.86 for months m2-m6. For m1 difference 0. So sixth month diff is 72.86. The estimate uses that as sixth_month input. Then months =12. So compute total change = sixth_month * months? Probably 72.86 * 12 = 874.32. But need to see if sources support that. The simulation provides total_difference per month for each month, but not a rule that the sixth month difference repeats for all 12 months. The assumption says \"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\" So they assume same as month 6 for all months. That's a stated assumption, but is it supported by sources? The source is the simulation data; it doesn't state that the difference repeats. The assumption is in the estimate, not in sources. The rule that the sixth month difference repeats is not explicitly in sources. The sources give per month differences for months 2-6 all equal 72.86, but month 1 is 0. So we could infer that after month 6, maybe same as month 6. However, the source does not state that; it's an assumption by the estimate. The instruction: \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". The assumption is in the estimate, not in sources. The sources do not state that the sixth month difference repeats for months beyond month 6. So maybe not supported because missing rule for months beyond month 6. Also the engine_months are from 2026-11-01 to 2027-04-01, which is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). That's 6 months, not 12. The estimate says months 12, but engine_months only cover 6 months. So mismatch: engine_months is 6 months, but months input says 12. The estimate of total change over 12 months is not aligned with engine_months. So unsupported.\n\nThus verdict unsupported, reason not_stated (sources do not say compute 12 months). Amount we compute? If we follow the estimate's logic: 72.86 * 12 = 874.32. Provide that amount.",
+                    "reasoning": "We need to judge the estimate. The estimate says: estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. That's 6 months? Actually months from Nov to Apr inclusive is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). But the question asks 12 months. The estimate uses months input: months = 12 (source 0). Input sixth_month: eur_per_month 72.86 from simulation.m6.total_difference ref-12. So they assume the difference each month after month 6 continues same as month 6, and multiply by 12 months? Actually they have months=12, sixth_month=72.86 per month. So total change = 72.86 * 12 = 874.32? Wait compute: 72.86 * 12 = 874.32 (since 72.86*10=728.6, +2*72.86=145.72 total 874.32). The estimate_of is total change over 12 months. The source simulation shows total_difference per month is 72.86 for months m2-m6. Month m1 diff 0. So the sixth month diff is 72.86. The assumption that this continues for 12 months is not directly stated in sources. The simulation only covers 6 months (m1-m6). The estimate extrapolates to 12 months, which is not supported by sources. So reason: not_stated. Also engine_months are only 6 months, but estimate uses 12 months. The engine does not compute 12-month total. So unsupported.\n\nWe need compute amount we would compute instead? Since unsupported, amount should be the amount we would compute based on inputs? The instruction: with unsupported, give the amount you would compute instead, or null. The estimate tries to compute 12-month total change = 874.32. But we might compute based on given data: we have sixth_month diff 72.86, months=12, so we compute 72.86*12 = 874.32. That is the amount they'd claim. However since unsupported, we still give that amount? The instruction: \"with unsupported; with unsupported, give the amount you would compute instead, or null.\" So we give 874.32.\n\nThus verdict unsupported, reason not_stated, amount \"874.32\".",
                     "refusal": null
                   },
-                  "reasoning_content": "We need to judge if the estimate is supported. Estimate says: estimate_of eur: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. Inputs: sixth_month eur_per_month 72.86 source 1 reads simulation.m6.total_difference ref-12. months months 12 source 0.\n\nSo estimate wants total change over 12 months, assuming sixth month difference repeats each month? The source provides simulation with total_difference per month = 72.86 for months m2-m6. For m1 difference 0. So sixth month diff is 72.86. The estimate uses that as sixth_month input. Then months =12. So compute total change = sixth_month * months? Probably 72.86 * 12 = 874.32. But need to see if sources support that. The simulation provides total_difference per month for each month, but not a rule that the sixth month difference repeats for all 12 months. The assumption says \"Palkka, vuokra ja tukien säännöt pysyvät samoina kuin kuudennessa kuussa.\" So they assume same as month 6 for all months. That's a stated assumption, but is it supported by sources? The source is the simulation data; it doesn't state that the difference repeats. The assumption is in the estimate, not in sources. The rule that the sixth month difference repeats is not explicitly in sources. The sources give per month differences for months 2-6 all equal 72.86, but month 1 is 0. So we could infer that after month 6, maybe same as month 6. However, the source does not state that; it's an assumption by the estimate. The instruction: \"the sources state how to compute it from these inputs, or it is plain arithmetic on values the person wrote and the case file holds, as the question and the assumptions describe\". The assumption is in the estimate, not in sources. The sources do not state that the sixth month difference repeats for months beyond month 6. So maybe not supported because missing rule for months beyond month 6. Also the engine_months are from 2026-11-01 to 2027-04-01, which is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). That's 6 months, not 12. The estimate says months 12, but engine_months only cover 6 months. So mismatch: engine_months is 6 months, but months input says 12. The estimate of total change over 12 months is not aligned with engine_months. So unsupported.\n\nThus verdict unsupported, reason not_stated (sources do not say compute 12 months). Amount we compute? If we follow the estimate's logic: 72.86 * 12 = 874.32. Provide that amount.",
+                  "reasoning_content": "We need to judge the estimate. The estimate says: estimate_of: \"Tulojesi ja tukiesi yhteinen muutos kahdessatoista kuukaudessa, jos kuudennen kuukauden ero jatkuu samana\". engine_months first 2026-11-01 last 2027-04-01. That's 6 months? Actually months from Nov to Apr inclusive is 6 months (Nov, Dec, Jan, Feb, Mar, Apr). But the question asks 12 months. The estimate uses months input: months = 12 (source 0). Input sixth_month: eur_per_month 72.86 from simulation.m6.total_difference ref-12. So they assume the difference each month after month 6 continues same as month 6, and multiply by 12 months? Actually they have months=12, sixth_month=72.86 per month. So total change = 72.86 * 12 = 874.32? Wait compute: 72.86 * 12 = 874.32 (since 72.86*10=728.6, +2*72.86=145.72 total 874.32). The estimate_of is total change over 12 months. The source simulation shows total_difference per month is 72.86 for months m2-m6. Month m1 diff 0. So the sixth month diff is 72.86. The assumption that this continues for 12 months is not directly stated in sources. The simulation only covers 6 months (m1-m6). The estimate extrapolates to 12 months, which is not supported by sources. So reason: not_stated. Also engine_months are only 6 months, but estimate uses 12 months. The engine does not compute 12-month total. So unsupported.\n\nWe need compute amount we would compute instead? Since unsupported, amount should be the amount we would compute based on inputs? The instruction: with unsupported, give the amount you would compute instead, or null. The estimate tries to compute 12-month total change = 874.32. But we might compute based on given data: we have sixth_month diff 72.86, months=12, so we compute 72.86*12 = 874.32. That is the amount they'd claim. However since unsupported, we still give that amount? The instruction: \"with unsupported; with unsupported, give the amount you would compute instead, or null.\" So we give 874.32.\n\nThus verdict unsupported, reason not_stated, amount \"874.32\".",
                   "role": "assistant"
                 },
                 "provider_specific_fields": {}
               }
             ],
-            "created": 1794730604,
-            "id": "chatcmpl-38c2cd90-1820-4638-9da4-ba4ebb3b515a",
+            "created": 1794925389,
+            "id": "chatcmpl-e0384beb-f357-466e-9d6f-d637eb880e76",
             "model": "raindeer-verify",
             "object": "chat.completion",
-            "system_fingerprint": "fp_4e63ac9396838fe79c69",
+            "system_fingerprint": "fp_365d1af6b3d96d47607a",
             "time_info": {
-              "completion_time": 0.335446546,
-              "created": 1794730604.6985993,
-              "prompt_time": 0.017752700000000003,
-              "queue_time": 0.002261262999999958,
-              "total_time": 0.3573324680328369
+              "completion_time": 0.304032052,
+              "created": 1794925389.488845,
+              "prompt_time": 0.002050313,
+              "queue_time": 0.04095369099999996,
+              "total_time": 0.3563709259033203
             },
             "usage": {
-              "completion_tokens": 649,
+              "completion_tokens": 560,
               "completion_tokens_details": {
                 "accepted_prediction_tokens": 0,
-                "reasoning_tokens": 621,
+                "reasoning_tokens": 532,
                 "rejected_prediction_tokens": 0
               },
-              "prompt_tokens": 2518,
+              "prompt_tokens": 2612,
               "prompt_tokens_details": {
-                "cached_tokens": 1024
+                "cached_tokens": 1152
               },
-              "total_tokens": 3167
+              "total_tokens": 3172
             }
           },
           "status": 200

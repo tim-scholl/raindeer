@@ -40,8 +40,10 @@ Phase done when:
 - [x] A thread keeps its agent (`chat_messages.agent`, migration 0012); `POST /v1/chat` takes
   `agent`, `GET /v1/chat/threads` filters by it; the export bundle is schema 8 (tests)
   (`test_migration_0012.py`; the agent tests; the flow's threads and export)
-- [ ] Nothing recorded before the phase changes: every existing cassette replays (`just test`),
-  and `just eval agents` in replay reproduces its stored outcomes. **Open (L9):** every cassette
+- [x] Nothing recorded before the phase changes: every existing cassette replays (`just test`),
+  and `just eval agents` in replay reproduces its stored outcomes. **Closed 2026-11-17 by
+  "agent quality" Q.2:** in-10, in-31, in-32 and judge/c-77 recorded again for the `actions`
+  change; `just eval agents` in replay exits 0. Was open (L9): every cassette
   test replays and no recorded file changed, but `just eval agents` misses in-10 since phase
   10's `170f896`, not this phase; in-01 to in-09 replay, the cases after it can't run until
   in-10 is re-recorded ("agent quality")
@@ -227,7 +229,9 @@ confirm)
   reason; the runner stops at its first miss and has no replay option to skip a case, so
   in-01 to in-09 replayed and the cases after in-10 are not checked until in-10 is re-recorded
   (the cassette tests in `just test` all replay); in-10's re-recording goes to "agent quality". Reason: not
-  caused by this phase; R1 forbids re-recording to make a cassette fit. Reversible: yes. Owner
+  caused by this phase; R1 forbids re-recording to make a cassette fit. **Closed 2026-11-17 by
+  "agent quality" Q.2** (in-10 recorded again, `just eval agents` replays to its end; in-10 and
+  in-31 rated by the owner in Q.7, the agents' rating gate 0.954). Reversible: yes. Owner
   to confirm: yes.
 - L10 2026-11-15, 11.6 (review). `what_if_answer` v2 asks the model for a municipality's
   three-digit code from the place the person names; the engine checks only that the code exists,
@@ -257,7 +261,9 @@ confirm)
   / leave them unjudged, held only by the digit check. Choice: **left unjudged** for now; to
   11.10b or "agent quality" with the next recording. Reversible: yes. Owner to confirm: yes.
   **Confirmed by the owner 2026-11-16**: left unjudged for now; the labels go into both judges'
-  renderings in the "agent quality" task, which records everything again.
+  renderings in the "agent quality" task, which records everything again. **Closed 2026-11-17 by
+  "agent quality" Q.3** (both judges read an estimate's labels, `verify_estimate` v2), recorded in
+  Q.5; the owner's rating of the new recording in Q.7 (77 of 77 supported).
 
 ---
 
@@ -678,10 +684,11 @@ Done when:
   the replay's `_check_no_digit`; rows compared per case)
 - [x] A What if turn replays under its idempotency key and a failed one stores its code, as chat
   does (tests); `POST /v1/chat` no longer answers 501 for `what_if` (`test_queries_chat.py`)
-- [ ] `just eval agents` in replay reproduces its outcomes and no existing cassette changed (R1);
-  `just lint test` green. **Open for in-10 only (L9)**: its cassette misses since phase 10's
+- [x] `just eval agents` in replay reproduces its outcomes and no existing cassette changed (R1);
+  `just lint test` green. **Closed by Q.2 (2026-11-17, in-10, in-31, in-32 and judge/c-77 recorded
+  again)**; was open for in-10 only (L9): its cassette misses since phase 10's
   `170f896`, not this phase; in-01 to in-09 replay, the cases after it can't run until in-10 is
-  re-recorded. No existing cassette changed (git); every cassette test replays; `just lint test`
+  re-recorded. No existing cassette changed by this phase (git); Q.2 recorded four again for phase 10's `actions` change; every cassette test replays; `just lint test`
   green (backend 8730 passed, 4 skipped; frontend 685)
 
 Notes:
@@ -1155,8 +1162,7 @@ Decisions taken on the owner's behalf: L2 to L11 in the Decision log; **to confi
 statute amount's badge), L7 (the engine-covered check on the stated fields), L8 (e-11's label),
 L9 (in-10 left to "agent quality"), L10 (municipality codes), L11 (est-02 and est-05).
 
-Open criteria: "nothing recorded changes" (L9: `just eval agents` misses in-10 since phase 10);
-the owner's part of the last one (`just migrate`, the sign-offs).
+Open criteria: the owner's part of the last one (`just migrate`, the sign-offs).
 
 Owner review (STATUS.md, "Needs owner review"): the texts of 11.3 and 11.7 in fi, sv and en; the
 prompts' statements of the law (11.5, 11.6); the labelled and eval estimate cases with their

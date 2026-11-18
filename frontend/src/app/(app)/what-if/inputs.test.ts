@@ -6,6 +6,7 @@ import {
   checkInput,
   defaultDrafts,
   draftsOf,
+  initialDrafts,
   monthChoices,
   requestOf,
   today,
@@ -236,6 +237,30 @@ describe("draftsOf", () => {
   it("leaves out an input the form doesn't ask and one the simulation lacks", () => {
     expect(draftsOf(inputs, { moves: false, unknown: "x" })).toEqual({
       moves: "no",
+    });
+  });
+});
+
+describe("initialDrafts", () => {
+  const inputs = [
+    input({
+      name: "pay",
+      required: false,
+      default_fact_key: "income.earned_monthly_gross",
+      minimum: 1,
+      maximum: 20000,
+    }),
+    input({ name: "moves", kind: "boolean" }),
+  ];
+  const facts = [fact("income.earned_monthly_gross", money(120000))];
+
+  it("starts from the case file without a simulation", () => {
+    expect(initialDrafts(inputs, facts, NOV)).toEqual({ pay: "1200" });
+  });
+
+  it("starts from a simulation's inputs alone, an optional one it lacks stays empty", () => {
+    expect(initialDrafts(inputs, facts, NOV, { moves: "yes" })).toEqual({
+      moves: "yes",
     });
   });
 });

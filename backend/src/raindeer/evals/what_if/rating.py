@@ -131,6 +131,12 @@ def sheet_of(
     return RatingSheet(suite=suite, answers=tuple(answers))
 
 
+def shown_answer(run: CaseRun) -> RatedAnswer | None:
+    """The answer as the sheet shows it, unrated; None when it showed no claim (task Q.4's live
+    runs print it)."""
+    return _answer(run) if _shown(run) is not None else None
+
+
 def _answer(run: CaseRun) -> RatedAnswer:
     content = _shown(run)
     if content is None:

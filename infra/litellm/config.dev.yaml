@@ -87,12 +87,13 @@ litellm_settings:
   turn_off_message_logging: true
   # The gateway's spend cap in USD, as LiteLLM prices calls from its model table (ADR-0022): each
   # developer's gateway stops at about 13 EUR, a third of the development share of the budget;
-  # raised to 23 USD for phase 11's recordings (owner, 2026-11-14), within the development share.
+  # raised to 23 USD for phase 11's recordings (owner, 2026-11-14), within the development share,
+  # and to 27 USD for the agent quality task's recordings (owner, 2026-11-17).
   # LiteLLM requires a budget_duration with a database (v1.103.0 refuses to start without one);
   # 365 days outlast the project, so it caps the total (a month count above one is refused).
   # A restart doesn't move the reset (2027-10-29 across task 5.16b's restarts).
   # The providers' own spending limits are the hard cap behind it (docs/owner-checklist.md).
-  max_budget: 23
+  max_budget: 27
   budget_duration: 365d
 
 general_settings:
