@@ -53,6 +53,11 @@ export function WhatIf() {
     queryKey: ["file"],
     queryFn: () => unwrap(api.GET("/v1/file")),
   });
+  // The server's today: the demo clock's under `just demo-up`, not the browser's.
+  const me = useQuery({
+    queryKey: ["me"],
+    queryFn: () => unwrap(api.GET("/v1/me")),
+  });
   const types = catalog.data?.scenario_types;
   const pickId = useId();
   const openInForm = (simulation: S["CatalogSimulationView"]) => {
@@ -123,13 +128,19 @@ export function WhatIf() {
               (() => {
                 const spec = types.find((e) => e.code === view.type)?.spec;
                 if (!spec) return null;
-                if (file.isLoading) return <p role="status">{t("loading")}</p>;
+                // A failed refetch keeps the data: an open form stays, the error shows only
+                // when there is no `today` at all.
+                if (!me.data && me.isError)
+                  return <p role="alert">{tErrors(errorKey(me.error))}</p>;
+                if (file.isLoading || !me.data)
+                  return <p role="status">{t("loading")}</p>;
                 return (
                   <ScenarioForm
                     key={`${view.type}-${view.opened ?? ""}`}
                     type={view.type}
                     spec={spec}
                     facts={file.data?.facts ?? []}
+                    today={me.data.today}
                     taken={view.taken}
                     onSaved={(id) =>
                       setView({ kind: "saved", id, justSaved: true })

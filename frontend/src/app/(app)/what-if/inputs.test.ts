@@ -9,7 +9,6 @@ import {
   initialDrafts,
   monthChoices,
   requestOf,
-  today,
 } from "./inputs";
 
 type S = components["schemas"];
@@ -57,21 +56,18 @@ const money = (cents: number): S["FactItem"]["value"] => ({
   value: { cents, currency: "EUR" },
 });
 
-// 11 Nov 2026 in Helsinki.
-const NOV = new Date("2026-11-11T12:00:00Z");
+// The server's today (`GET /v1/me`), 11 Nov 2026 in Helsinki.
+const NOV = "2026-11-11";
 
 describe("the form's helpers", () => {
-  it("reads today and the months on offer in Helsinki time", () => {
-    // 22:30 UTC on 30 Nov is already 1 Dec in Helsinki.
-    expect(today(new Date("2026-11-30T22:30:00Z"))).toBe("2026-12-01");
-    expect(today(NOV)).toBe("2026-11-11");
+  it("offers the months from the server's today", () => {
     expect(
       monthChoices(input({ kind: "month", min_offset: 0, max_offset: 3 }), NOV),
     ).toEqual(["2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01"]);
     expect(
       monthChoices(
         input({ kind: "month", min_offset: 1, max_offset: 2 }),
-        new Date("2026-12-15T10:00:00Z"),
+        "2026-12-15",
       ),
     ).toEqual(["2027-01-01", "2027-02-01"]);
   });

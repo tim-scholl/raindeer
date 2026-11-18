@@ -10084,6 +10084,11 @@
           },
           "onboarding": {
             "$ref": "#/components/schemas/OnboardingState"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
           }
         },
         "additionalProperties": false,
@@ -10092,7 +10097,8 @@
           "locale",
           "plain_language",
           "email_reminders",
-          "onboarding"
+          "onboarding",
+          "today"
         ],
         "title": "MeView"
       },

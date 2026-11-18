@@ -41,12 +41,13 @@ const recordedPreparing = read<S["ExplanationView"]>(
 );
 const recorded = read<S["ExplanationView"]>("explanation-recorded.json");
 const recordedFailed = read<S["ExplanationView"]>("explanation-failed.json");
-const spec = read<S["DraftSpecView"]>("draft-spec.json");
+const spec = read<S["DraftSpecView"]>("draft-spec-appeal.json");
 const [deadline] = seeded.deadlines as [S["DeadlineEntry"]];
 const deadlineId = deadline.id;
 
-// The served reconsideration spec (task 7.9): decisions on toimeentulotuki with that route; and
-// a spec without an appeal route, which a draft started without a type never gets (8.15a).
+// The served appeal spec: decisions on housing allowance and yleistuki with that route (the seeded
+// decision's); and a spec without an appeal route, which a draft started without a type never
+// gets (8.15a).
 const catalog = {
   draft_types: [
     {
@@ -62,14 +63,14 @@ const catalog = {
         ],
       },
     },
-    { code: "reconsideration_request", spec },
+    { code: "appeal", spec },
   ],
 } as unknown as S["CatalogView"];
 const noSpecs = {
-  draft_types: [{ code: "reconsideration_request", spec: null }],
+  draft_types: [{ code: "appeal", spec: null }],
 } as unknown as S["CatalogView"];
-// The seeded decision with what the served spec takes.
-const covered: S["DecisionDetail"] = { ...seeded, benefit: "toimeentulotuki" };
+// The seeded decision is one the served spec takes.
+const covered: S["DecisionDetail"] = seeded;
 
 const DRAFT = "0190a000-0000-7000-8000-0000000000d1";
 
@@ -166,7 +167,7 @@ describe("Decision", () => {
 
     const appeal = section("If you disagree");
     expect(
-      within(appeal).getByRole("heading", { name: "Reconsideration request" }),
+      within(appeal).getByRole("heading", { name: "Appeal" }),
     ).toBeTruthy();
     expect(
       within(appeal).getByRole("button", { name: "Track deadline" }),
@@ -385,7 +386,7 @@ describe("Decision", () => {
       tiles.map((tile) =>
         tile.querySelector("dt")?.textContent?.replace(/\s+/g, " "),
       ),
-    ).toEqual(["Amount", "Period", "Reconsideration request"]);
+    ).toEqual(["Amount", "Period", "Appeal"]);
     const [amount, period, deadline] = tiles as [
       HTMLElement,
       HTMLElement,
@@ -534,8 +535,11 @@ describe("Decision", () => {
   });
 
   it.each<[string, Partial<S["DecisionDetail"]>]>([
-    ["another appeal route", { appeal: { ...seeded.appeal!, type: "appeal" } }],
-    ["a benefit the spec doesn't take", { benefit: "housing_allowance" }],
+    [
+      "another appeal route",
+      { appeal: { ...seeded.appeal!, type: "reconsideration" } },
+    ],
+    ["a benefit the spec doesn't take", { benefit: "toimeentulotuki" }],
     ["a decision not in force", { status: "proposed" }],
     ["a dismissed decision", { status: "dismissed" }],
   ])("offers no draft for %s", async (_, change) => {

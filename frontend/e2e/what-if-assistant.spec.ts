@@ -61,10 +61,6 @@ async function checkScreen(page: Page, step: string) {
 const EXAMPLES = join(process.cwd(), "../docs/api/examples");
 const stream = (name: string) => readFileSync(join(EXAMPLES, name), "utf8");
 
-// The demo instant (`just demo-up`, ADR-0027), also the browser's clock: the form offers months
-// from the browser's today, the API reckons them from its own.
-const DEMO_NOW = new Date("2026-10-05T09:00:00+03:00");
-
 /** Answers `POST /api/v1/chat` with the recorded streams in turn; every other route is the API's. */
 async function answerFromExamples(page: Page, streams: string[]) {
   const asked: unknown[] = [];
@@ -100,7 +96,6 @@ test("What if assistant: a simulation and its form, then the AI estimates", asyn
     stream("what-if-estimate.sse"),
   ]);
 
-  await page.clock.setFixedTime(DEMO_NOW);
   await signInTo(page, "/what-if");
   // The persona's file is in Finnish; the story reads in English, as the others do.
   const english = await api(page, "/v1/commands/update_preferences", {

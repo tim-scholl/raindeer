@@ -12,9 +12,6 @@ import {
   signInTo,
 } from "./support";
 
-// The demo instant (`just demo-up`, ADR-0027). The browser's clock is set to it too: the What if
-// form offers months from the browser's today, the API reckons them from its own.
-const DEMO_NOW = new Date("2026-10-05T09:00:00+03:00");
 const START_MONTH = "2026-10-01";
 
 /**
@@ -147,7 +144,6 @@ test("What if: take a job, save, confirm; then Benefits and Now", async ({
     stdio: "pipe",
   });
 
-  await page.clock.setFixedTime(DEMO_NOW);
   await signInTo(page, "/what-if");
   // The persona's file is in Finnish; the story reads in English, as the others do.
   const english = await api(page, "/v1/commands/update_preferences", {

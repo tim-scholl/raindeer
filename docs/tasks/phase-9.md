@@ -355,7 +355,7 @@ Notes:
   Sonnet withholds estimates on more cases than est-02 and est-04 (two cases only).
 
 ## 9.3 Demo data
-Status: todo
+Status: done
 Depends on: —
 Suggested model: sonnet medium
 Parallel: yes (with 9.1, 9.2 and 9.5; no live call)
@@ -378,17 +378,53 @@ Parallel: yes (with 9.1, 9.2 and 9.5; no live call)
 Files: `frontend/e2e/aleksi.spec.ts`, `frontend/e2e/support.ts`, `frontend/e2e/what-if.spec.ts`,
 `frontend/src/app/(app)/what-if/`, `backend/src/raindeer/queries/me.py` (if chosen),
 `backend/openapi.json`, `frontend/src/lib/api/schema.d.ts`, `docs/api/examples/`,
-`backend/tests/queries/test_queries_agents_examples.py`,
+`backend/tests/queries/test_queries_seeded_examples.py` (new),
 `frontend/src/app/(app)/decisions/[id]/decision.test.tsx`, `frontend/src/app/(app)/now/now.test.tsx`.
 
 Done when:
-- [ ] A test holds the story's onboarding answers equal to `evals/personas/aleksi.yaml`
-- [ ] A Vitest or backend test shows the form offering months from the server's today under the
+- [x] A test holds the story's onboarding answers equal to `evals/personas/aleksi.yaml`
+- [x] A Vitest or backend test shows the form offering months from the server's today under the
   demo clock; `what-if.spec.ts` passes on `just demo-up` without a clock pin
-- [ ] The three examples show the appeal, and a test fails if they drift from the seed again
-- [ ] `just lint test` green; the stories that don't call agents pass on `just demo-up`
+- [x] The three examples show the appeal, and a test fails if they drift from the seed again
+- [ ] `just lint test` green; the stories that don't call agents pass on `just demo-up` (lint green; backend 8918 passed, 4 skipped; frontend 691 passed; the stories on `just demo-up` pass but for `aleksi.spec.ts`, which waits for 9.4's cassettes, see Notes)
 
 Notes:
+- Onboarding: `frontend/e2e/aleksi-onboarding.json` is `aleksi.yaml`'s `onboarding` as JSON (the
+  frontend has no YAML parser, and none was added); `tests/evals/test_aleksi_story_answers.py`
+  holds it equal to the persona file. `answerOnboardingAs(page, answers)` in `e2e/support.ts` walks
+  the served catalog's questions in order, answers each from the file or skips it, and checks each
+  input kind once as `answerOnboarding` does. `sign-up.spec.ts` and `now.spec.ts` keep
+  `answerOnboarding`; only `aleksi.spec.ts` changed.
+- Month source (the plan's open question): `MeView.today`, the Helsinki date the API reckons with
+  (`ViewContext.today`, the demo clock's under ADR-0027). `GET /v1/me` was already fetched by Now and
+  the shell, so no new route. `inputs.ts` takes that day as a string; the form waits for `/v1/me`
+  and shows the load error if it fails. No agent tool result changed (R5). `backend/openapi.json`
+  and `schema.d.ts` regenerated. The three clock pins (`Date` in `aleksi.spec.ts`,
+  `page.clock.setFixedTime` in `what-if.spec.ts` and `what-if-assistant.spec.ts`) are gone. The
+  Vitest suites set the browser's clock to March 2027 against a `me` of 11 Nov 2026, so every
+  What if test shows the form offering the server's months.
+- Examples: `tests/queries/test_queries_seeded_examples.py` seeds Aleksi, reads `/v1/now`, the
+  decision the found deadline comes from, tracks it and reads `/v1/now` again, at the demo clock,
+  and compares with the three files, ids aside (it failed on the old files). The files now show
+  the appeal (`appeal.type`, `deadline_kind: appeal`) and no `letter_period_only` assumption.
+  `decision.test.tsx` now uses `draft-spec-appeal.json` (housing allowance and yleistuki, appeal
+  route) with the seeded decision as is, instead of a toimeentulotuki copy; `now.test.tsx` expects
+  "Next: Appeal". `timeline-tracked.json` is not in the test (it was re-recorded in 10.7 and
+  matches the seed's events, which `test_queries_timeline.py` already holds).
+- R6: no new or changed user-facing text. The appeal's heading is the existing "Appeal".
+- Stories on `just demo-up` (the main checkout's `.env` files linked into the worktree, then
+  removed): `what-if.spec.ts` and `what-if-assistant.spec.ts` pass without a clock pin, and so do
+  the other 44 non-agent stories of the default project except `documents.spec.ts` payslip, which
+  failed on the first run of the suite (no Documents heading after sign-in, the file just seeded)
+  and passed when run again alone. `aleksi.spec.ts` gets through onboarding with Aleksi's answers,
+  the upload, the review and the deadline, and stops at the What if question
+  (`aleksi.spec.ts:339`, the missing cassette), as planned until 9.4. The reduced-motion project was
+  not run.
+- `/review` (the `reviewer` agent; the skill itself the owner's): no blocking finding. Applied: the
+  form keeps its place when a refetch of `/v1/me` fails (the error shows only without a `today`),
+  a Vitest case for that failure, `answerOnboardingAs` fails when a persona answer is never asked,
+  the municipality input is checked as its own kind, a clear error for an unknown municipality, the
+  README paragraph wrapped, the Files list corrected.
 
 ## 9.4 The demo recorded on the showcase models, one command and a runbook
 Status: todo

@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/locale";
 import type { components } from "@/lib/api/schema";
 import { messages, renderIn, violations } from "@/test-utils";
 
-import { catalog, changes, file, specs } from "./fixtures";
+import { catalog, changes, file, me, specs } from "./fixtures";
 import { WhatIf } from "./what-if";
 
 type S = components["schemas"];
@@ -105,6 +105,7 @@ function serve(
     if (path === "/api/v1/catalog")
       return Response.json(options.spec ?? catalog);
     if (path === "/api/v1/file") return Response.json(file);
+    if (path === "/api/v1/me") return Response.json(me);
     if (path === "/api/v1/scenarios")
       return Response.json({ scenarios: options.saved ?? [] });
     if (path === "/api/v1/scenarios/preview") {
@@ -242,9 +243,10 @@ const group = (locale: Locale, name: string) =>
 describe("What if", () => {
   beforeEach(() => {
     fetchMock.mockReset();
-    // Only the date: the form offers the months from the current one (Helsinki time).
+    // The browser's clock is months off the server's today (`me`, 11 Nov 2026): the form offers
+    // its months from the server's.
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-11T12:00:00Z"));
+    vi.setSystemTime(new Date("2027-03-01T12:00:00Z"));
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -273,6 +275,31 @@ describe("What if", () => {
     expect(pick.parentElement!.querySelector("form, input")).toBeNull();
     expect(container.textContent).not.toMatch(/\d/);
     await axeAtBothWidths(container);
+  });
+
+  it("offers the months from the server's today, not the browser's", async () => {
+    serve();
+    const u = user();
+    renderIn("en", <WhatIf />);
+    await u.click(await screen.findByRole("button", { name: /^I take a job/ }));
+
+    // The browser says March 2027; `me` says 11 Nov 2026, as the demo clock does.
+    const months = within(group("en", "start_month")).getAllByRole("option");
+    expect(
+      months.map((o) => (o as HTMLOptionElement).value).filter(Boolean),
+    ).toEqual(["2026-11-01", "2026-12-01", "2027-01-01", "2027-02-01"]);
+  });
+
+  it("shows the load error instead of the form when the server's today can't be read", async () => {
+    serve({
+      refuse: { "GET /api/v1/me": { status: 500, body: { detail: "x" } } },
+    });
+    const u = user();
+    renderIn("en", <WhatIf />);
+    await u.click(await screen.findByRole("button", { name: /^I take a job/ }));
+
+    await screen.findAllByRole("alert");
+    expect(screen.queryByRole("form", { name: "I take a job" })).toBeNull();
   });
 
   it("shows a type without a spec as coming, not as a choice", async () => {
@@ -475,6 +502,7 @@ describe("What if", () => {
       if (path === "/api/v1/scenarios/preview") return Response.json(refusing);
       if (path === "/api/v1/catalog") return Response.json(catalog);
       if (path === "/api/v1/file") return Response.json(file);
+      if (path === "/api/v1/me") return Response.json(me);
       if (path === "/api/v1/chat/threads")
         return Response.json({ threads: [] });
       return Response.json({ scenarios: [] });

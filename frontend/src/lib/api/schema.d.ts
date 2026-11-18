@@ -3631,6 +3631,11 @@ export interface components {
             /** Email Reminders */
             email_reminders: boolean;
             onboarding: components["schemas"]["OnboardingState"];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /**
          * MissingAnswer

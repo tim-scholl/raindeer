@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  answerOnboarding,
+  answerOnboardingAs,
   api,
   check,
   checkScreen,
@@ -15,15 +16,19 @@ import {
   screenshotDir,
   signIn,
   signInTo,
+  type PersonaAnswer,
 } from "./support";
+
+// Aleksi's own onboarding answers, `evals/personas/aleksi.yaml` as JSON (a backend test holds the
+// two equal), so the story's case file is the seeded persona's (D12).
+const aleksiOnboarding: PersonaAnswer[] = JSON.parse(
+  readFileSync("e2e/aleksi-onboarding.json", "utf8"),
+);
 
 // A golden Kela decision: the demo worker (`just demo-up`) replays its intake from the cassettes,
 // and its review gives the decision, its deadline and their findings.
 const DECISION =
   "../evals/fixtures/documents/aleksi-housing-allowance-revised.pdf";
-
-// The demo instant (`just demo-up`, ADR-0027), also what `Date` reads while the What if form opens.
-const DEMO_NOW = new Date("2026-10-05T09:00:00+03:00");
 
 // A golden payslip, also replayed from the intake cassettes.
 const PAYSLIP = "../evals/fixtures/documents/aleksi-payslip-2026-09.pdf";
@@ -86,7 +91,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await check(page);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/onboarding$/);
-  await answerOnboarding(page);
+  await answerOnboardingAs(page, aleksiOnboarding);
   await check(page);
 
   // Upload the decision and review it.
@@ -359,24 +364,6 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     });
   await resetMedia(page);
 
-  // The form offers months from the browser's today and the API reckons them from the demo
-  // instant (STATUS, "Later", from 6.14), so `Date` reads the demo instant while the form opens
-  // and is checked. Not Playwright's clock: it fakes the timers too, and TanStack Query then
-  // finds data stamped by a past clock fresh, so the refetch on focus that checkScreen needs
-  // would not happen on the screens after.
-  await page.evaluate((instant) => {
-    const Real = Date;
-    class Pinned extends Real {
-      constructor(...args: unknown[]) {
-        if (args.length === 0) super(instant);
-        else super(...(args as [number]));
-      }
-      static now() {
-        return instant;
-      }
-    }
-    Object.assign(window, { RealDate: Real, Date: Pinned });
-  }, DEMO_NOW.getTime());
   await simulation.getByRole("button", { name: "Open in the form" }).click();
   const form = page.getByRole("form", { name: "I take a job" });
   await expect(form).toBeVisible();
@@ -399,11 +386,6 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
       .getByRole("group", { name: "How long" })
       .getByRole("radio", { name: "Three months" }),
   ).toBeChecked();
-  await page.evaluate(() => {
-    Object.assign(window, {
-      Date: (window as never as { RealDate: DateConstructor }).RealDate,
-    });
-  });
   await checkScreen(page, "assistant's prefilled form", "11.7-assistant-form");
 
   // Timeline leads back to the decision from its appeal deadline. (The letter has two rows, so two

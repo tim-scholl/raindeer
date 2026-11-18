@@ -11,19 +11,12 @@ export type Drafts = Record<string, string>;
 export type InputValue = S["ScenarioInputValueInput"];
 export type InputError = "missing" | "invalid" | "range";
 
-/** The calendar day in Helsinki (`YYYY-MM-DD`), where the API reckons its current month. */
-export function today(now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Helsinki",
-  }).format(now);
-}
-
 /**
  * The months a month input offers, as the first day of each, from the spec's offsets from the
  * current month. Only the choices; the API checks them again.
  */
-export function monthChoices(input: Input, now: Date): string[] {
-  const [year, month] = today(now).split("-").map(Number);
+export function monthChoices(input: Input, today: string): string[] {
+  const [year, month] = today.split("-").map(Number);
   const first = input.min_offset ?? 0;
   const last = input.max_offset ?? first;
   const months: string[] = [];
@@ -45,8 +38,7 @@ const inLimits = (value: number, input: Input) =>
  * `valid_to` is ignored, as D17's carry-forward ignores it. A fact without a start counts as the
  * oldest.
  */
-function currentFact(facts: S["FactItem"][], key: string, now: Date) {
-  const day = today(now);
+function currentFact(facts: S["FactItem"][], key: string, day: string) {
   return facts
     .filter(
       (fact) =>
@@ -66,12 +58,12 @@ function currentFact(facts: S["FactItem"][], key: string, now: Date) {
 export function defaultDrafts(
   inputs: Input[],
   facts: S["FactItem"][],
-  now: Date,
+  today: string,
 ): Drafts {
   const drafts: Drafts = {};
   for (const input of inputs) {
     if (input.default_fact_key === null) continue;
-    const value = currentFact(facts, input.default_fact_key, now)?.value;
+    const value = currentFact(facts, input.default_fact_key, today)?.value;
     if (!value) continue;
     if (
       input.kind === "money" &&
@@ -120,17 +112,17 @@ export function draftsOf(
 export function initialDrafts(
   inputs: Input[],
   facts: S["FactItem"][],
-  now: Date,
+  today: string,
   taken?: Drafts,
 ): Drafts {
-  return taken ? { ...taken } : defaultDrafts(inputs, facts, now);
+  return taken ? { ...taken } : defaultDrafts(inputs, facts, today);
 }
 
 /** An answer's value for the request, or why it is none. An optional input left empty is fine. */
 export function checkInput(
   input: Input,
   draft: string,
-  now: Date,
+  today: string,
 ): { value: InputValue | null; error: InputError | null } {
   const text = draft.trim();
   const fail = (error: InputError) => ({ value: null, error });
@@ -151,7 +143,7 @@ export function checkInput(
       return inLimits(Number(text), input) ? ok(Number(text)) : fail("range");
     }
     case "month":
-      return monthChoices(input, now).includes(text)
+      return monthChoices(input, today).includes(text)
         ? ok(text)
         : fail("invalid");
     case "choice":
@@ -171,11 +163,11 @@ export function checkInput(
 export function requestOf(
   inputs: Input[],
   drafts: Drafts,
-  now: Date,
+  today: string,
 ): Record<string, InputValue> | null {
   const request: Record<string, InputValue> = {};
   for (const input of inputs) {
-    const { value, error } = checkInput(input, drafts[input.name] ?? "", now);
+    const { value, error } = checkInput(input, drafts[input.name] ?? "", today);
     if (error) return null;
     if (value !== null) request[input.name] = value;
   }

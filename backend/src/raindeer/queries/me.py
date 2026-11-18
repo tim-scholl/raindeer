@@ -4,6 +4,7 @@ A required question is missing while its `show_if` matches the answers so far an
 confirmed fact. Proposed facts (from a document or an agent) answer nothing until confirmed.
 """
 
+from datetime import date
 from uuid import UUID
 
 from raindeer.db.repositories import FactRepository, UserRepository
@@ -25,6 +26,9 @@ class MeView(ViewModel):
     plain_language: bool
     email_reminders: bool
     onboarding: OnboardingState
+    # The Helsinki date the API reckons with (the demo clock's under ADR-0027): the What if form
+    # offers its months from it, not from the browser's clock.
+    today: date
 
 
 def _shown(question: OnboardingQuestion, answers: dict[str, FactValue]) -> bool:
@@ -52,4 +56,5 @@ async def load_me(ctx: ViewContext, user_id: UUID, onboarding: OnboardingCatalog
     return MeView(
         **user.model_dump(include={"locale", "plain_language", "email_reminders"}),
         onboarding=OnboardingState(catalog_version=onboarding.version, missing_required=missing),
+        today=ctx.today,
     )

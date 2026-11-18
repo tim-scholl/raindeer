@@ -42,14 +42,14 @@ the specs.
 The document and decision examples are recorded, not written: the golden PDFs (`evals/fixtures/documents`)
 uploaded through the API with intake replayed from the cassettes, as `tests/integration/test_phase3_flow.py`
 does (the payslip, register extract, invoice and Kela decision are Aleksi's, the rental agreement
-Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case file (`seed_persona`
-on the integration harness) read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline`
-on the found deadline; the decision example comes from a second such run (task 8.9), so its ids
-differ from Now's. `timeline-tracked.json` was recorded again for its `events` (task 10.7, the
-same seed and clock on the query tests' harness), so its ids differ from the decision example's,
-and its deadline is the appeal the seed has made since the Kela letters name the valitus route
-(2026-11-03); the Now and decision examples still show the earlier reconsideration request.
-Re-record them when intake's output, the seed or these views change.
+Iida's: it has a missing value). The Now examples are `just seed aleksi`'s case file (`seed_persona` on the query tests' harness)
+read at the demo clock, 2026-10-05T09:00+03:00, then after `track_deadline` on the found deadline;
+the decision example is the decision that deadline comes from. The three are rebuilt from the seed
+by `backend/tests/queries/test_queries_seeded_examples.py`, which fails when they differ from what
+the seed serves (ids aside; `WRITE_EXAMPLES=1` rewrites them, task 9.3). The found deadline is an
+appeal, since the Kela letters name the valitus route. `timeline-tracked.json` was recorded again
+for its `events` (task 10.7, the same seed and clock), so its ids differ from theirs.
+Re-record the document examples when intake's output changes; the three seeded ones follow the seed with `WRITE_EXAMPLES=1`.
 
 `benefits-seeded.json` is computed, not recorded: Aleksi's case file built in memory from the golden
 extractions (as `backend/tests/engines/rules/test_rules_assess_personas.py` does), assessed for
