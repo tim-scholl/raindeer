@@ -99,8 +99,9 @@ agreement):
   opt-in per request at 1.1 times the price; the first-party API offers no EU option (Claude
   Code's bundled Claude API reference, cached 2026-11-03; not checked on Anthropic's pages). The
   app sends no `inference_geo`, so requests run under `global`. EU processing would need Claude
-  on Vertex AI or Bedrock, a provider ADR-0022 doesn't allow. Retention and training of API
-  inputs: not yet noted (owner, `docs/owner-checklist.md`).
+  on Vertex AI or Bedrock, a provider ADR-0022 doesn't allow. API inputs and outputs are kept
+  30 days; no zero data retention agreement (owner, 2026-11-18). Training on API inputs is off
+  (owner, 2026-11-18).
 Open WebUI
 (`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
 against the same cap: artificial data only there too (ADR-0022).

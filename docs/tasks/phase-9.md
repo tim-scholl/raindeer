@@ -97,7 +97,10 @@ Out, with the reason:
 - R4 Each live task has a ceiling (below). A `budget_exceeded` answer or a reached ceiling stops
   the task at a `wip:` commit, with what remains written in `STATUS.md`. The gateway reports no
   cost to a session, so the owner reads LiteLLM's spend page before and after each live task,
-  and the task notes both figures. The owner also watches the Anthropic balance (D8).
+  and the task notes both figures and compares their difference with the task's estimate in the
+  budget table, per model from the gateway's `/global/spend/models`. A cost far from the
+  estimate is reported to the owner before the next live step (owner, 2026-11-18: the condition
+  for pricing by LiteLLM's downloaded list, 9.1's Notes). The owner also watches the Anthropic balance (D8).
 - R5 No prompt, tool list or redaction change (Scope, "Out"). If Sonnet 5.5 or Haiku 5.5 needs
   one to work, the task stops and asks the owner.
 - R6 New or changed user-facing texts are drafted in en, fi and sv and listed in the task's Notes
@@ -214,7 +217,8 @@ Notes:
   a probe alias for `temperature` approved, then not needed (below). The owner went ahead with
   Anthropic's retention and training terms not yet noted (a listed dependency); they're to be
   settled before 9.2 sends the eval inputs.
-- Deviation, open for the owner: the bundled price table lacks both models, but no `model_info`
+- Deviation, accepted by the owner (2026-11-18) on condition that each live task's spend is
+  compared with its estimate (R4): the bundled price table lacks both models, but no `model_info`
   costs were added, against the task's "If its table lacks them". The startup download prices
   them, Haiku's tier above 100,000 tokens included, which flat config costs would drop, and it
   also carries the capability flags config costs wouldn't replace.
@@ -237,8 +241,9 @@ Notes:
   own 32,768 / 16,384-token setting, not the models' window.
 - Test first: `test_every_anthropic_alias_drops_temperature_and_caps_its_output` failed on the
   missing caps, then passed.
-- Not done here: Anthropic's retention and training terms (owner, checklist); the region is
-  noted (`global`, no EU option on the first-party API). Not checked: Anthropic's own price page;
+- After the commit (owner, 2026-11-18): Anthropic keeps API inputs and outputs 30 days, no zero
+  data retention agreement; training on API inputs off; ADR-0022's planning amendment confirmed.
+  The region is noted (`global`, no EU option on the first-party API). Not checked: Anthropic's own price page;
   whether the caps suffice for the agents' longest answers (9.2, 9.4).
 - For 9.4: after each gateway start on the showcase mapping, `/model/info` must show the four
   Anthropic aliases' costs and `supports_native_structured_output`. Open: pin the downloaded

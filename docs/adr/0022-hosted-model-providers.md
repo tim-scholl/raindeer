@@ -303,7 +303,7 @@ per-model `max_tokens` default is expected, not checked.
 - The showcase and local mappings aren't changed.
 
 **2026-11-18 — The showcase mapping's cap, verifier and limits (owner, phase 9 planning).**
-Status: Accepted with task 9.1's findings (next amendment). The owner answered these decisions in
+Status: Accepted (owner, 2026-11-18), with task 9.1's findings (next amendment). The owner answered these decisions in
 phase 9's planning (`docs/tasks/phase-9.md`, D3, D5, D8 to D10).
 - The cap: the gateway is expected to keep one spend counter for both mappings (an inference,
   checked in 9.1 before any spend). The showcase mapping's `max_budget` is the total read at
@@ -340,7 +340,9 @@ the showcase mapping, then live with the smoke suite.
   to the bundled list silently. So a start on the showcase mapping is checked with `/model/info`
   showing these costs and `supports_native_structured_output` for the four aliases (9.4's
   runbook). Open for 9.4: the list comes from GitHub `main` and can change between restarts;
-  `LITELLM_MODEL_COST_MAP_URL` could pin it to a fixed commit.
+  `LITELLM_MODEL_COST_MAP_URL` could pin it to a fixed commit. The owner accepted the downloaded
+  list in place of `model_info` costs (2026-11-18), on condition that after each live task the
+  spend read is compared with the task's estimate (phase 9's R4).
 - `response_format`: both models are listed with `supports_native_structured_output`, so LiteLLM
   sends the client's JSON schema as Anthropic's `output_format`, with no tool and no
   `tool_choice` (`/utils/transform_request`, which builds the request without sending it). The
