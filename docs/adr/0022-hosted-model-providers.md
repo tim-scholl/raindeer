@@ -302,10 +302,9 @@ per-model `max_tokens` default is expected, not checked.
   cassettes don't carry it.
 - The showcase and local mappings aren't changed.
 
-**2026-11-18 — Proposed: the showcase mapping's cap, verifier and limits (owner, phase 9 planning).**
-Status: Proposed. The owner answered these decisions in phase 9's planning
-(`docs/tasks/phase-9.md`, D3, D5, D8 to D10). Task 9.1 adds what it measures, and the amendment
-is accepted with it.
+**2026-11-18 — The showcase mapping's cap, verifier and limits (owner, phase 9 planning).**
+Status: Accepted with task 9.1's findings (next amendment). The owner answered these decisions in
+phase 9's planning (`docs/tasks/phase-9.md`, D3, D5, D8 to D10).
 - The cap: the gateway is expected to keep one spend counter for both mappings (an inference,
   checked in 9.1 before any spend). The showcase mapping's `max_budget` is the total read at
   the switch plus 35 USD, so the showcase share stands on its own. The hard cap behind it is the
@@ -321,3 +320,50 @@ is accepted with it.
 - extract, vision and small stay on Qwen 3.8 27B on the showcase mapping ("as development, until
   the showcase preparation decides", Decision): the routing prompts were tuned on it, and the
   demo replays intake.
+
+**2026-11-18 — The showcase smoke run (task 9.1).**
+Checked in LiteLLM v1.103.0's code in the gateway container and through the running gateway on
+the showcase mapping, then live with the smoke suite.
+- One spend counter serves both mappings: the owner read 23.8376 USD on the development mapping
+  and the same after the switch to `showcase`. The showcase mapping's `max_budget` is
+  58.8376 USD (that reading plus 35, D3).
+- Prices: the price list bundled with v1.103.0 lacks `claude-sonnet-5-5` and `claude-haiku-5-5`
+  (it has `claude-sonnet-5`). At startup the gateway downloads LiteLLM's current list from
+  GitHub (`LITELLM_LOCAL_MODEL_COST_MAP` unset), and that list has both: Sonnet 5.5 at 2 / 10 USD
+  per million tokens, Haiku 5.5 at 0.10 / 0.50 and 0.50 / 2.50 above 100,000 prompt tokens, so
+  the tier is expressed. The gateway's `/model/info` showed these for the four aliases. No
+  `model_info` costs are added to the mapping: flat costs there would drop Haiku's tier, and the
+  same list carries the capability flags below, which config costs wouldn't replace. The
+  dependency is on that download: read from the code, not observed, a gateway started without
+  it would count these models at nothing and send `response_format` as a forced tool, which
+  Anthropic's model reference says Sonnet 5.5 refuses (2026-11-14 amendment). LiteLLM falls back
+  to the bundled list silently. So a start on the showcase mapping is checked with `/model/info`
+  showing these costs and `supports_native_structured_output` for the four aliases (9.4's
+  runbook). Open for 9.4: the list comes from GitHub `main` and can change between restarts;
+  `LITELLM_MODEL_COST_MAP_URL` could pin it to a fixed commit.
+- `response_format`: both models are listed with `supports_native_structured_output`, so LiteLLM
+  sends the client's JSON schema as Anthropic's `output_format`, with no tool and no
+  `tool_choice` (`/utils/transform_request`, which builds the request without sending it). The
+  move back to `claude-sonnet-5` (2026-11-14 amendment) isn't needed, for explain, draft and
+  scenario alike.
+- `temperature`: both models are listed with `supports_sampling_params: false`, and LiteLLM
+  itself refuses `temperature=0` on them with a 400 before any call ("Only temperature=1 is
+  supported"). The drop is needed, and with it the request carries no `temperature`. Whether
+  Anthropic would refuse it too wasn't reached, and no longer matters.
+- `max_tokens`: without a value LiteLLM sends the model's maximum (128,000 for both). The
+  mapping sets 32,000 on the Sonnet aliases and 16,000 on Haiku in `litellm_params`; the
+  transformed request carries them. The app sends none.
+- Smoke suite, live, `--alias explain --alias draft --alias verify --alias scenario`: 16 of 16
+  checks pass, every answer valid on its first attempt
+  (`evals/reports/smoke-models-2026-11-18-explain-draft-verify-scenario.md`). No cassette written.
+  The run cost 0.2222 USD (the owner read 24.0598 after it): Sonnet 5.5 0.2202 for 12 requests,
+  Haiku 5.5 0.0020 for 4 (read by the session from the gateway's `/global/spend/models`; the
+  spend page rounds Haiku to 0.00).
+  Both models are counted towards the cap.
+- extract, vision and small stay on Qwen 3.8 27B (D10), not called here.
+- Not checked: Anthropic's price page (the prices above are LiteLLM's list, which names
+  Anthropic's pages as its source); thinking: Sonnet 5.5 is listed as always thinking and Haiku
+  5.5 as thinking by default, and thinking counts as output. The smoke report holds no token
+  counts, so whether 32,000 and 16,000 suffice for the agents' longest answers shows in 9.2
+  and 9.4. The smoke report's `long_context` rows ("likely overflowed the context") measure
+  against the suite's own 32,768 and 16,384-token setting, not these models' window.

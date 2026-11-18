@@ -81,10 +81,15 @@ Out, with the reason:
 
 - R1 Live calls only where the budget table lists them, on the showcase mapping, with the owner
   present. Tests and CI never call a model.
-- R2 The mapping is the owner's to switch (`LITELLM_MAPPING` in `infra/compose/.env`, then
-  `docker restart raindeer-litellm-1`). A session never reads `.env`. It checks which mapping is
-  mounted from the container's mount (`docker inspect raindeer-litellm-1`, the source of the
-  mounted config), not from `.env`.
+- R2 The mapping is the owner's to switch (`LITELLM_MAPPING` in `infra/compose/.env`). The
+  mapping's file and the provider keys are resolved when the container is created, so a switch
+  or a new key needs the gateway recreated, not restarted: from this worktree,
+  `docker compose -f infra/compose/docker-compose.yml --env-file <main checkout>/infra/compose/.env up -d --no-deps litellm`,
+  which also mounts this worktree's `infra/litellm` (the main checkout's otherwise). An edit to
+  the mounted file only needs `docker restart raindeer-litellm-1`. A session never reads `.env`.
+  It checks which mapping is mounted from the container's mount (`docker inspect
+  raindeer-litellm-1`, the source of the mounted config), not from `.env` (corrected at 9.1's
+  plan, owner, 2026-11-18).
 - R3 Cassettes are written once in this phase: the demo's, in 9.4. 9.1 and 9.2 run
   `just smoke-models` without `--record` and the evals with `--live`, which write none. A live
   eval's report must not overwrite a committed baseline under `evals/reports/`. The task checks
@@ -164,14 +169,14 @@ Taken from the sources, not asked again:
 ---
 
 ## 9.1 Showcase smoke run
-Status: todo
+Status: done
 Depends on: owner: the Anthropic account with 20 USD prepaid and auto-reload off,
 `ANTHROPIC_API_KEY` in `infra/compose/.env`, Anthropic's region, retention and training terms
 noted in `docs/local-environment.md` (as for Cerebras and Voyage on 2026-10-29); the stack up
 Suggested model: opus high
 
 - Before any spend: the owner reads LiteLLM's total on the development mapping, switches to
-  `showcase` and restarts the gateway, then reads it again. The same figure confirms one counter
+  `showcase` and recreates the gateway (R2), then reads it again. The same figure confirms one counter
   for both mappings. Then `max_budget` in `config.showcase.yaml` becomes that figure + 35 (D3),
   and the gateway restarts.
 - Check that LiteLLM v1.103.0 routes and prices both model ids. If its table lacks them, add
@@ -193,16 +198,51 @@ Files: `infra/litellm/config.showcase.yaml`, `docs/adr/0022-hosted-model-provide
 `docs/local-environment.md`, `docs/owner-checklist.md`, `evals/reports/smoke-models-<date>*`.
 
 Done when:
-- [ ] The smoke suite's checks of explain, draft, verify and scenario pass live on the showcase
+- [x] The smoke suite's checks of explain, draft, verify and scenario pass live on the showcase
   mapping; its report is committed
-- [ ] LiteLLM's spend page shows a cost for each Anthropic model called (read by the owner),
+- [x] LiteLLM's spend page shows a cost for each Anthropic model called (read by the owner),
   and the counter's behaviour across the switch is written in ADR-0022
-- [ ] `config.showcase.yaml` holds the new `max_budget`, the `max_tokens` caps and any
+- [x] `config.showcase.yaml` holds the new `max_budget`, the `max_tokens` caps and any
   model change the `response_format` check forced; `just lint` green (`test_external_aliases_config.py`)
-- [ ] The ADR-0022 amendment and `docs/local-environment.md` record what was checked and
+- [x] The ADR-0022 amendment and `docs/local-environment.md` record what was checked and
   what wasn't; the spend before and after is in Notes (R4)
 
 Notes:
+- 2026-11-18, Opus 5.5. Owner decisions at the plan: `raindeer-scenario` follows explain on the
+  `response_format` rule; R2 corrected (a switch or a new key needs the gateway recreated, not
+  restarted; from this worktree with `--env-file`, so the worktree's `infra/litellm` is mounted);
+  a probe alias for `temperature` approved, then not needed (below). The owner went ahead with
+  Anthropic's retention and training terms not yet noted (a listed dependency); they're to be
+  settled before 9.2 sends the eval inputs.
+- Deviation, open for the owner: the bundled price table lacks both models, but no `model_info`
+  costs were added, against the task's "If its table lacks them". The startup download prices
+  them, Haiku's tier above 100,000 tokens included, which flat config costs would drop, and it
+  also carries the capability flags config costs wouldn't replace.
+- Spend (R4, owner's readings): 23.8376 USD on the development mapping, 23.8376 after the switch
+  to `showcase` (one counter for both), 24.0598 after the smoke run: 0.2222 of the 0.50 ceiling.
+  Per model, read by the session from the gateway's `/global/spend/models` (the master key from
+  the container's environment, not printed): Sonnet 5.5 0.2202 (12 requests), Haiku 5.5 0.0020
+  (4 requests; the spend page rounds it to 0.00). `max_budget` 58.8376 (D3).
+- Free checks before the run: LiteLLM's code in the container, `/model/info`, and
+  `/utils/transform_request` (builds the provider request, sends nothing). Prices come from the
+  list the gateway downloads at startup (the bundled one lacks both models); `response_format`
+  goes out as native `output_format`, no tool, so nothing moves to `claude-sonnet-5`; LiteLLM
+  refuses `temperature=0` itself on both models, so the drop is needed and the probe alias
+  wasn't added; the `max_tokens` caps reach the request.
+- Smoke run: `RAINDEER_LLM_REPLAY_MODE=live uv run --env-file <main checkout>/infra/compose/.env
+  python -m raindeer.llm.smoke --alias explain --alias draft --alias verify --alias scenario`
+  from `backend/` (`just` in the worktree finds no `.env`), 16 of 16 pass, mode live. The app's
+  Langfuse exporter logged connection errors (Langfuse not running); no effect on the calls.
+  The `long_context` rows' "likely overflowed the context" is the suite's heuristic against its
+  own 32,768 / 16,384-token setting, not the models' window.
+- Test first: `test_every_anthropic_alias_drops_temperature_and_caps_its_output` failed on the
+  missing caps, then passed.
+- Not done here: Anthropic's retention and training terms (owner, checklist); the region is
+  noted (`global`, no EU option on the first-party API). Not checked: Anthropic's own price page;
+  whether the caps suffice for the agents' longest answers (9.2, 9.4).
+- For 9.4: after each gateway start on the showcase mapping, `/model/info` must show the four
+  Anthropic aliases' costs and `supports_native_structured_output`. Open: pin the downloaded
+  price list (`LITELLM_MODEL_COST_MAP_URL` to a fixed commit), since it comes from GitHub `main`.
 
 ## 9.2 The verifier and the evals on the showcase mapping
 Status: todo

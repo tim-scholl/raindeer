@@ -7,22 +7,25 @@
 # Every alias is external, as on the development mapping: text goes out redacted or public, and
 # artificial data only (RAINDEER_SYNTHETIC_DATA_ONLY=true). Only raindeer-ocr is approved.
 #
-# Not called live yet: its smoke run comes with the showcase preparation (phase 9), not task 5.16,
-# to save the budget. Explain and draft write the Finnish users read, and scenario (the What if assistant, ADR-0033) answers them: Claude Sonnet 5.5 there, and
+# Live since task 9.1 (2026-11-18): the smoke checks of explain, draft, verify and scenario pass.
+# Explain and draft write the Finnish users read, and scenario (the What if assistant, ADR-0033) answers them: Claude Sonnet 5.5 there, and
 # Claude Haiku 5.5 on verify (owner, 2026-11-14, ADR-0022 amendment): the same family as explain
 # and draft, an exception to the plan's rule that holds on this mapping only. Extract, vision and
-# small, the bulk of the tokens, stay as on the development mapping (Qwen 3.8 27B) until the
-# showcase preparation decides. Gemma 4 31B, the first choice, is offered only as dedicated
+# small, the bulk of the tokens, stay as on the development mapping (Qwen 3.8 27B): the routing
+# prompts were tuned on it, and the demo replays intake (phase 9's D10). Gemma 4 31B, the first choice, is offered only as dedicated
 # capacity (task 5.16b).
 # Prices in USD per million input / output tokens: Sonnet 5.5 at 2 / 10 and Haiku 5.5 at
-# 0.10 / 0.50 (Anthropic's first-party prices as Claude Code's bundled Claude API reference lists
-# them, its model table marked as cached 2026-11-03; not checked on the provider's page or
-# against LiteLLM v1.103.0's model table, which the gateway's cap counts with), Qwen 3.8 27B at
-# 0.99 / 1.49 (LiteLLM's table).
+# 0.10 / 0.50 (0.50 / 2.50 above 100,000 prompt tokens), Qwen 3.8 27B at 0.99 / 1.49 (LiteLLM's
+# tables). The two
+# Anthropic models aren't in LiteLLM v1.103.0's bundled table, only in the current one the gateway
+# downloads at startup, which also tells it to send `response_format` as Anthropic's native
+# structured output. So after a start, `/model/info` must show their costs and
+# `supports_native_structured_output` (ADR-0022 amendment 2026-11-18, task 9.1).
 #
-# The four Anthropic aliases drop `temperature`: every prompt sets 0, and both models are
-# documented to refuse a non-default sampling value with a 400 (not checked live). Dropped here,
-# not in the app, so request bodies and cassettes stay as they are.
+# The four Anthropic aliases drop `temperature`: every prompt sets 0, which LiteLLM itself refuses
+# for both models (task 9.1). They cap output at 32,000 tokens (Sonnet) and 16,000 (Haiku), where
+# LiteLLM would otherwise send 128,000 (phase 9's D9). Both set here, not in the app, so request
+# bodies and cassettes stay as they are.
 
 model_list:
   - model_name: raindeer-extract
@@ -38,21 +41,25 @@ model_list:
       model: anthropic/claude-sonnet-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
       additional_drop_params: ["temperature"]
+      max_tokens: 32000
   - model_name: raindeer-scenario
     litellm_params:
       model: anthropic/claude-sonnet-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
       additional_drop_params: ["temperature"]
+      max_tokens: 32000
   - model_name: raindeer-draft
     litellm_params:
       model: anthropic/claude-sonnet-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
       additional_drop_params: ["temperature"]
+      max_tokens: 32000
   - model_name: raindeer-verify
     litellm_params:
       model: anthropic/claude-haiku-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
       additional_drop_params: ["temperature"]
+      max_tokens: 16000
   - model_name: raindeer-small
     litellm_params:
       model: cerebras/qwen-3.8-27b
@@ -84,7 +91,9 @@ litellm_settings:
   # The showcase share of the budget, about 30 EUR, in USD as LiteLLM prices calls (ADR-0022).
   # The owner's gateway only; the providers' spending limits are the hard cap behind it.
   # 365 days outlast the project, so it caps the total (see config.dev.yaml).
-  max_budget: 35
+  # One spend counter serves both mappings (read 23.8376 USD before and after the switch, owner,
+  # 2026-11-18, task 9.1), so the cap is that reading plus the 35 USD share (phase 9's D3).
+  max_budget: 58.8376
   budget_duration: 365d
 
 general_settings:
