@@ -243,7 +243,9 @@ Notes:
   missing caps, then passed.
 - After the commit (owner, 2026-11-18): Anthropic keeps API inputs and outputs 30 days, no zero
   data retention agreement; training on API inputs off; ADR-0022's planning amendment confirmed.
-  The region is noted (`global`, no EU option on the first-party API). Not checked: Anthropic's own price page;
+  The region is noted: the workspace geo is the United States (the Console's data controls,
+  owner), the inference geo global routing by default (US only at 1.1 times the rate), no EU
+  option on the first-party API. Not checked: Anthropic's own price page;
   whether the caps suffice for the agents' longest answers (9.2, 9.4).
 - For 9.4: after each gateway start on the showcase mapping, `/model/info` must show the four
   Anthropic aliases' costs and `supports_native_structured_output`. Open: pin the downloaded

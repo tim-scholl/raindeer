@@ -95,11 +95,14 @@ agreement):
   Opted out by the owner 2026-10-29.
 - Mistral OCR: unchanged (zero data retention, ADR-0012 amendment 2026-10-07).
 - Anthropic (showcase mapping only; account with a 20 USD prepaid balance, auto-reload off,
-  owner, 2026-11-18): processing geography is `global` by default, with US-only inference as an
-  opt-in per request at 1.1 times the price; the first-party API offers no EU option (Claude
-  Code's bundled Claude API reference, cached 2026-11-03; not checked on Anthropic's pages). The
-  app sends no `inference_geo`, so requests run under `global`. EU processing would need Claude
-  on Vertex AI or Bedrock, a provider ADR-0022 doesn't allow. API inputs and outputs are kept
+  owner, 2026-11-18): the workspace geo, where Anthropic stores the workspace's data and runs
+  processing such as code execution, is the United States, with no option to change it (the
+  Console's data controls, read by the owner, 2026-11-18). Inference geo, where API requests are
+  processed: allowed "Unrestricted", default "Global routing" (same page); a restricted geo
+  (US is the only one, no EU option) is billed at 1.1 times the global rate, which LiteLLM's
+  prices leave out. The app sends no `inference_geo`, so requests run under global routing at
+  the global rate, the one LiteLLM counts. EU processing would need Claude on Vertex AI or
+  Bedrock, a provider ADR-0022 doesn't allow. API inputs and outputs are kept
   30 days; no zero data retention agreement (owner, 2026-11-18). Training on API inputs is off
   (owner, 2026-11-18).
 Open WebUI
