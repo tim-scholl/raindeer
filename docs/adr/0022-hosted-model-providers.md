@@ -369,3 +369,46 @@ the showcase mapping, then live with the smoke suite.
   counts, so whether 32,000 and 16,000 suffice for the agents' longest answers shows in 9.2
   and 9.4. The smoke report's `long_context` rows ("likely overflowed the context") measure
   against the suite's own 32,768 and 16,384-token setting, not these models' window.
+
+**2026-11-18 — The verifier and the answers on the showcase mapping (task 9.2).**
+Status: Accepted (owner, 2026-11-18); the hook below was the owner's choice of fix (option A).
+- The verifier (D5 of phase 9): Haiku 5.5 judged 7.16's 78 labelled claims three times live
+  (`just eval agents --live --only judge/`). `verifier_supported_precision` 0.968, 0.971 and
+  1.000, so each run meets the 0.95 gate and `raindeer-verify` stays on Haiku 5.5; ADR-0004's
+  exception of 2026-11-14 stays in force. Recall 0.732, 0.805 and 0.732, against GPT-OSS 120B's
+  recorded 0.951 (one run, 7.16): Haiku calls 8 to 11 claims labelled supported "partly", so on
+  this mapping more correct claims are left out. The one claim it called supported against its
+  label is c-56 (labelled unsupported), in two runs of three. Repeatability (ADR-0024 amendment
+  2026-11-09): the three runs give the same verdict on 66 of 78 claims (0.846), pairs agree on
+  69 to 71; every disagreement but c-56's is between "partly" and a neighbour. The three runs
+  cost 0.0607 USD (Haiku).
+- 9.1's smoke run didn't show it: Anthropic refuses the structured-output schemas of the
+  explainer's, the drafter's, the chat's and the What if assistant's answers, "output_format.schema:
+  For 'anyOf', 'discriminator' is not supported". Pydantic writes `discriminator` for every
+  discriminated union, and LiteLLM passes the schema on as Anthropic's `output_format`. The
+  verifier's and the estimate judge's schemas have none, nor the smoke suite's.
+- Behind it, after a tool loop: the chat and the What if assistant ask for their answer with the
+  loop's history, which holds tool calls, and no tools; LiteLLM then adds a dummy tool, since
+  Anthropic requires `tools` beside tool blocks, and Anthropic refuses the What if answer's schema
+  beside it: "The compiled grammar is too large". The same schema alone, and the chat's after the
+  same history, pass.
+- The fix is in the gateway, not the app: `infra/litellm/hooks/` holds a LiteLLM
+  `async_pre_call_deployment_hook`, registered by the showcase mapping only, that acts on requests
+  to an `anthropic/` model with a JSON-schema `response_format`. It drops `discriminator` beside
+  `anyOf` or `oneOf` (the branches keep their own constant `type` or `kind`, and the app validates
+  the answer against the full model as before), and when such a request has tool calls in its
+  history and no tools or `tool_choice` of its own, it sends `tool_choice` none. The app's
+  requests are unchanged, so no cassette is affected; provider details stay in `infra/litellm`
+  (ADR-0004). Compose mounts the directory at `/raindeer/hooks` and puts it on `PYTHONPATH`, so
+  the gateway is recreated once (from a checkout with the mount) and restarted after an edit.
+  Checked: four single requests, one per answer schema, then each after a tool-call history,
+  all accepted with the hook (`tool_choice` none checked first through `/utils/transform_request`).
+- With the hook, live (`evals/reports/showcase-9.2/`): the What if subset of six cases has no
+  failed turn, every invariant holds, the three engine cases match and the referral is right;
+  neither estimate case shows its estimate (one refused as `engine_covers`, one judged
+  unsupported). Aleksi's three explanations, five chat answers, four drafts and the
+  track-deadline turn have no failed turn, and the chat proposes `track_deadline`. No answer was
+  cut off at the 32,000 or 16,000-token caps.
+- Spend of 9.2: 2.3258 USD of its 3.00 ceiling (the owner read 24.0598 and 26.3856; by
+  `/global/spend/models` Sonnet 5.5 2.1779, Haiku 5.5 0.0979, Qwen 3.8 27B 0.0476, Voyage 0.0025);
+  0.86 of it the two refused What if runs and the probes.

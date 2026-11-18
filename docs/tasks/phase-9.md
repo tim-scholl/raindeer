@@ -252,7 +252,7 @@ Notes:
   price list (`LITELLM_MODEL_COST_MAP_URL` to a fixed commit), since it comes from GitHub `main`.
 
 ## 9.2 The verifier and the evals on the showcase mapping
-Status: todo
+Status: done
 Depends on: 9.1
 Suggested model: opus high
 
@@ -275,14 +275,84 @@ Files: `infra/litellm/config.showcase.yaml` (only if D5 moves verify),
 `evals/reports/` (the live reports, named per R3), `docs/tasks/phase-9.md`.
 
 Done when:
-- [ ] Three runs' precision and their agreement are in Notes and the ADR-0022 amendment, and
+- [x] Three runs' precision and their agreement are in Notes and the ADR-0022 amendment, and
   D5's outcome is applied in the config
-- [ ] The What if and agents subsets have run live, with each case's outcome and any failed
+- [x] The What if and agents subsets have run live, with each case's outcome and any failed
   turn listed in Notes
-- [ ] The spend before and after is in Notes and within the ceiling (R4)
-- [ ] `just lint test` green
+- [x] The spend before and after is in Notes and within the ceiling (R4)
+- [x] `just lint test` green
 
 Notes:
+- 2026-11-18, Opus 5.5. Plan approved by the owner with four deviations: each labelled claim's
+  verdict added to the agents report's JSON (`report.py`, test first), since a live run keeps no
+  outcomes and the counts alone can't show agreement; the live reports moved after each run into
+  `evals/reports/showcase-9.2/` under their own names (a live report is
+  `eval-<suite>-<date>.live.local.*`, gitignored, and a second run the same day overwrites it; the
+  folder's names don't look like a baseline to the eval-runner, R3); the track-deadline proposal
+  read from `just record-chat --live --case aleksi-track-deadline`, as the agents eval has no such
+  case; the What if console output kept there too, as nothing else keeps a live case's claims.
+  Live commands from `backend/` with `uv run --env-file <main checkout>/infra/compose/.env`.
+- Verifier, D5: `--only judge/` three times on Haiku 5.5: precision 0.968, 0.971, 1.000 (recall
+  0.732, 0.805, 0.732; GPT-OSS's recorded run 1.000 and 0.951). Each run meets 0.95, so
+  `raindeer-verify` stays on Haiku and the config's verify entry is unchanged; ADR-0004's
+  exception stays. Agreement: the same verdict in all three runs on 66 of 78 claims (0.846), run
+  pairs 70, 69 and 71; the differing claims are c-03, c-09, c-14, c-22, c-42, c-43, c-47, c-50,
+  c-55, c-56, c-69, c-74, all but c-56 between "partly" and a neighbour. c-56 (unsupported) was
+  judged supported in two runs. Per language, Finnish 0.964 / 0.966 / 1.000, Swedish and English
+  1.000 in each. `judge-agreement.txt` holds the figures.
+- Stopped under R5 at the first What if run: 5 of 6 turns failed with a 400. Anthropic refuses
+  `discriminator` in a structured-output schema, which the answers of explain, draft, chat and
+  What if all carry (Pydantic's discriminated unions); verify's, the estimate judge's and the
+  router's don't, so the judge runs weren't affected. The owner chose a gateway hook (option A,
+  2026-11-18) over changing the app's requests, which would have meant every cassette recorded
+  again. After the hook dropped the keyword, the second run failed the same 5 turns: Anthropic
+  refuses the What if answer's schema as "The compiled grammar is too large" beside the dummy
+  tool LiteLLM adds for a history with tool calls. `tool_choice` none, checked first through
+  `/utils/transform_request` and one probe, gets it through; the hook sends it on such requests
+  (a structured answer after tool calls with no tools of its own). Within option A, so not asked
+  again. Files: `infra/litellm/hooks/raindeer_schema.py` (pure, tested from
+  `backend/tests/llm/test_gateway_schema_hook.py`) and `raindeer_hooks.py` (the LiteLLM class),
+  the callback in `config.showcase.yaml`, the mount and `PYTHONPATH` in `docker-compose.yml`. The
+  gateway was recreated from this worktree (R2), then restarted after the second change;
+  `/model/info` showed the four aliases' costs and `supports_native_structured_output` after
+  each start. ADR-0022 amendment "The verifier and the answers on the showcase mapping".
+- What if subset, live, third run (`what-if-3.*`): cat-01, cat-08, com-01 answer with the
+  expected simulation (engine 3/3), out-02 refers to `union`; no failed turn, every invariant
+  holds, and every gate it measures passes (exit 0).
+  cat-01 6 claims shown, cat-08 3 shown and 1 left out (`partly`, contradicted), com-01 5 shown.
+  est-02 and est-04 show no estimate: est-02's refused as `engine_covers`, est-04's judged
+  unsupported (`not_stated` twice, `input_misused`); each answer's other claim refused
+  (`result_not_returned`). On the development mapping est-04 showed its estimate after Q.4, so
+  this is Sonnet's answer, not the engines (not investigated further: no prompt change, R5).
+  The Finnish claims read as plain Finnish to the session (not a native reader, nothing rated,
+  D6); one wording to note, cat-08's "Simulaatio ei
+  laske erillistä vesimaksua mukaan marraskuusta alkaen", which describes the simulation rather
+  than the person's situation.
+- Agents subset, live (the other cases replay): explanations aleksi housing allowance 2026-08 (14
+  claims kept, 0 removed), 2026-09 (15, 0), yleistuki 2026-05 (14, 1); answers in-01 (2 kept, 1
+  removed), in-02 (1, 4), in-03 (4, 0), in-05 (4, 2), in-11 (4, 2; its development recording is a
+  cut-off turn); drafts appeal and change report for the revised housing allowance (6, 1 and 2,
+  1), for yleistuki (6, 1 and 1, 1). No failed turn, no invalid answer, nothing cut off at the
+  `max_tokens` caps. `record-chat` live on aleksi-track-deadline: `track_deadline` called first,
+  3 claims kept and 2 removed, the deadline shown. The agents eval prints no claim text and its
+  report holds none, so the Finnish wording of these answers wasn't read here (the What if's
+  was); 9.4's reading of the recorded answers covers it.
+- Spend (R4): the owner read 24.0598 USD before and 26.3856 after, 2.3258 for 9.2, within its
+  3.00 ceiling. Per model from `/global/spend/models`: Sonnet 5.5 2.1779, Haiku 5.5 0.0979, Qwen
+  3.8 27B 0.0476 (Qwen's calls not traced to an alias), Voyage 0.0025 (the live turns' rerank and
+  embedding; the session first left it out and expected 26.3831). Per step, Anthropic and Qwen:
+  judge x3 0.0607 (estimate 0.06); What if run 1 0.4387 and run 2 0.3812 (both refused), probes
+  0.0404; What if run 3 0.6223 (estimate about 1.0); explanations and answers 0.5855,
+  track-deadline 0.0914, drafts 0.0552 and 0.0479 (agents subset estimate about 1.0, actual
+  0.78). The refusals cost 0.86 of it.
+- Checks: `just lint` green; backend `pytest` with the main checkout's `--env-file` 8914 passed, 4
+  skipped; `just test-frontend` 689 passed. After `/review`'s fixes (below) `just lint` again and
+  the affected tests (54) green. `/review` (reviewer): nothing blocking; applied its corrections:
+  What if run 3 exits 0 (Notes said 1), the test compares with an independent deletion and covers
+  the drafter's schema, the hook ignores empty `tools` or `tool_choice`, the reports' README
+  names each run's live cases; the gateway restarted after the hook edit, `/model/info` checked.
+- Not checked: whether
+  Sonnet withholds estimates on more cases than est-02 and est-04 (two cases only).
 
 ## 9.3 Demo data
 Status: todo
@@ -355,6 +425,17 @@ Done when:
 - [ ] The spend before and after is in Notes (R4); `just lint test` green
 
 Notes:
+- From 9.2 (2026-11-18), for the plan: the recording needs the gateway hook
+  (`infra/litellm/hooks/`, ADR-0022 amendment of 9.2): without it every explain, draft, chat and
+  What if answer fails on Sonnet 5.5. Check after the gateway's start that its callbacks include
+  `raindeer_hooks.anthropic_schema_hook` (the effective config, `/tmp/config.yaml` in the
+  container when Langfuse is on). Live on the showcase mapping the chat proposed the deadline,
+  and Aleksi's explanations, answers, drafts and the What if job question (cat-01) had no failed
+  turn; the payslip question in-11, a cut-off turn in its development recording, answered. Haiku
+  leaves out more correct claims than GPT-OSS did (recall 0.73 to 0.80 against 0.95): expect
+  sparser answers than the Qwen recording, e.g. in-02 kept 1 claim of 5. The What if estimates
+  weren't shown in either estimate case, which doesn't touch the story's job question. Costs:
+  explanations and answers about 0.07 USD a case, drafts about 0.025, a What if case about 0.10.
 
 ## 9.5 Core hardening
 Status: todo

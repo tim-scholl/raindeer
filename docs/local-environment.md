@@ -70,7 +70,12 @@ the main checkout's `.env`; the worktree's `infra/litellm` is then the one mount
 showcase mapping, check after each start that `/model/info` shows costs and
 `supports_native_structured_output` for the four Anthropic aliases: without LiteLLM's downloaded
 price list they'd count as free and `response_format` would go out as a forced tool (ADR-0022
-amendment 2026-11-18). Past the cap the gateway answers 429 with
+amendment 2026-11-18). The showcase mapping also registers the gateway's own hook
+(`raindeer_hooks.anthropic_schema_hook`, `infra/litellm/hooks/`, task 9.2), which compose mounts
+at `/raindeer/hooks` and puts on `PYTHONPATH`: it adapts the answers' structured-output requests
+so Anthropic takes them. A gateway created from a compose file without that mount can't load it,
+so recreate it from a checkout that has it; an edit to the hook needs a restart.
+Past the cap the gateway answers 429 with
 the error type `budget_exceeded` (tasks 5.16b, 7.4), which the client raises at once as
 `ModelRequestError` (`reason` `budget_exceeded`); other 429s are retried as transient.
 Providers' pages on 2026-10-29 match the table: Cerebras' Developer tier (pay as you go, "not

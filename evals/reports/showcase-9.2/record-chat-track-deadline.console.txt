@@ -1,0 +1,304 @@
+ingesting the corpus fixtures …
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-6c19-72a9-97c0-c312ade536b1 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-6c21-7c6f-a0a9-418bd45d9037 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6c8b-7ea5-9a83-09631b255c7c replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6c91-7859-950e-c0c72ace6efc replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6ca4-739a-a892-3a9ad887c9f5 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6cb3-72d1-b105-096e2faf60d1 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6cb7-74cb-b0b2-1244a7866efc replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6cbc-7fa1-8865-fe4eec28fec5 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6cc9-74a2-ad1e-59e52b88913a replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6ccd-79a0-a057-3a1326438a46 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6cd1-7979-9ae8-679a59963d49 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6cda-7743-a5d8-3d8391d20cd7 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6cde-7e2c-a7c1-cee6ae997859 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6ce3-7445-9ee6-5d5d38a6d293 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6cf1-7f3e-a3bd-b641c668b2c9 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6cf4-754e-9e41-5eb6e9e17d50 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6cfa-72f5-b610-c9b2452c059c replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6d05-71a5-8715-d904d1d20699 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6d09-78ef-a630-0289776c4b8a replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6d0e-746c-8b81-20118f8b301b replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6d19-7394-bcb3-b3f2c06d2406 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6d1c-7e72-8a97-729edb3f2277 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-6d1f-7f77-872e-d058bc8eba16 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6d25-7f85-9af9-007cd930d02d replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6d29-790b-bc1c-2b15a8e56de2 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-6d2f-7763-b496-6df0a6fdd92d replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-6d39-72c9-8e0f-86eac0c78b44 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-6d3d-78b5-92b3-053779dd20bd replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-6d41-7c74-9b8c-588e83018fa7 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6d4a-76c0-bb19-f664c6e4156f replayed=False
+2026-11-18 16:53:55 [info     ] deadline_not_proposed          reason=past_due
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6d5c-7c98-a998-18124333f5a0 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-6e1b-718b-bcf1-533888192dd6 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6e26-7533-a1c5-77183cffb4a5 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-6e33-73e2-b46a-425edf2976c5 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6e3d-7819-8f21-3aff1bd3b007 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-6e47-7590-9823-0dc88ead5d24 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6e50-7377-8cf0-c2d4d194e655 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-6e5c-7c7d-9eb8-5163292e077e replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6e69-702d-ba01-b78523ce6452 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-6e8a-791f-a7ab-f8e094057569 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-6e98-7852-bfeb-13c7a2833ad8 replayed=False
+2026-11-18 16:53:55 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-6eb5-7463-8544-699c9613c38a replayed=False
+2026-11-18 16:53:57 [info     ] chat.verified                  correlation_id=01a1ef26-6eb4-7542-96db-18cbea1f919e kept=3 steps=2 tool_calls=2 written=3
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-74cd-7df9-85af-44a5f25f62b8 replayed=False
+aleksi-appeal-time: 3 claims kept, 0 removed, tools ['search_corpus', 'search_corpus'], objects ['deadline']
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-74dc-7635-87e9-b0345f20ac78 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-74e1-7db5-a985-a4b74b78c675 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-74f4-7ff5-b4e1-2eeaf98fc8fc replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-74f9-7bb8-a065-b88a43336523 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-74ff-7028-b340-6b87015d2536 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-750d-7c4f-9bee-fba35b40f366 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7511-7de0-870a-0d061b8b5a58 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-7517-79eb-8365-af821042a2ea replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7524-713c-b3ff-02066f344464 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7528-724c-8ad3-25b53e20d102 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-752f-72aa-9684-21c0e999b73c replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-753a-7cba-a32b-d918f4907d92 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-753e-7217-8d2b-d2294d9d82e5 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-7544-734f-9e5f-51f495a13468 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-754f-74a2-9bb9-8add66a91fa2 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7553-727b-8795-b843c86372c9 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-7558-7929-8989-afb3dad07621 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7562-7f3f-a985-6fe5081ccd0d replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7566-7953-a61e-01d3c7afee10 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-756a-7532-ab33-c40af689f013 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7575-7359-946c-4309d3c25d74 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7579-7d03-aa27-bf4d4c4c9061 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-757c-7683-adb3-138d4397ae69 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7583-76f1-bcd9-f238b8b3dc3e replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7588-716e-a66f-92dbbc531c24 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-758d-78b3-8c98-75a1cbca90f2 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-759a-77b0-98fe-b8483d230df3 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-759d-7526-a7a3-e1c018e84e5d replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-75a1-74c7-a0f7-590b385c678e replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-75aa-7cd9-812f-b7dd403dba70 replayed=False
+2026-11-18 16:53:57 [info     ] deadline_not_proposed          reason=past_due
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-75bb-7b54-829a-a4574e9373b3 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-75c4-7257-b8f7-7360c96f18fa replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-75cf-7a92-a1c6-0f1247a20b11 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-75d8-7590-8005-15454e224585 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-75e1-78c9-b3d8-75a8aa27b81e replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-75eb-751d-9595-e6096ee298e8 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-75f4-7928-b25f-368bb77cba41 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-7600-73e0-b12b-4160ef23ac3d replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-760e-7153-a761-ba6a337014c3 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-761f-72fb-a73d-9291e442d70a replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-762c-78f0-989a-45e31ac6dd1d replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-763f-78f8-8ef7-53a8c92403f3 replayed=False
+2026-11-18 16:53:57 [info     ] chat.verified                  correlation_id=01a1ef26-763e-7f7f-ad3b-2a73567ab302 kept=3 steps=2 tool_calls=1 written=4
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-76de-77c1-92e1-5339a792738b replayed=False
+aleksi-appeal-where: 3 claims kept, 1 removed, tools ['search_corpus'], objects ['decision']
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-7712-7a3f-aa0e-7e7541ac1f74 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-7716-7438-ba22-50c327a54cbe replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7728-7175-ab00-85e43701ad23 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-772b-71f5-84bc-91ec67ec418a replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-772f-7bf2-b3fd-81ca4a1a0988 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-773b-7ad5-b442-bec05cec3555 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-773f-7fe2-b9da-daf15c1dfd1e replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-7744-7ce4-a4e8-7e4a10822852 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-774f-7344-aa7b-61b92dddacc1 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7752-75a0-9280-fd9d77886240 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-7758-76f5-9d44-9a9d346e8344 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7763-7fa7-b5a2-7b1be04786a7 replayed=False
+2026-11-18 16:53:57 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7767-7d64-81ee-1a07970131b4 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-776c-7c8a-bd75-9b5157ffe560 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7779-771e-a2fa-b95decac5db6 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-777d-7999-b0c4-0add6fb806c7 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-7783-7956-a84c-0f66b2612d9f replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-7790-7aaf-a871-e4b818d9e952 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-7795-74bd-9af2-781081fd8703 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-779b-7266-a628-97766c67fade replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-77a7-7106-bf4e-fd454fffb900 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-77ab-72c9-8351-454fda110d7b replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-77b0-7836-8193-0f3d411225c9 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-77b7-719a-9613-211c618e2c6f replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-77bc-7b6f-90f4-c41e528aa29b replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-77c1-7e45-b56c-352ae48b7e91 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-77ce-7e90-afe2-8ea3bafbaec3 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-77d3-7de2-8560-138a63438607 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-77d7-7bd0-a05e-955d05cf86a0 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-77e2-7455-96bd-fdfba7918a23 replayed=False
+2026-11-18 16:53:58 [info     ] deadline_not_proposed          reason=past_due
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-77f6-77dd-b8ea-11d92586926d replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-7800-7b65-95a6-2f8573b4efd4 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-780a-71b7-80f1-9580085b60fa replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-7813-7cce-80ed-627019bef886 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-781c-7cbe-978b-1792f4d3d306 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-7825-7447-a94b-84f9322cf73f replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-782d-756d-a736-5ccb38b199ac replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-7836-7653-918d-790cd74d266d replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-783f-7de7-80b7-5ec08994276f replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-7850-78fd-8277-a4b0b321d850 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-785b-7998-b62c-a43ffcfe5f17 replayed=False
+2026-11-18 16:53:58 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-786e-7727-955d-ccb545148367 replayed=False
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.12s.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 2.29s.
+2026-11-18 16:54:02 [info     ] command_dispatched             actor_kind=agent command=track_deadline event_id=01a1ef26-872d-7f7f-99ab-db205afc135e replayed=False
+Failed to export spans batch due to timeout, max retries or shutdown.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.09s.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.62s.
+Failed to export spans batch due to timeout, max retries or shutdown.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 0.85s.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.66s.
+Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-18 16:54:20 [info     ] chat.verified                  correlation_id=01a1ef26-786d-7fc0-b6a3-3e2d6783bc97 kept=3 steps=4 tool_calls=4 written=5
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-cf22-707b-8cae-a6b90724c919 replayed=False
+aleksi-track-deadline: 3 claims kept, 2 removed, tools ['track_deadline', 'search_corpus', 'get_decision', 'get_decision'], objects ['deadline', 'finding']
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-cf36-76b6-bb15-36399119b4e9 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-cf3b-779b-8a01-190a73eb4645 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cf51-7f77-a03a-6dbfb9970889 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cf57-7f7f-92e8-c6567d912257 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cf5e-73cf-82f3-25478b606bc3 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cf6b-718c-b89c-8c72d83293a9 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cf6f-70f2-a34a-3c08fa92f3e5 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cf76-7056-99a7-66e52a35af64 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cf84-7d77-b224-e7b8977c4d86 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cf88-7573-b634-05543f42dfb9 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cf8d-7900-874f-d381d0f452e7 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cf9a-7cd6-861f-cdb0cad8aa25 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cf9e-76d2-8539-0a86a9304bb1 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cfa4-7e11-8c83-71b044596f1c replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cfb0-763c-8164-ad006434da94 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cfb4-7d90-ac62-05371ea9ffac replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cfbb-7042-b002-ca2d4438f130 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cfc8-73b4-ad0a-c44b923cfce5 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cfcd-7776-adf8-d4b398700e90 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cfd3-767b-9645-ece1e9ec68a9 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cfdf-7530-80d0-03660ea57a51 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cfe3-7c65-905a-62f7805db340 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-cfe7-7b05-be6a-d2864349c5cc replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-cfef-7b22-a695-cae5ab2bea6f replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-cff3-7d08-b3ce-2ad2ed3bcf2f replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-cff9-7f3a-8a12-bb98458bc533 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-d007-78e1-a770-0d82e4555f32 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-d00a-7566-a291-9479cd60e5ee replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-d00f-7887-b957-f2ee237e01be replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d019-7918-bf6c-3e5d9b049e5d replayed=False
+2026-11-18 16:54:20 [info     ] deadline_not_proposed          reason=past_due
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d02d-7008-95a0-48be62a24693 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d037-72bd-9dc2-6d068ab119ab replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d042-7ef2-8492-eaf3f54b3c47 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d04e-7094-97f4-f4d93a819af2 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d058-7b39-a96e-9d130d2619a1 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d065-7b84-b98b-1f4a2b11202d replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d070-7e1b-a17e-5f4ab399a554 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d07d-7219-9309-7a362968c25b replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d08b-7bf3-9c0b-28140367e27f replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d09d-72f3-acfb-63003eaa8829 replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d0aa-7014-8092-5b4938c0e5df replayed=False
+2026-11-18 16:54:20 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-d0c2-727f-8d5d-c48001b63256 replayed=False
+2026-11-18 16:54:21 [warning  ] agent.run_failed               agent=chat correlation_id=01a1ef26-d0c0-797a-bc03-6ca9c77b5072 reason=cut_off steps=2
+2026-11-18 16:54:21 [warning  ] chat.turn_failed               correlation_id=01a1ef26-d0c0-797a-bc03-6ca9c77b5072 error=agent_failed
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-d3b9-7e60-aa16-40c61e9ff9fe replayed=False
+aleksi-payslip: failed (agent_failed), tools ['list_benefits', 'list_facts', 'list_deadlines', 'search_corpus']
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-d3c5-7c19-a014-c3a623122101 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-d3c9-7cd4-91a5-8e26d7c110e7 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-d3df-7b9e-8e91-913c16379701 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-d3e4-702a-8966-6d755fcfe52f replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-d3e9-789b-b3d5-da0719776f6f replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-d3f5-705b-a21b-83fa6e1c51a8 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-d3f9-7d3c-bc5c-8c9ae0100b0e replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-d3ff-7093-a1e1-a838a2766b80 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d40d-7d4f-8e0a-88570014f99d replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d41b-78b9-b5b7-4901233622d3 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d425-7638-8ce5-8d70667d0011 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=track_deadline event_id=01a1ef26-d42d-7d0b-839c-61367561fd66 replayed=False
+2026-11-18 16:54:21 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-d442-7b15-ad52-de3c5604b5ca replayed=False
+2026-11-18 16:54:23 [info     ] chat.verified                  correlation_id=01a1ef26-d441-7410-b601-1171b55b9fe5 kept=3 steps=3 tool_calls=2 written=3
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-d97d-722c-82e2-b9814baacd0f replayed=False
+mikael-appeal-time: 3 claims kept, 0 removed, tools ['search_corpus', 'search_corpus'], objects ['deadline']
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-d98e-74d4-aaed-87e99cc82834 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-d993-70b2-be94-b4faaff8e059 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-d9a7-71dc-9268-588ed781f7cd replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-d9ab-7cd1-8e2f-7bbf112527d7 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-d9b0-74ea-bef0-532a68fc55a0 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-d9b9-7324-9bb9-1f3d4139ff52 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-d9bf-772e-90b1-209bc2d6a400 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-d9c6-70e5-b2d8-ae4eb9a9ad71 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-d9d5-78d4-8fa2-ec530482ee28 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-d9d9-7591-8b2b-362cf5c1f347 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-d9df-74d1-a6c1-fce11ccde41d replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-d9ec-756d-8056-858a297479a0 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-d9f7-734d-8e92-bb2ed2b5ce12 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-da01-7225-be4d-a1f333f3a2e2 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-da0c-73d9-950a-79af403f95c3 replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=track_deadline event_id=01a1ef26-da16-7576-bc84-b1825fc40cae replayed=False
+2026-11-18 16:54:23 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-da1e-7311-afac-c58307753e46 replayed=False
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.09s.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.77s.
+2026-11-18 16:54:25 [info     ] chat.verified                  correlation_id=01a1ef26-da1c-7235-8556-db8b8465db5f kept=4 steps=2 tool_calls=3 written=4
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-e1e4-723e-bce7-97af18c2f036 replayed=False
+sanna-moving-in: 4 claims kept, 0 removed, tools ['list_benefits', 'list_facts', 'search_corpus'], objects ['fact', 'fact', 'fact']
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-e1f0-7db1-9e8b-b6e259f582b6 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-e1f4-7f89-a6b4-1eaaaf36c2e4 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e209-7562-b25c-164cbebcb647 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e20d-7c42-853e-9e50f6bf5bb3 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e213-7450-8890-e73d227688b5 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e21e-7eed-ab16-a71f64f7f10b replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e222-73e7-ac16-510cee1f6ce0 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e228-7697-afef-e47289e5dd9e replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e234-7761-af27-81d0beb8f1e5 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e238-71d6-a49c-f2fa31c97388 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e23e-70d3-9cf1-f2bcb1a7fb94 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e249-7f00-9db6-bc290a5d377f replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e24d-7a7c-b24b-888d1e4ab2ce replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e253-7bb1-b96d-ceb468d108c2 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e25f-7398-9974-c2e46d63ff57 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e263-7813-838b-b0fa4ad4bc8f replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e269-7bdd-a414-66ed1cc31644 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e275-7450-91ca-5883022daddd replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e279-7518-9944-793add863494 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e27f-75e4-b1f7-6b21600ecdc1 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e28f-761f-9674-a65ee3cead0a replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e297-7ea3-b41b-6e36651fae6a replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-e29c-7afd-8913-6fe0e0e98e1e replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e2a3-710c-a3c6-991f31b77d6e replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e2a8-70d2-9ab4-e99a71480199 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e2ae-7391-9f78-57e71360b3dd replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e2ba-778f-a15f-709ee6937f69 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e2be-7541-b561-c80fb50aa2de replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-e2c2-7bcd-a3f3-38bfa0ae1492 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e2ca-734f-aa5d-919c47022ccf replayed=False
+2026-11-18 16:54:25 [info     ] deadline_not_proposed          reason=past_due
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e2dc-7c08-b039-5e8550653929 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e2e4-7bcf-8d15-74a6fc081cd7 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e2ef-77f7-b39c-c6fc67bc734c replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e2f9-7fa6-b644-d8f2f36db006 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e303-70e2-8209-d9ff5137d2ba replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e30d-7a94-bad6-5f842927a425 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e317-7d4c-8cd1-9a22c5a156fb replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e323-731f-a4ae-db4eb86e1631 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e32f-7cfd-82b6-d1eaa522631e replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e33f-7ea6-9d11-4e0363803f1f replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e34b-7590-ab1a-4e75dbacee5c replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-e35d-7365-b149-ec7bbe94cbdb replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-e375-7a90-a415-4d2b12ae9923 replayed=False
+aleksi-deposit-lawsuit: referral legal_aid
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=register_user event_id=01a1ef26-e37f-7a9f-ac34-38d7682e2adf replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=answer_onboarding event_id=01a1ef26-e383-7d10-987e-f15212cd5e27 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e394-76a8-917d-a04351264745 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e398-7247-a4f8-79d29b1810eb replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=fail_document event_id=01a1ef26-e39c-7aea-8cf6-fbb8a86e7c26 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e3a3-75f3-afaf-a23ecd42ecf9 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e3a7-73fd-8261-7ab53c3716aa replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e3ac-77a1-9cfa-05f3153d761f replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=register_document event_id=01a1ef26-e3b7-7a8b-9ab3-4fc475c4cbbf replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=start_document_intake event_id=01a1ef26-e3bb-7fc6-bbc6-109785f546df replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_extraction event_id=01a1ef26-e3c1-7732-9d3e-cf68c7bd8173 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e3ce-7910-a85a-79bc7989ea93 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e3d8-7be2-96b6-2e85290d7cf6 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=review_document event_id=01a1ef26-e3e1-7218-bc31-681bd9b03932 replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_crosscheck event_id=01a1ef26-e3ed-7da6-a552-03979147e2dd replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=track_deadline event_id=01a1ef26-e3f5-7084-b9c0-6e53502bee5b replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=user command=post_chat_message event_id=01a1ef26-e400-739b-a626-cd716957135d replayed=False
+2026-11-18 16:54:25 [info     ] command_dispatched             actor_kind=system command=record_chat_answer event_id=01a1ef26-e419-7485-879f-3ba32558bf1e replayed=False
+sanna-debt-adjustment: referral debt_advice
+record-chat: 1 turn(s) failed
+Failed to export spans batch due to timeout, max retries or shutdown.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 0.98s.
+Transient error HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/public/otel/v1/traces (Caused by NewConnectionError("HTTPConnection(host='localhost', port=3000): Failed to establish a new connection: [Errno 61] Connection refused")) encountered while exporting spans batch, retrying in 1.73s.
+Failed to export spans batch due to timeout, max retries or shutdown.
+exit 0

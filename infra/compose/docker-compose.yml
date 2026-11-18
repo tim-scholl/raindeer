@@ -78,6 +78,8 @@ services:
       LANGFUSE_HOST: ${LITELLM_LANGFUSE_HOST:-http://langfuse-web:3000}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      # The gateway's own callbacks, used by the mappings that register them (task 9.2).
+      PYTHONPATH: /raindeer/hooks
     volumes:
       # The alias mapping (ADR-0022): dev or showcase (hosted) or local (Unraid). No default: an
       # older .env without it would mount a hosted mapping while the app treats its aliases as
@@ -89,6 +91,7 @@ services:
         bind:
           create_host_path: false
       - ../litellm/entrypoint.sh:/raindeer/entrypoint.sh:ro
+      - ../litellm/hooks:/raindeer/hooks:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

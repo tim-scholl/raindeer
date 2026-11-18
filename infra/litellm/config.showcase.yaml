@@ -86,6 +86,10 @@ model_list:
       mode: ocr
 
 litellm_settings:
+  # Anthropic refuses `discriminator` in a structured-output schema; the hook drops it from the
+  # schema sent to an anthropic/ model (hooks/raindeer_schema.py, task 9.2, ADR-0022).
+  callbacks:
+    - raindeer_hooks.anthropic_schema_hook
   # Traces keep metadata, usage and cost but no message text (ADR-0014, task 2.5).
   turn_off_message_logging: true
   # The showcase share of the budget, about 30 EUR, in USD as LiteLLM prices calls (ADR-0022).

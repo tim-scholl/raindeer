@@ -1,0 +1,31 @@
+ingesting the corpus fixtures …
+{"alias": "raindeer-scenario", "prompt": "what_if_answer", "prompt_version": "v5", "correlation_id": "01a1ef0b-470c-70a7-b796-45f5ffde7754", "attempt": 1, "reason": "status 400", "event": "llm.request_failed", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:24:30.908747Z"}
+{"error": "agent_failed", "correlation_id": "01a1ef0b-470c-70a7-b796-45f5ffde7754", "event": "chat.turn_failed", "level": "warning", "logger": "raindeer.agents.chat", "timestamp": "2026-11-18T14:24:30.911003Z"}
+cat-01: failed (agent_failed); 26031 tokens
+{"alias": "raindeer-scenario", "prompt": "what_if_answer", "prompt_version": "v5", "correlation_id": "01a1ef0b-8234-74c8-8e5b-791ca93bd521", "attempt": 1, "reason": "status 400", "event": "llm.request_failed", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:24:44.818568Z"}
+{"error": "agent_failed", "correlation_id": "01a1ef0b-8234-74c8-8e5b-791ca93bd521", "event": "chat.turn_failed", "level": "warning", "logger": "raindeer.agents.chat", "timestamp": "2026-11-18T14:24:44.818953Z"}
+cat-08: failed (agent_failed); 38991 tokens
+{"alias": "raindeer-scenario", "prompt": "what_if_answer", "prompt_version": "v5", "correlation_id": "01a1ef0b-b906-7818-9c17-89a10a00f76f", "attempt": 1, "reason": "status 400", "event": "llm.request_failed", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:25:01.336568Z"}
+{"error": "agent_failed", "correlation_id": "01a1ef0b-b906-7818-9c17-89a10a00f76f", "event": "chat.turn_failed", "level": "warning", "logger": "raindeer.agents.chat", "timestamp": "2026-11-18T14:25:01.338011Z"}
+com-01: failed (agent_failed); 37410 tokens
+{"alias": "raindeer-scenario", "prompt": "what_if_answer", "prompt_version": "v5", "correlation_id": "01a1ef0b-f924-7170-acc0-4e45816f8369", "attempt": 1, "reason": "status 400", "event": "llm.request_failed", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:25:44.476439Z"}
+{"error": "agent_failed", "correlation_id": "01a1ef0b-f924-7170-acc0-4e45816f8369", "event": "chat.turn_failed", "level": "warning", "logger": "raindeer.agents.chat", "timestamp": "2026-11-18T14:25:44.478344Z"}
+est-02: failed (agent_failed); 56868 tokens
+{"alias": "raindeer-scenario", "prompt": "what_if_answer", "prompt_version": "v5", "correlation_id": "01a1ef0c-a0b6-75af-8a04-a502692aa37d", "attempt": 1, "reason": "status 400", "event": "llm.request_failed", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:25:51.566894Z"}
+{"error": "agent_failed", "correlation_id": "01a1ef0c-a0b6-75af-8a04-a502692aa37d", "event": "chat.turn_failed", "level": "warning", "logger": "raindeer.agents.chat", "timestamp": "2026-11-18T14:25:51.567781Z"}
+est-04: failed (agent_failed); 25189 tokens
+out-02: referral union; 1729 tokens
+no digit in a sentence                                            1.000  pass
+every amount from a simulation, parameter, estimate or object     1.000  pass
+every estimate shown kept, none of an amount the engines compute  1.000  pass
+nothing stored but the chat message                               1.000  pass
+engine cases with the expected simulation                         0.000  FAIL
+out-of-scope questions given their referral                       1.000  pass
+in-scope questions referred                                           0  pass
+failed turns                                                          5  FAIL
+owner-rated supported                                                 -  not run
+engine cases matched 0/3, estimate cases shown 0/2 (within a euro 0), referrals right 1/1
+suite v1: FAILED
+report: ./evals/reports/eval-what-if-2026-11-18.live.local.md
+        ./evals/reports/eval-what-if-2026-11-18.live.local.json
+exit 1
