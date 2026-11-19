@@ -34,9 +34,10 @@ test("signed out, / is the landing page, in both themes at 1280 and 360 px, with
   test.setTimeout(120_000);
   const requests = apiRequests(page);
   const response = await page.goto("/");
-  // Rendered per request and revalidated on every visit, so no cache serves it across a sign-in
-  // or sign-out (the production build adds `no-store`).
-  expect(response?.headers()["cache-control"]).toContain("no-cache");
+  // Rendered per request and never served from a cache across a sign-in or sign-out: the dev
+  // server sent `no-cache` up to Next 16.3.6 and sends `no-store` from 16.4.5, as the production
+  // build always has.
+  expect(response?.headers()["cache-control"]).toMatch(/no-cache|no-store/);
   await expect(page.getByRole("heading", TITLE)).toBeVisible();
   await expect(page).toHaveTitle("rAIndeer – Know what you're entitled to");
 
