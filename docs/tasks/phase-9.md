@@ -533,6 +533,26 @@ Notes:
   | backend | `filelock` 4.1.1 | 17 | 4.2.1 | Transitive; a lockfile update |
   | backend | `certifi` 2026.7.22, `opentelemetry-api` 1.45.0, `setuptools` 84.0.0, `soupsieve` 3.0.4 | 2, 2, 1, 1 | 2026.10.18, 1.45.2, 84.1.0, 4.0.0 | Transitive; `uv lock --upgrade-package` for each, outside this task |
 
+- Applied (owner, 2026-11-19: next, shadcn and Pillow; the rest left, as proposed above):
+  - `next` and `eslint-config-next` 16.3.6 to 16.4.5 (`b1c11e9`): all 12 `next` findings closed.
+    One behaviour change: the dev server sends `cache-control: no-store` on the landing page
+    where 16.3.6 sent `no-cache` (shown by running the spec on both), so `landing.spec.ts`
+    accepts either. Unit tests (691), lint, typecheck, format and the build pass.
+  - `shadcn` moved to `devDependencies` (`95a16a8`): `pnpm audit --prod` goes from 46 findings to
+    9 (4 moderate, 5 high); the build compiles with the `shadcn/tailwind.css` import. No
+    Dockerfile or production-only install exists, and CI's install is unchanged.
+  - Pillow 13.0.0 (pin `>=13.0.0,<13.1`; only Pillow changes in `uv.lock`): its 42 advisories are
+    gone from pip-audit; ruff, mypy and the 8923 backend tests pass as before.
+  - The 9 production findings and the dev-time ones (`undici`, `vite`, `vitest`'s mocker, `glob`)
+    and the transitive backend packages stay open, as chosen.
+- Found while verifying, not caused by the bumps: in a worktree the e2e run needs `.env` files that
+  git ignores. `frontend/.env` and `infra/compose/.env` were linked to the main checkout's (not
+  read) for the run, and the links stay untracked. With them, the Playwright suite on `next`
+  16.4.5 gave 22 passed and, of the rest, only `shell.spec.ts`'s three tests failing, and they fail
+  the same on 16.3.6: the page for `aino.testi` renders in Finnish ("Tilanteesi nyt") where the
+  tests expect English "Now", so the dev database holds that user's locale as `fi`. Not fixed
+  here. 9.4's rehearsals should reset it (`aino.testi`'s locale to `en`) before the shell specs.
+
 ## 9.6 Dress rehearsal and sign-off
 Status: todo
 Depends on: 9.4, 9.5; the "export fonts" task (the PDF in the story)
