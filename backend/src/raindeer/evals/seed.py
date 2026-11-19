@@ -346,8 +346,19 @@ async def _track_deadlines(
 def realm_subject(settings: Settings, username: str) -> str:
     """The Keycloak subject of a dev realm test user, from a password-grant token.
 
+    The token comes straight from the issuer, so its payload is read unverified.
+    """
+    token = realm_token(settings, username)
+    payload = token.split(".")[1]
+    claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    return str(claims["sub"])
+
+
+def realm_token(settings: Settings, username: str) -> str:
+    """An access token of a dev realm test user, by the password grant.
+
     Dev realm only: the password is KEYCLOAK_TEST_USER_PASSWORD (`infra/compose/.env`) and is
-    never printed. The token comes straight from the issuer, so its payload is read unverified.
+    never printed, nor is the token.
     """
     password = os.environ.get("KEYCLOAK_TEST_USER_PASSWORD")
     if not password:
@@ -366,14 +377,11 @@ def realm_subject(settings: Settings, username: str) -> str:
     )
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
-            token = str(json.load(response)["access_token"])
+            return str(json.load(response)["access_token"])
     except HTTPError as error:
         raise PersonaError(f"Keycloak refused the token request: HTTP {error.code}") from None
     except URLError:
         raise PersonaError("Keycloak is not reachable; run `just up`") from None
-    payload = token.split(".")[1]
-    claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-    return str(claims["sub"])
 
 
 async def _seed_dev(name: str, username: str) -> UUID:

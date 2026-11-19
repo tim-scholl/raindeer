@@ -1,0 +1,140 @@
+# Showcase runbook
+
+How to run the rAIndeer demo for an audience: the setup, the script, the reset, what to do when
+a step fails, and the live fallback. Task 9.4 (`docs/tasks/phase-9.md`), ADR-0027 and its
+amendment of 2026-11-18.
+
+The demo is the Aleksi story (`frontend/e2e/aleksi.spec.ts`), a TEST persona, on the demo clock
+**5 October 2026, 09:00**. Every agent answer (the explanation, the chat, the appeal's letter, the
+What if assistant) was recorded once on the showcase models (Sonnet 5.5, verified by Haiku 5.5)
+and is replayed from `evals/fixtures/llm/demo/`. Intake replays from `evals/fixtures/llm/intake/`.
+A replayed run sends nothing to a model and costs nothing.
+
+Replay answers only what was recorded: the same documents, the same answers, the same typed
+text, in the same order. The script below is that order. Navigating, opening a screen, switching
+an explanation's mode or the phone width and downloading are free; typing anything else, or
+changing the case file in another order before the two questions, makes the next agent answer
+fail as unavailable.
+
+## Setup
+
+Once, before the day:
+- The main checkout (not a worktree) on the branch with phase 9, with `infra/compose/.env` and
+  the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
+  data in `data/` beside the compose file, and a worktree's is empty.
+- The realm `raindeer` with the test user `aino.testi@example.com` (`docs/owner-checklist.md`).
+  Its password is `KEYCLOAK_TEST_USER_PASSWORD` in `infra/compose/.env`; keep it in the password
+  manager for the sign-in.
+- Chrome or Chromium: the document's page shows the PDF in the browser's own viewer.
+- The two documents to upload, from `evals/fixtures/documents/`:
+  `aleksi-housing-allowance-revised.pdf` (the decision) and `aleksi-payslip-2026-09.pdf`.
+
+Before each showcase:
+1. Stop `just api` and `pnpm dev` (ports 8100 and 3100) and any `just worker`: a second worker
+   would take the agents' jobs live. `just demo` refuses to start while a port is taken.
+2. `just demo` from the main checkout. It starts the services (`just up`), runs `just migrate`,
+   checks the realm, then starts the API, the worker and the frontend in replay. It prints
+   `demo ready: http://localhost:3100` when the API, the worker and the frontend all answer.
+   It keeps running in that terminal; Ctrl-C stops the demo's processes (the services stay up).
+3. Warm up and check, in a second terminal:
+   `RAINDEER_E2E_REUSE_SERVER=1 just e2e aleksi --project=default`.
+   The story runs once against the same frontend in about three minutes, so Next has compiled
+   every page before the audience sees one. It ends by deleting the account.
+4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
+
+## The script
+
+Use English throughout: the recording is in English, and the explanation and the chat answer in
+the UI's language. If the landing page isn't in English, switch it with the language switch
+before signing in.
+
+| # | Do | The screen shows |
+| --- | --- | --- |
+| 1 | Open `http://localhost:3100` | The landing page, "Know what you're entitled to.", with the example cards of Aleksi's decision |
+| 2 | Sign in, as `aino.testi@example.com` | Keycloak's sign-in page in the app's design |
+| 3 | On the deal screen, keep English and press Continue | What rAIndeer does and doesn't do; the language and plain-language preferences |
+| 4 | Answer onboarding with Aleksi's answers (below), skipping every other question | One question at a time with a progress bar, then the checklist "Bring your documents" |
+| 5 | Upload documents, choose `aleksi-housing-allowance-revised.pdf`, open the new document | The document being read, then "Your review" beside the original PDF |
+| 6 | Send the review | "Reviewed", the decision read from the letter, "Review saved." |
+| 7 | Now | The dashboard with "Deadline found: …", the appeal deadline the letter gives |
+| 8 | Open the decision | The decision's values, each with its origin, and "If you disagree" |
+| 9 | Explain this decision; try Easy language and Legal detail; open a § mark | The explanation in three modes, each value marked with its origin and source; the law section in a sheet |
+| 10 | In "Ask about this decision", type exactly: `Can you track the appeal deadline of this decision for me?` and Ask | The answer proposes to track the appeal deadline, due 23 October 2026, with "Mentioned in this answer" and an Accept button |
+| 11 | Accept | "Accepted: the deadline is now tracked."; the deadline shows "Mark done" |
+| 12 | Draft request | The appeal draft, "Letter in Finnish" |
+| 13 | In "In your own words", type exactly: `TEST Tulot on arvioitu liian suuriksi.` and Save | The field saved |
+| 14 | Write the text | "Writing the text…", then the letter's Finnish text; DOCX and PDF downloads |
+| 15 | Mark as ready, I've submitted it, Yes, I sent it myself | "You marked it submitted on …": rAIndeer never sends anything itself |
+| 16 | Documents, Add a document, choose `aleksi-payslip-2026-09.pdf`, open it, Send the review | The payslip read and reviewed: the earned income the What if engine starts from |
+| 17 | Benefits | Aleksi's benefits and their status |
+| 18 | What if; in "Ask what if", type exactly: `If I got a full-time job at 1,600 euros a month from November for three months?` and Ask | The assistant's answer with the engine's simulation "I take a job" |
+| 19 | Show the calculation, then Open in the form | The calculation step by step; the form "I take a job" prefilled: 1,600 a month, from November 2026, three months |
+| 20 | Timeline, Drafts | The appeal deadline on the axis with a link to the decision; the appeal under "Submitted" |
+| 21 | Account, Your file; a value's "Show where this comes from" | The file by category; the provenance drawer of a value |
+| 22 | (optional) Account, Settings, Suomi, Save; Lataa tietosi; delete the account with `POISTA` | The app in Finnish, the data export, the deletion ending on the Finnish landing page |
+
+Aleksi's onboarding answers (`evals/personas/aleksi.yaml`):
+
+| Question | Answer |
+| --- | --- |
+| Adults in the household | 1 |
+| Children | 0 |
+| Housing | rental |
+| Rent a month | 780.00 |
+| Utilities a month | 25.00 |
+| Municipality | Tampere |
+| Main situation | unemployed |
+| Since | 1 May 2026 |
+| Receives yleistuki | yes |
+| Receives housing allowance | yes |
+| Receives toimeentulotuki | no |
+
+The phone layout (360 px) can be shown at any point with the browser's device toolbar: the chat
+and the What if assistant become sheets behind a button.
+
+## Reset between runs
+
+`just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's
+`delete_account` command. Close the private window and open a new one, so no session is left;
+the next run starts at the landing page with an empty file. Step 22 deletes the account too; the
+reset then finds nothing left, which is fine.
+
+## If a step fails
+
+| What you see | Why, and what to do |
+| --- | --- |
+| `just demo` stops with `demo: this is a git worktree` or `Postgres runs on …` | It was started from another checkout than the stack's. Run it from the main checkout |
+| `demo: no token for aino.testi` | Keycloak isn't up or the realm or its user is missing (`docs/owner-checklist.md`) |
+| `demo: worker: 2 workers on the queue` | Another worker runs (`just worker`): stop it and start `just demo` again |
+| `demo: port 8100 is taken` (or 3100) | `just api`, `pnpm dev` or an earlier demo still runs: stop it |
+| `demo: api: …` or `frontend: …` after three minutes | Look at the terminal's log; the frontend's is the file `just demo` names when it starts (`raindeer-demo-next.log` in the temporary folder) |
+| `demo: a process stopped; the demo is down` | The API, the worker or the frontend exited: its error is in the terminal (or the frontend's log). Start `just demo` again |
+| An agent's answer fails ("unavailable", or the letter "couldn't be written") | The request differs from the recording: a typed text, an onboarding answer or an earlier step. Reset and start again from step 1, keeping to the script, or switch to the live fallback |
+| A document stays "Being read" or fails | Only the two documents above are recorded for intake. Reset and start again |
+| A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 3) before the audience |
+
+## The live fallback
+
+When the replay can't be used, the same stack can answer live on the showcase models.
+`just demo-live` replaces `just demo`: stop `just demo` with Ctrl-C (the services stay up),
+then run `just demo-live`. Intake still replays, so the same two documents are needed. The
+agents' calls are recorded to a temporary folder it prints, never to the committed cassettes.
+
+Before it:
+- The gateway runs the showcase mapping: `docker inspect raindeer-litellm-1` mounts
+  `config.showcase.yaml` (`docs/local-environment.md`).
+- Read the gateway's spend page and the Anthropic balance (prepaid, no auto-reload): one run of
+  the story cost about 0.3 USD when it was recorded (task 9.4's Notes), so keep a few dollars of
+  balance.
+
+Live answers differ from the recording and from run to run. The chat may answer without
+proposing to track the deadline: then press "Track deadline" on the decision's page instead of
+Accept. Any text can be typed in live mode, so the script is a guide, not a constraint. Expect
+each answer to take up to a minute.
+
+## Recording again
+
+The committed cassettes are the recording on the showcase mapping (ADR-0027, amendment
+2026-11-18). A change to the story's steps, an agent's prompt or tools, the redaction, the
+uploaded documents or the demo instant means recording again, on the showcase mapping:
+`evals/fixtures/llm/demo/README.md`.

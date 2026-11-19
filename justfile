@@ -61,6 +61,44 @@ seed persona *args:
 worker:
     {{ uv_run }} python -m raindeer.worker
 
+# The showcase from a stopped stack: services, migrations, the realm check, then the API, the
+# worker and the frontend in replay, and the readiness check (docs/showcase.md)
+# Bring the whole demo up from a stopped stack, replayed, at http://localhost:3100
+demo: _demo-data up migrate _demo-realm (_demo "replay" "frontend")
+
+# Compose binds data/ beside the compose file, so `just up` from another checkout (a worktree)
+# would recreate Postgres and SeaweedFS on that checkout's empty data/ (task 9.4)
+_demo-data:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd {{ quote(justfile_directory()) }}
+    if [ "$(cd "$(git rev-parse --absolute-git-dir)" && pwd -P)" != "$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" ]; then
+        echo "demo: this is a git worktree; run \`just demo\` from the main checkout, whose data/ the stack uses" >&2
+        exit 1
+    fi
+    bound=$(docker inspect raindeer-postgres-1 --format '{{{{range .Mounts}}{{{{if eq .Destination "/var/lib/postgresql/data"}}{{{{.Source}}{{{{end}}{{{{end}}' 2>/dev/null || true)
+    if [ -n "$bound" ] && [ "$bound" != {{ quote(justfile_directory() / "data/postgres") }} ]; then
+        echo "demo: Postgres runs on $bound, not this checkout's data/; run \`just demo\` from the checkout that started it" >&2
+        exit 1
+    fi
+    # Another server on the demo's ports would answer the readiness check in its place.
+    for port in 8100 3100; do
+        if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+            echo "demo: port $port is taken; stop \`just api\`, \`pnpm dev\` or an earlier demo first" >&2
+            exit 1
+        fi
+    done
+
+# Delete the demo user's case file through the API, so the next run starts at the landing page
+[working-directory('backend')]
+demo-reset:
+    {{ uv_run }} python -m raindeer.evals.demo reset
+
+# The realm and its test user: a token for aino.testi proves both (the realm import is the owner's)
+[working-directory('backend')]
+_demo-realm:
+    @{{ uv_run }} python ../infra/keycloak/dev_token.py aino.testi > /dev/null || { echo "demo: no token for aino.testi; the raindeer realm or its test user is missing (docs/owner-checklist.md)" >&2; exit 1; }
+
 # Run the API and the worker in demo mode: fixed clock, intake and the agents replayed from cassettes (ADR-0027)
 demo-up: (_demo "replay")
 
@@ -69,10 +107,20 @@ demo-up: (_demo "replay")
 # Run the demo stack with the agents live, recording their answers (ADR-0027)
 demo-record: (_demo "record")
 
+# The showcase's live fallback (docs/showcase.md): as `just demo`, but the agents call the showcase
+# models, recorded to a temporary folder so the committed cassettes stay as they are. Costs money.
+# Run the demo with the agents live on the gateway's mapping, at http://localhost:3100
+demo-live: _demo-data _demo-realm (_demo "record" "frontend" "scratch")
+
 [working-directory('backend')]
-_demo mode:
+_demo mode frontend="" agents="committed":
     #!/usr/bin/env bash
     set -euo pipefail
+    cassettes={{ quote(justfile_directory() / "evals/fixtures/llm/demo") }}
+    if [ "{{ agents }}" = scratch ]; then
+        cassettes=$(mktemp -d "${TMPDIR:-/tmp}/raindeer-demo-live.XXXXXX")
+        echo "demo: the agents are live; their calls are recorded to $cassettes, not committed"
+    fi
     # The cassettes were recorded with every alias external (task 7.5, DEFAULT_EXTERNAL_ALIASES),
     # set here over any .env: other settings would redact differently and miss them (ADR-0022).
     # Nothing leaves the machine in replay; in record mode only the agents' calls do.
@@ -80,15 +128,27 @@ _demo mode:
         RAINDEER_LLM_REPLAY_MODE={{ mode }} \
         RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr,raindeer-scenario \
         RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \
-        RAINDEER_LLM_AGENT_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/demo") }} \
+        RAINDEER_LLM_AGENT_CASSETTES="$cassettes" \
         RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr
     trap 'kill $(jobs -p) 2>/dev/null' EXIT
     {{ uv_run }} python -m raindeer.worker &
     worker=$!
     {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8100 &
     api=$!
-    # Either one stopping (the worker refusing to start, say) stops both; macOS bash has no `wait -n`.
-    while kill -0 "$worker" 2>/dev/null && kill -0 "$api" 2>/dev/null; do sleep 1; done
+    web=$api
+    if [ -n "{{ frontend }}" ]; then
+        # As Playwright starts it (`exec`, so the trap reaches Next itself), logged to a file outside
+        # frontend/test-results, which every Playwright run empties.
+        log="${TMPDIR:-/tmp}/raindeer-demo-next.log"
+        echo "demo: the frontend logs to $log"
+        (cd ../frontend && exec node_modules/.bin/next dev -p 3100 > "$log" 2>&1) &
+        web=$!
+        {{ uv_run }} python -m raindeer.evals.demo ready
+    fi
+    # Any one stopping (the worker refusing to start, say) stops all; macOS bash has no `wait -n`.
+    while kill -0 "$worker" 2>/dev/null && kill -0 "$api" 2>/dev/null && kill -0 "$web" 2>/dev/null; do sleep 1; done
+    echo "demo: a process stopped; the demo is down" >&2
+    exit 1
 
 # Run backend, frontend and infra script linters, format checks and type checks
 lint: lint-backend lint-frontend lint-infra

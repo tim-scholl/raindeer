@@ -31,7 +31,9 @@ export default defineConfig({
     // `exec`, not `pnpm dev`: pnpm starts Next in its own process group, which outlives the run.
     command: `mkdir -p test-results && exec node_modules/.bin/next dev -p 3100 > ${NEXT_LOG} 2>&1`,
     url: "http://localhost:3100/auth/error",
-    reuseExistingServer: false,
+    // `RAINDEER_E2E_REUSE_SERVER=1` runs against the frontend `just demo` started (task 9.4); Next
+    // then logs to that recipe's file, so sign-in.spec.ts's log check doesn't apply.
+    reuseExistingServer: process.env.RAINDEER_E2E_REUSE_SERVER === "1",
     timeout: 120_000,
   },
 });

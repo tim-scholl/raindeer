@@ -114,13 +114,22 @@ recorder on the demo clock: no new mode, but the Playwright story would drop its
 upload and review steps (8.14's coverage) or need a second story. A clock offset per agent
 request: hides the dependency instead of recording it.
 
-## Amendment (2026-11-18, proposed): the demo's cassettes recorded on the showcase mapping
+## Amendment (2026-11-18, accepted 2026-11-19): the demo's cassettes recorded on the showcase mapping
 
-Status: Proposed (owner's decision D2 in phase 9's planning, `docs/tasks/phase-9.md`; accepted
-with task 9.4). The demo cassettes were recorded on the development mapping (Qwen), so a
+Status: Accepted 2026-11-19 with task 9.4 (owner's decision D2 in phase 9's planning,
+`docs/tasks/phase-9.md`). The demo cassettes were recorded on the development mapping (Qwen), so a
 replayed demo never showed the showcase models. From task 9.4 on, the committed cassettes under
 `evals/fixtures/llm/demo/` are one recording of the Aleksi story on the showcase mapping
 (ADR-0022: Sonnet 5.5 on explain, draft and scenario, Haiku 5.5 or GPT-OSS 120B on verify).
 `just demo-up` replays them, free and deterministic. Recording them again uses the showcase
 mapping, at about 1 to 1.5 USD a run (task 9.4's estimate). A live run on the showcase mapping
 stays a rehearsed fallback, not the plan. Its cassettes aren't committed.
+
+Outcome (task 9.4, 2026-11-19): recorded on the showcase mapping with verify on Haiku 5.5 (task
+9.2 kept it), 19 calls in each cassette, none failed or cut off, in the second run of the story;
+the first stopped at a check of the story that held the Qwen recording's words, now read from
+the page. The story then passed twice in both Playwright projects on `just demo-up` with no
+request reaching the gateway. For the showcase, `just demo` brings the replayed demo up with
+its frontend from a stopped stack, `just demo-reset` empties the story user's file through
+`delete_account`, and `just demo-live` is the live fallback, recording to a temporary folder so
+the committed cassettes stay as they are (`docs/showcase.md`).

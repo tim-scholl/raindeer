@@ -17,6 +17,7 @@ _Tiedä, mihin sinulla on oikeus._
 | `docs/design/prototype/` | Clickable prototype screens (reference for the frontend) |
 | `docs/owner-checklist.md` | Manual setup steps |
 | `docs/local-environment.md` | Hosts, ports, gateway and model providers per alias |
+| `docs/showcase.md` | Showcase runbook: `just demo`, the script, the reset, the live fallback |
 | `STATUS.md` | Where the work stands right now |
 
 ## Working with Claude Code
@@ -120,8 +121,10 @@ cd frontend && pnpm dev
 On the demo clock Aleksi's appeal deadline (2026-10-23) is still ahead and left proposed. Only on synthetic data: the fixed clock (`RAINDEER_FIXED_NOW`) is refused without
 `RAINDEER_SYNTHETIC_DATA_ONLY=true`. An upload in demo mode is answered from
 `evals/fixtures/llm/intake/`; a file nobody recorded fails with `models_unavailable` after the
-worker's retries. The agents (explanation, chat, drafter) answer from `evals/fixtures/llm/demo/`,
-recorded on the Aleksi story with `just demo-record` (see the README there).
+worker's retries. The agents (explanation, chat, drafter, What if) answer from
+`evals/fixtures/llm/demo/`, recorded on the Aleksi story on the showcase models with
+`just demo-record` (see the README there). For a showcase, `just demo` brings all of it up with
+the frontend from a stopped stack: `docs/showcase.md`.
 
 ### 5. Services
 

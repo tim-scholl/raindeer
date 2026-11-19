@@ -170,8 +170,18 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     name: "Explanation style",
   });
   await expect(modes).toBeVisible({ timeout: AGENT_TIMEOUT });
-  // The headline once: the replayed plain language opens with the same sentence (task 10.5).
-  await expect(explanation.getByText(/^Kela decided to grant/)).toHaveCount(1);
+  // The headline once (task 10.5). Its words up to the first value are read from the page, as
+  // they change with each recording (task 9.4). This recording's plain mode doesn't open with the
+  // headline, so the removal of a repeated lead is covered by claim-sources.test.ts, not here.
+  const lead = (await explanation.getByRole("paragraph").first().innerText())
+    .split(/€|\d/)[0]
+    .trim();
+  expect(lead.length).toBeGreaterThan(10);
+  await expect(
+    explanation.getByText(
+      new RegExp(`^${lead.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+    ),
+  ).toHaveCount(1);
   await checkDecision(page, "plain");
   for (const [mode, name] of [
     ["easy", "Easy language"],

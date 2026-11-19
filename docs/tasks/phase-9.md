@@ -427,7 +427,7 @@ Notes:
   README paragraph wrapped, the Files list corrected.
 
 ## 9.4 The demo recorded on the showcase models, one command and a runbook
-Status: todo
+Status: in progress
 Depends on: 9.2, 9.3; owner: present for the recording, the mapping on `showcase`
 Suggested model: opus high
 
@@ -450,7 +450,9 @@ Suggested model: opus high
 
 Files: `evals/fixtures/llm/demo/api.json`, `evals/fixtures/llm/demo/worker.json`,
 `evals/fixtures/llm/demo/README.md`, `justfile`, `docs/adr/0027-demo-clock-replayed-intake-and-seed.md`,
-the runbook, `README.md` (pointer).
+the runbook, `README.md` (pointer). As built: `backend/src/raindeer/evals/demo.py` and
+`backend/tests/evals/test_demo.py` (new), `backend/src/raindeer/evals/seed.py` (`realm_token`),
+`frontend/playwright.config.ts`, `frontend/e2e/aleksi.spec.ts`, `docs/showcase.md` (new).
 
 Done when:
 - [ ] The story passes twice in each Playwright project on the replayed stack, nothing sent to
@@ -472,6 +474,56 @@ Notes:
   sparser answers than the Qwen recording, e.g. in-02 kept 1 claim of 5. The What if estimates
   weren't shown in either estimate case, which doesn't touch the story's job question. Costs:
   explanations and answers about 0.07 USD a case, drafts about 0.025, a What if case about 0.10.
+- 2026-11-19/20, Opus 5.5, with the owner. Plan approved as proposed: `just demo` and
+  `just demo-reset` (names settled at the plan), the runbook at `docs/showcase.md`, `next dev`
+  for the frontend, `aino.testi` the demo user. Recorded from this worktree, the gateway on the
+  showcase mapping from it (R2, its effective callbacks checked: the hook loaded).
+- An incident while testing `just demo`: its `just up`, run from this worktree, recreated
+  Postgres, Keycloak, SeaweedFS and Mailpit on the worktree's own, empty `data/` (Compose binds
+  `data/` beside the compose file), so LiteLLM read an empty database ("The table
+  `public.LiteLLM_UserTable` does not exist"). No model call ran on it, the main checkout's
+  `data/` untouched. Restored with the owner's go: the four services recreated from the main
+  checkout with `--no-deps` (not LiteLLM, whose mount stays this worktree's), LiteLLM restarted.
+  `just demo` now refuses to run from a linked worktree or against a Postgres bound to another
+  checkout's `data/` (`_demo-data`). The worktree's `data/` (about 101 MB, ignored) is left for
+  the owner to delete.
+- Recording: `just demo-record`, then `just e2e aleksi --project=default`. The first run stopped
+  at `aleksi.spec.ts`'s headline check, which held the Qwen recording's words ("Kela decided to
+  grant"); that run's Sonnet explanation opened "Kela granted housing allowance of …", every model
+  call answered (the kept recording happens to open "Kela decided to grant …" again). With the owner's go the check reads the headline's words up to its first value from
+  the page, the record stack restarted (fresh cassettes) and the second run passed (2.9 min).
+  Each cassette has 19 calls, all 200, none cut off: Sonnet explain 4, scenario 4, draft 1; Haiku
+  verify 25; Qwen small 2; Voyage rerank 1, embed 1. The chat called `track_deadline` and proposed
+  the deadline (2026-10-23); the What if answer gave "I take a job". Tokens: Sonnet 80,366 in,
+  6,824 out; Haiku 43,653 in, 7,373 out. A reading aid of every recorded answer, written by a
+  script outside the repo, went to the owner.
+- Replay: `just demo-up`, then `just e2e aleksi` twice, both projects each time: 2 passed (3.2
+  min) and 2 passed (3.0 min); the gateway's log has no `chat/completions`, `embeddings` or
+  `rerank` request over those runs (0).
+- Spend (R4): the owner read 26.3856 USD before and 26.6581 after, 0.2725 for both runs, the
+  first stopped one included; the ceiling 2.50, the estimate about 0.70. Per model not read from
+  `/global/spend/models`.
+- `just demo-live`, beyond the plan: the live fallback as one command, as `just demo` but in
+  record mode with the agents' cassettes in a `mktemp` folder, so a live showcase can't overwrite
+  the committed ones (the settings allow no live mode beside agent cassettes).
+- Warm-up: the proxy sends a signed-out visit to sign-in before Next compiles the page, so the
+  readiness check can warm only `/`, `/auth/error` and `/offline`. Instead the runbook runs the
+  story once against the demo's own frontend before the audience
+  (`RAINDEER_E2E_REUSE_SERVER=1`, which `playwright.config.ts` now reads), then the reset.
+- The reset goes through the API: a token for `aino.testi` (`realm_token`, split out of the
+  seed's `realm_subject`) and `delete_account`. With no case file the API registers the subject
+  on first sight and the command deletes it again, so a second reset passes too (checked).
+- Also: the cassettes' README no longer says the page's `Date` reads the demo instant (9.3
+  removed that pin), and names the showcase mapping and this task as the last recording.
+- Checks: `just lint test` green (backend 8935 passed, 4 skipped; frontend 691). `/review`
+  (reviewer): nothing blocking; applied: the Next log moved out of `frontend/test-results` (each
+  Playwright run empties it, the warm-up included) to the temporary folder, named at the start;
+  `just demo` refuses a taken port 8100 or 3100 (another server would answer the readiness check)
+  and exits 1 when a process stops; `mktemp` with a template GNU accepts; the e2e comment says
+  this recording doesn't repeat the headline, so `claim-sources.test.ts` covers the removal; the
+  reset maps any `OSError`; `pwd -P` in the worktree check; the runbook's rows. `just lint` and
+  the demo and seed tests again after the fixes: green. Left: a fast failure on two workers (the
+  readiness check waits its 180 s), tests of the reset's error mapping.
 
 ## 9.5 Core hardening
 Status: done (2026-11-19)
