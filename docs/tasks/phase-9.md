@@ -474,7 +474,7 @@ Notes:
   explanations and answers about 0.07 USD a case, drafts about 0.025, a What if case about 0.10.
 
 ## 9.5 Core hardening
-Status: in progress (waiting for the owner's `just migrate`)
+Status: done (2026-11-19)
 Depends on: —; owner: `just migrate` after the migration
 Suggested model: sonnet high
 Parallel: yes (with 9.1 to 9.3; no live call, no cassette)
