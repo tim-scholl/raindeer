@@ -6,7 +6,7 @@ tasks and agents may not. One read crosses users: the intake sweeper's ids and s
 (`intake.py`, ADR-0015).
 """
 
-from raindeer.db.repositories._base import CaseRepository, NotFoundError
+from raindeer.db.repositories._base import CaseRepository, NotFoundError, StoredRowError
 from raindeer.db.repositories.case_file import (
     CASE_REPOSITORIES,
     BenefitRepository,
@@ -45,6 +45,7 @@ __all__ = [
     "NotificationRepository",
     "ObligationRepository",
     "ScenarioRepository",
+    "StoredRowError",
     "UserKeyRepository",
     "UserRepository",
 ]

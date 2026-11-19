@@ -9,6 +9,7 @@ _Last updated: 2026-11-18 (task 9.3 done: the Aleksi story answers onboarding wi
 ## Owner actions needed
 
 - [x] Phase 9 (before 9.2): Anthropic's account, key, region, retention and training terms noted in `docs/local-environment.md` — closed 2026-11-18: retention 30 days, no zero data retention, training off
+- [x] Phase 9 (9.5): run `just migrate` (migration 0013, the `users.origin_event_id` index) — done 2026-11-19; the audit's proposals: `next`, `shadcn` and Pillow taken (owner, 2026-11-19), the rest left (`docs/tasks/phase-9.md`, 9.5 Notes: `next` 16.4.5, `shadcn` to devDependencies, Pillow 13)
 - [ ] Phase 9: review the proposed amendments of 2026-11-18 to ADR-0022 (the showcase cap, `max_tokens`, the verifier's rule, extract, vision and small) and ADR-0027 (the demo recorded on the showcase mapping); ADR-0022's confirmed 2026-11-18, ADR-0027's with 9.4
 - [x] Phase 9 (9.2): review ADR-0022's amendment "The verifier and the answers on the showcase mapping" (the gateway hook in `infra/litellm/hooks/`, registered by the showcase mapping only; the gateway now needs the compose file's hooks mount) — accepted 2026-11-18
 - [ ] Phase 9 (9.1, 9.2, 9.4, 9.6): be present for the live calls, switch `LITELLM_MAPPING` and read LiteLLM's spend page before and after each; `just migrate` after 9.5 (migration 0013)

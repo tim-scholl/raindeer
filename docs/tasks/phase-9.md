@@ -474,7 +474,7 @@ Notes:
   explanations and answers about 0.07 USD a case, drafts about 0.025, a What if case about 0.10.
 
 ## 9.5 Core hardening
-Status: todo
+Status: in progress (waiting for the owner's `just migrate`)
 Depends on: —; owner: `just migrate` after the migration
 Suggested model: sonnet high
 Parallel: yes (with 9.1 to 9.3; no live call, no cassette)
@@ -493,13 +493,45 @@ Files: `backend/src/raindeer/db/repositories/_base.py`, `backend/tests/db/` (the
 `backend/src/raindeer/db/migrations/versions/0013_users_origin_event_index.py`.
 
 Done when:
-- [ ] A test shows a validation failure in `_to_model` with no decrypted value in the error's
+- [x] A test shows a validation failure in `_to_model` with no decrypted value in the error's
   text, its chain or the captured log
-- [ ] The migration applies and reverses on a test database; the owner has run `just migrate`
-- [ ] The audit's findings are listed with a proposal for each; none applied unasked
-- [ ] `just lint test` green
+- [x] The migration applies and reverses on a test database; the owner has run `just migrate` (2026-11-19)
+- [x] The audit's findings are listed with a proposal for each; none applied unasked
+- [x] `just lint test` green (backend: ruff, format, mypy; 8923 passed, 4 skipped with the database; the frontend wasn't touched, so its lint and tests weren't run)
 
 Notes:
+- `_to_model` (2026-11-18): a row that fails `model_validate` raises `StoredRowError(ValueError)`,
+  exported from `raindeer.db.repositories`. Its message holds the table, the row id, the model
+  and `<top-level field>: <Pydantic error type>` pairs, never a value or a deeper place (those
+  can be keys of the stored value). It is raised after the `except` block, so `__context__` and
+  `__cause__` are `None`: `raise ... from None` inside the block would still leave the Pydantic
+  error in `__context__`. Test: `backend/tests/db/test_db_stored_row_errors.py`, a fact whose
+  decrypted value is the wrong shape and holds the sentinel; Pydantic's own message for it quotes
+  the sentinel, so the check isn't vacuous. Not covered: a decrypted plaintext that isn't JSON
+  (`json.loads` in `_decrypt`); `JSONDecodeError` keeps the document in `.doc`. Authenticated
+  decryption makes that case unreachable short of a bug, so it is left as it was.
+- Migration 0013: `ix_users_origin_event_id` on `users.origin_event_id` (`index=True` on the
+  model, so `test_migration_matches_the_models` holds). Test: `test_migration_0013.py`
+  (downgrade to 0012 and upgrade again). The owner runs `just migrate` on the development database.
+- The tests that need the database skip in a worktree, which has no `infra/compose/.env`. They
+  ran as `uv run --env-file <main checkout>/infra/compose/.env pytest` from `backend/`.
+- Audit (2026-11-18, read-only, nothing changed). `pnpm audit` in `frontend/`: 55 findings, 2
+  critical, 14 high, 33 moderate, 6 low; `pnpm audit --prod` says 2 / 13 / 26 / 5. `uv export
+  --frozen --no-hashes --no-emit-project | uvx pip-audit --disable-pip --no-deps`: 65
+  advisories in 6 packages; `fi-core-news-lg` and `sv-core-news-lg` (URL requirements) are
+  skipped. Both tools send package names and versions to their advisory sources. The project
+  runs locally with artificial data, so none is exploitable in the showcase as it stands; the
+  proposals are for the owner to take or leave.
+
+  | Where | Package (locked) | Findings | Fixed in | Proposal |
+  | --- | --- | --- | --- | --- |
+  | frontend | `next` 16.3.6 (direct) | 2 critical (RCE in the image optimization API with SVG, RCE in `use cache` functions returning typed arrays), 2 high (SSRF in image optimization, DoS in Server Actions), 8 moderate or low | 16.4.5 | Bump `next` to 16.4.5 (a minor bump, pinned exactly like today). The source has no `use cache`, no `next/image` and no `images:` config, so the two criticals aren't reached, but the bump closes all 12. Needs a `just e2e` run after it |
+  | frontend | `shadcn` ^4.21.0 (direct, under `dependencies`) | 23 only through it: `@modelcontextprotocol/sdk`, `hono`, `@hono/node-server`, `body-parser`, `fast-uri`, `ip-address`, `minimatch`, `qs`, `source-map-js`, `systeminformation`, `zod` (several high) | various | Only `src/app/globals.css` imports `shadcn/tailwind.css`; the CLI parts aren't used at runtime. Either move it to `devDependencies` (the findings stay in `pnpm audit` but leave `--prod`) or bump it. Owner's call |
+  | frontend | `undici` (transitive, via `ai`, `@assistant-ui/react-ai-sdk` and `shadcn`) | 8: 4 high, 4 moderate | 7.30.1 | A pnpm override or a release of `ai` and `@assistant-ui` that raises it; not checked which of the two parents allow it |
+  | frontend | `vite` and `@vitest/mocker` (via `vitest`), `glob` (via `@serwist/next`), `zod` | 6 + 2 + 1 + 1 | 8.3.3, 5.0.3, 14.0.2, 4.6.6 | Mostly dev and build time (`zod` is also under `shadcn` and `eslint-config-next`). A `vitest` bump should cover vite and the mocker; low priority |
+  | backend | `pillow` 12.3.0 (direct) | 42 | 13.0.0 | A major bump, so the intake tests and the PDF export need a run after it. Pillow opens uploaded images in intake: the one backend finding that touches user input, though uploads are artificial here. Worth doing before the showcase if the owner agrees |
+  | backend | `filelock` 4.1.1 | 17 | 4.2.1 | Transitive; a lockfile update |
+  | backend | `certifi` 2026.7.22, `opentelemetry-api` 1.45.0, `setuptools` 84.0.0, `soupsieve` 3.0.4 | 2, 2, 1, 1 | 2026.10.18, 1.45.2, 84.1.0, 4.0.0 | Transitive; `uv lock --upgrade-package` for each, outside this task |
 
 ## 9.6 Dress rehearsal and sign-off
 Status: todo

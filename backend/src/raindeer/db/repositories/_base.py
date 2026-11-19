@@ -11,6 +11,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar
 from uuid import UUID
 
+from pydantic import ValidationError
 from sqlalchemy import Select, Table, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,6 +27,14 @@ _FIXED_COLUMNS = frozenset({"id", "user_id", "created_at"})
 
 class NotFoundError(LookupError):
     """No row with this id for this user; another user's row looks exactly the same."""
+
+
+class StoredRowError(ValueError):
+    """A stored row doesn't validate as its domain model.
+
+    Names the table, the row and the failing fields with Pydantic's error types, never the
+    values: Pydantic's own message quotes the input, which here is decrypted case-file data
+    (AGENTS.md rule 6)."""
 
 
 def plain(value: Any) -> Any:
@@ -125,7 +134,17 @@ class CaseRepository[D: CaseObject]:
         for field, prefix in self.period_columns.items():
             start, end = row.pop(f"{prefix}_start"), row.pop(f"{prefix}_end")
             row[field] = None if start is None else {"start": start, "end": end}
-        return self.model.model_validate(row)
+        try:
+            return self.model.model_validate(row)
+        except ValidationError as error:
+            errors = error.errors(include_url=False, include_context=False, include_input=False)
+            # Top-level field names only: deeper places can be keys of the stored value.
+            problems = sorted({f"{e['loc'][0] if e['loc'] else '-'}: {e['type']}" for e in errors})
+        # Raised outside the `except`, so the error carries no `__context__` holding the input.
+        raise StoredRowError(
+            f"{self.table.name} row {row['id']} does not validate as {self.model.__name__}"
+            f" ({'; '.join(problems)})"
+        )
 
     def _encrypt(self, column: str, row_id: UUID, value: Any) -> bytes:
         return self._cipher.encrypt(self.table.name, column, row_id, canonical_json(value))

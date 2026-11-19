@@ -23,7 +23,8 @@ class UserRow(Base):
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     # use_alter: users and events reference each other. SET NULL: delete_account removes the
-    # register_user event but keeps the tombstone.
+    # register_user event but keeps the tombstone. Indexed: each deleted event's SET NULL would
+    # otherwise scan `users`.
     origin_event_id: Mapped[UUID | None] = mapped_column(
         ForeignKey(
             "events.id",
@@ -31,7 +32,8 @@ class UserRow(Base):
             deferrable=True,
             initially="DEFERRED",
             use_alter=True,
-        )
+        ),
+        index=True,
     )
 
 
