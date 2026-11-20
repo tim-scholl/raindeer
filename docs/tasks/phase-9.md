@@ -19,8 +19,8 @@ Branch: `phase-9/showcase-readiness`, from `agent-quality/recording` at `8591443
 rebases onto `main` once the agent-quality pull request is merged.
 
 Planned 2026-11-18 (docs only, no application code in that session). Comes after the "export
-fonts" task (`STATUS.md`, "Later / parked ideas"), which 9.6's PDF export needs; 9.1 to 9.5 don't
-depend on it.
+fonts" task, which 9.6's PDF export needs; 9.1 to 9.5 don't depend on it. Added to the phase as
+task 9.7 on 2026-11-20 (owner), done before 9.6.
 
 ## Phase done when
 
@@ -40,6 +40,8 @@ depend on it.
   The audit's findings are listed (9.5)
 - [ ] Two dress rehearsals have passed, the spend is read against the showcase share, and the
   plan's outcome is written (9.6)
+- [ ] The PDF export shows Sámi and Polish letters, warns of characters it can't show, and the
+  DOCX carries the letter's language (9.7)
 - [ ] `just lint test` green on the branch
 
 ## Scope
@@ -618,7 +620,7 @@ Notes:
 
 ## 9.6 Dress rehearsal and sign-off
 Status: todo
-Depends on: 9.4, 9.5; the "export fonts" task (the PDF in the story)
+Depends on: 9.4, 9.5, 9.7 (export fonts: the PDF in the story)
 Suggested model: sonnet medium
 
 - Two rehearsals from a stopped stack, following the runbook alone. Note each step's time and
@@ -639,5 +641,47 @@ Done when:
 - [ ] The spend figures and the remaining headroom are in Notes and in the plan's outcome
 - [ ] Every phase criterion above is ticked with its evidence, or listed as open with its cause
 - [ ] `just lint test` green
+
+Notes:
+
+## 9.7 Export fonts
+Status: todo
+Depends on: —; owner: the font file's OK at the plan
+Suggested model: sonnet medium
+Parallel: yes (with the owner's walkthrough of 9.4; no live call, no cassette)
+
+Added 2026-11-20 (owner) from the parked entry "Task 'export fonts'" in `STATUS.md` (owner,
+2026-11-09; task 7.15), numbered 9.7 but done before 9.6, whose rehearsals export the story's
+appeal as a PDF.
+
+- The PDF embeds DejaVu Sans and DejaVu Sans Bold (Vera's superset: extended Latin, Greek,
+  Cyrillic) instead of reportlab's Vera, bundled in the repo with their licence, so Sámi letters
+  (ŋ, ŧ, đ, š, ž, č) and Polish ones (ą, ę, ł, ń, ś, ź, ż) show. No new Python dependency.
+- A letter with a character the font still lacks (CJK, say) still exports, and the user is told,
+  with a pointer to the DOCX. How the warning reaches the draft page (a response header, a field
+  of the draft view, or a check in the client) is settled at the plan; its texts in en, fi and sv
+  go to Notes for sign-off (R6).
+- The DOCX's proofing language follows the draft's language (fi-FI, sv-SE, en-GB) instead of
+  python-docx's `en-US`.
+- Tests first for the export module. `export.py`'s docstring no longer says Sámi and Polish show
+  no glyph.
+
+Files: `backend/src/raindeer/drafts/export.py`, the bundled fonts and their licence (the place
+settled at the plan, e.g. `backend/src/raindeer/drafts/fonts/`), `backend/pyproject.toml` (only if
+the package data needs it), `backend/tests/drafts/test_drafts_export.py`; for the warning
+`backend/src/raindeer/api/drafts.py`, `backend/openapi.json` and the generated client if the API
+changes, `frontend/src/app/(app)/drafts/[id]/` and the i18n files (fi, sv, en).
+
+Done when:
+- [ ] A test exports a PDF letter with the Sámi and Polish letters above, and every one of them is
+  in the embedded font's glyphs (none drawn as the missing glyph) and reads back as text
+- [ ] A test exports a letter with a character DejaVu Sans lacks: the export succeeds and the
+  warning is given; the draft page shows it with the pointer to the DOCX (Vitest), its texts
+  signed off by the owner
+- [ ] A test reads the DOCX's proofing language: fi-FI, sv-SE and en-GB for the three letter
+  languages, never en-US
+- [ ] The font files' licence is committed beside them, and no dependency is added to the manifests
+- [ ] `just lint test` green; `aleksi.spec.ts` still passes on `just demo-up` (its PDF and DOCX
+  downloads), nothing recorded again
 
 Notes:
