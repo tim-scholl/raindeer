@@ -854,4 +854,4 @@ Notes:
   only the order of the Timeline's entries shows it.
 - For the owner: the submitted appeal has empty "Demand" and "Grounds". They are `drafted`
   fields; if `update_draft_fields` takes them from the user (not checked), the file could fill
-  them with TEST text written by hand. Not done: the plan said left out.
+  them with TEST text written by hand. The owner chose to leave them empty (2026-11-20).
