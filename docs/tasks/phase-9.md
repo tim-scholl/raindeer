@@ -46,8 +46,8 @@ task 9.7 on 2026-11-20 (owner), done before 9.6.
 - [x] The PDF export shows Sámi and Polish letters, warns of characters it can't show, and the
   DOCX carries the letter's language (9.7: DejaVu Sans embedded, `pdf_missing_characters`,
   the DOCX proofed in fi-FI, sv-SE or en-GB; its warning texts signed off 2026-11-20)
-- [x] `just lint test` green on the branch (9.6's closing run: backend 8982 passed, 4 skipped;
-  frontend 704)
+- [x] `just lint test` green on the branch (9.6's last run, after the review's fix: backend 8988
+  passed, 4 skipped; frontend 705)
 
 ## Scope
 
@@ -690,8 +690,8 @@ Done when:
 - [x] The spend figures and the remaining headroom are in Notes and in the plan's outcome
 - [x] Every phase criterion above is ticked with its evidence, or listed as open with its cause
 - [x] A test shows the section sheet's Finlex link pointing to finlex.fi, not to the open data API
-- [x] `just lint test` green (backend 8982 passed, 4 skipped; frontend 704; before the closing
-  commit)
+- [x] `just lint test` green (backend 8988 passed, 4 skipped; frontend 705; after the review's
+  fix, 2026-11-21)
 
 Notes:
 - Hotfix before the rehearsal (2026-11-20, owner): a benefit's card showed two buttons, "How our
@@ -760,9 +760,14 @@ Notes:
   error; the runbook's talking point says so, for the owner to check. And General support shows
   "Not relevant" on stage 2 though onboarding answers that Aleksi receives it; not looked into
   (parked in STATUS; the runbook's step 18 warns the presenter).
-- From the review (2026-11-21): two parameter sources shown in a trace still link to the open
-  data API (1290/2002 in general support's working, 144/2024 in social assistance's). Outside
-  this task's scope (the section sheet), so parked in STATUS, not changed.
+- From the review (2026-11-21): two parameter sources shown in a trace still linked to the open
+  data API (1290/2002 in general support's working, 144/2024 in social assistance's). Fixed the
+  same way as the sheet, the owner's choice: the stored source stays as it is (ADR-0021 freezes
+  a reviewed parameter's source, so changing the URL would make `seed_parameters` refuse), and
+  `TraceExternalSource.page_url` (`corpus/finlex.py` `page_url_of`) is the statute's page on
+  finlex.fi when the source is a Finlex open data address, null otherwise; the trace links to it.
+  No section anchor: a parameter's source names the act, not a section. No model request
+  changed (no cassette holds these URLs); the API examples regenerated.
 
 ## 9.7 Export fonts
 Status: done (2026-11-20)

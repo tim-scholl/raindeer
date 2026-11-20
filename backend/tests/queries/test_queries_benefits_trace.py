@@ -134,9 +134,26 @@ def test_a_parameter_cites_a_section_version_or_an_external_source() -> None:
         "kind": "external",
         "title": "TEST Kela page",
         "url": "https://example.test/kela",
+        "page_url": None,
         "published": "2026-09-26",
         "read_on": "2026-10-02",
     }
+
+
+def test_a_finlex_open_data_source_links_people_to_its_page_on_finlex_fi() -> None:
+    finlex = EXTERNAL.model_copy(
+        update={
+            "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/"
+            "statute-consolidated/2002/1290/fin@20260629"
+        }
+    )
+    trace = _trace()
+    step = trace.steps[0].model_copy(update={"rules": (finlex,)})
+    (rule,) = _dump(trace.model_copy(update={"steps": (step,)}))["steps"][0]["rules"]
+
+    # The stored source stays the API's; the page is what a person can read.
+    assert rule["url"] == finlex.url
+    assert rule["page_url"] == "https://www.finlex.fi/fi/lainsaadanto/2002/1290"
 
 
 def test_a_statute_rule_carries_the_section_version_in_force() -> None:

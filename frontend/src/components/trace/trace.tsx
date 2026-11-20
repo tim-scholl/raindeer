@@ -299,12 +299,14 @@ export function ExternalSource({
   const t = useTranslations("benefits.trace");
   const format = useValueFormat();
   // Only web links: the URL is a stored value, and a `javascript:` one must never become a link.
-  const web = /^https?:\/\//i.test(source.url);
+  // finlex.fi's page rather than the open data API, which a browser shows as XML (task 9.6).
+  const href = source.page_url ?? source.url;
+  const web = /^https?:\/\//i.test(href);
   return (
     <span className="flex flex-col gap-0.5">
       {web ? (
         <a
-          href={source.url}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
           className={cn(linkClass, "break-words")}

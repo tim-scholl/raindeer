@@ -30,6 +30,7 @@ from pydantic import (
 )
 
 from raindeer.commands._scenarios import ScenarioInputValue
+from raindeer.corpus.finlex import page_url_of
 from raindeer.db.repositories import ChatMessageRepository
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.chat import ChatAgent, ChatAnswerContent, ChatAnswerKind
@@ -442,6 +443,7 @@ def _source_view(
                     kind=written.kind,
                     title=written.title,
                     url=written.url,
+                    page_url=page_url_of(written.url),
                     published=written.published,
                     read_on=written.read_on,
                 )

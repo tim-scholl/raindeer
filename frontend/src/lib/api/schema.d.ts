@@ -4839,6 +4839,8 @@ export interface components {
             title: string;
             /** Url */
             url: string;
+            /** Page Url */
+            page_url: string | null;
             /**
              * Published
              * Format: date

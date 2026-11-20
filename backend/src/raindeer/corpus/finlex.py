@@ -36,6 +36,7 @@ _VERSION = re.compile(r"^(\d{8})?$")
 _LISTED = re.compile(
     re.escape(_CONSOLIDATED) + r"/(\d{4})/(\d+)/(" + "|".join(Language) + r")@(\d{8})?$"
 )
+_API_URL = re.compile(re.escape(FINLEX_BASE_URL) + _LISTED.pattern)
 
 logger = structlog.get_logger(__name__)
 
@@ -99,6 +100,16 @@ def page_url(statute_id: StatuteId, language: Language, eid: str) -> str:
     address serves an earlier version (checked on the live site, task 9.6, 2026-11-20)."""
     year, number = statute_year_number(statute_id)
     return f"{FINLEX_SITE_URL}/{_SITE_PATH[Language(language)]}/{year}/{number}#{eid}"
+
+
+def page_url_of(api_url: str) -> str | None:
+    """The statute's page on finlex.fi for a consolidated version's API URL (a parameter's
+    external source, say), with no section anchor; None for any other address (task 9.6)."""
+    match = _API_URL.fullmatch(api_url)
+    if match is None:
+        return None
+    year, number, language, _ = match.groups()
+    return f"{FINLEX_SITE_URL}/{_SITE_PATH[Language(language)]}/{year}/{number}"
 
 
 def _check_version(version: str) -> str:
