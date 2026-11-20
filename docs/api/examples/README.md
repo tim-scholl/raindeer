@@ -95,6 +95,10 @@ locale and shows `provenance` as the badge. Text runs never contain digits.
 
 ## Changes since M1
 
+Task 9.7 (phase 9, export fonts): `DraftDetail.pdf_missing_characters` lists the characters of the
+body the PDF's font (DejaVu Sans) can't show, each once in the letter's order; the draft page then
+points to the DOCX. Empty in every example here. The `get_draft` tool leaves it out.
+
 Task 11.3 (phase 11, ADR-0033): `POST /v1/chat` takes `agent` (`chat`, the default, or `what_if`,
 501 until task 11.6); a thread keeps its agent (422 `agent_mismatch`) and a What if thread takes
 no context (422 `context_not_allowed`). `GET /v1/chat/threads` takes `?agent=`; a thread summary

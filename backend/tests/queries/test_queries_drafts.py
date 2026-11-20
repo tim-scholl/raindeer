@@ -172,6 +172,7 @@ async def test_a_draft_in_detail(
     assert detail["spec_version"] is None
     assert detail["removed_claims"] == 0
     assert detail["text_status"] == "none"
+    assert detail["pdf_missing_characters"] == []
     assert detail["field_details"] == [
         {
             "name": name,
@@ -183,6 +184,31 @@ async def test_a_draft_in_detail(
         }
         for name, text in [("grounds", "TEST grounds"), ("years", "")]
     ]
+
+
+@pytest.mark.parametrize(
+    ("body", "missing"),
+    [
+        ("TEST\n\nTEST ŋŧđ ąęł 漢字 漢\n", ["漢", "字"]),
+        ("TEST\n\nTEST ŋŧđšžč ąęłńśźż\n", []),
+        (None, []),
+    ],
+    ids=["cjk", "sami-and-polish", "no-body"],
+)
+async def test_a_draft_names_the_characters_its_pdf_cant_show(
+    services: CommandServices,
+    sign_in: Callable[[UUID], None],
+    client: httpx.AsyncClient,
+    body: str | None,
+    missing: list[str],
+) -> None:
+    # The draft page points to the DOCX for these (task 9.7).
+    seed, _ = await _drafts(services, sign_in, client)
+    draft = await seed.draft(type=DraftType.DECISION_GROUNDS_REQUEST, fields={}, body=body)
+
+    detail = (await client.get(f"/v1/drafts/{draft.id}")).json()
+
+    assert detail["pdf_missing_characters"] == missing
 
 
 # --- typed by the spec (task 7.14) -------------------------------------------------------------

@@ -645,7 +645,7 @@ Done when:
 Notes:
 
 ## 9.7 Export fonts
-Status: todo
+Status: in progress
 Depends on: —; owner: the font file's OK at the plan
 Suggested model: sonnet medium
 Parallel: yes (with the owner's walkthrough of 9.4; no live call, no cassette)
@@ -673,15 +673,59 @@ the package data needs it), `backend/tests/drafts/test_drafts_export.py`; for th
 changes, `frontend/src/app/(app)/drafts/[id]/` and the i18n files (fi, sv, en).
 
 Done when:
-- [ ] A test exports a PDF letter with the Sámi and Polish letters above, and every one of them is
+- [x] A test exports a PDF letter with the Sámi and Polish letters above, and every one of them is
   in the embedded font's glyphs (none drawn as the missing glyph) and reads back as text
 - [ ] A test exports a letter with a character DejaVu Sans lacks: the export succeeds and the
   warning is given; the draft page shows it with the pointer to the DOCX (Vitest), its texts
   signed off by the owner
-- [ ] A test reads the DOCX's proofing language: fi-FI, sv-SE and en-GB for the three letter
+- [x] A test reads the DOCX's proofing language: fi-FI, sv-SE and en-GB for the three letter
   languages, never en-US
-- [ ] The font files' licence is committed beside them, and no dependency is added to the manifests
+- [x] The font files' licence is committed beside them, and no dependency is added to the manifests
 - [ ] `just lint test` green; `aleksi.spec.ts` still passes on `just demo-up` (its PDF and DOCX
   downloads), nothing recorded again
 
 Notes:
+- Plan approved as proposed (owner, 2026-11-20): the warning as a field of the draft view, and
+  the font downloaded from the DejaVu project's release. No live call, no cassette.
+- The fonts: `dejavu-fonts-ttf-2.37.tar.bz2` (5,429,777 bytes, SHA-256
+  `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`) from
+  `github.com/dejavu-fonts/dejavu-fonts/releases`, version 2.37 (2016, the last release).
+  `DejaVuSans.ttf` (757,076 bytes), `DejaVuSans-Bold.ttf` (705,684) and the release's `LICENSE`
+  (Bitstream Vera's terms, DejaVu's changes public domain) copied unmodified to
+  `backend/src/raindeer/drafts/fonts/`. `uv_build` packages them as it does the prompts'
+  YAML, so `pyproject.toml` is unchanged; no dependency added.
+- How the glyphs are checked: reportlab maps a character outside the font to glyph 0 in the
+  subset it embeds, and pdfium then reads no text for it (seen with 漢 beside ŋ). So the round
+  trip of every Sámi and Polish letter, lower and upper case, in the bold title and the regular
+  text, shows each has its glyph; the test also reads the embedded fonts' names
+  (`DejaVuSans`, `DejaVuSans-Bold`).
+- `missing_characters` checks each line against the face that sets it: the bold face lacks 140
+  of the regular one's characters (the mathematical sans-serif letters, a few private-use ones).
+  Whitespace is laid out, never drawn, so it is never missing. DejaVu Sans has 😀, so the tests
+  use CJK as the example of a character it lacks.
+- The draft view: `DraftDetail.pdf_missing_characters`, each once in the letter's order, empty
+  without a body. The `get_draft` tool leaves it out (as `periodic` and `events`), so no model
+  request changed; a test holds it. `openapi.json`, `schema.d.ts` and the four draft examples
+  (with the README's change note) updated.
+- The DOCX: the language of python-docx's template (`en-US` in `docDefaults`, in `settings.xml`'s
+  `themeFontLang` and in Word 2010's `stylesWithEffects.xml`) becomes fi-FI, sv-SE or en-GB.
+  The `stylesWithEffects` part is dropped rather than kept in step. Inference, not checked in
+  Word: Word since 2013 doesn't write it, and a reader without it takes `styles.xml`; python-docx
+  reads the file back in the tests.
+- New texts for sign-off (R6), `drafts.export.missingCharacters`, shown on the Download card in
+  the warning tone with the characters the PDF can't show:
+  - en: "The PDF can't show {this character | these characters} of the letter: {characters}.
+    Download the Word file (DOCX) instead, which shows them all."
+  - fi: "PDF ei näytä {tätä kirjeen merkkiä | näitä kirjeen merkkejä}: {characters}. Lataa sen
+    sijaan Word-tiedosto (DOCX), joka näyttää kaikki merkit."
+  - sv: "PDF-filen kan inte visa {det här tecknet | de här tecknen} i brevet: {characters}. Ladda
+    i stället ner Word-filen (DOCX), som visar alla tecken."
+- The review (reviewer subagent): nothing blocking. Done from it: the ADR-0025 amendment of
+  2026-11-20, DEL and the C1 controls left out of both files (they have no glyph and would have
+  shown in the note), the PDF button described by the note (`aria-describedby`), the Swedish
+  text's comma splice. Left to the owner's sign-off: "which shows them all" holds where the
+  reader's fonts have the characters, which the DOCX leaves to them.
+- Checks: `just lint test` green after the review's fixes (backend 8946 passed, 4 skipped;
+  frontend 694). Open: the texts' sign-off, and `aleksi.spec.ts` on `just demo`, which refuses
+  a worktree and so runs from the main checkout at this commit, after the owner's walkthrough of
+  9.4 (no cassette is involved: the export calls no model).

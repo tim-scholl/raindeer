@@ -94,7 +94,8 @@
   "export": {
     "title": "Lataa",
     "docx": "Word (DOCX)",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "missingCharacters": "PDF ei näytä {count, plural, one {tätä kirjeen merkkiä} other {näitä kirjeen merkkejä}}: {characters}. Lataa sen sijaan Word-tiedosto (DOCX), joka näyttää kaikki merkit."
   },
   "discard": {
     "action": "Poista luonnos",

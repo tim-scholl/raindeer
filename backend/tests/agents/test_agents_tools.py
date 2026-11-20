@@ -204,6 +204,25 @@ async def test_list_deadlines_leaves_the_timelines_events_out(services: CommandS
     assert set(json.loads(output.text)) == {"today", "entries"}
 
 
+async def test_get_draft_leaves_the_pdfs_missing_characters_out(
+    services: CommandServices,
+) -> None:
+    # They are for the draft page's download (task 9.7); every recorded agent request predates
+    # them, so leaving them out keeps those requests the same.
+    user_id, _, _ = await _aleksi(services)
+    ctx = tool_context(services, user_id)
+    create = command_tool(services.registry.get("create_draft"))
+    (draft_ref,) = (await create.run(ctx, CreateDraft(type=DraftType.DATA_REQUEST))).objects
+    tool: Tool[Any] = TOOLS["get_draft"]
+
+    output = await tool.run(replace(ctx, position=2), tool.arguments(draft_id=draft_ref.id))
+
+    assert output.error is None
+    data = json.loads(output.text)
+    assert data["id"] == ctx.handles.handle(draft_ref.id)
+    assert "pdf_missing_characters" not in data
+
+
 async def test_get_decision_returns_the_decision_and_its_deadlines(
     services: CommandServices,
 ) -> None:

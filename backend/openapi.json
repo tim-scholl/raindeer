@@ -6776,6 +6776,13 @@
           },
           "text_status": {
             "$ref": "#/components/schemas/DraftTextStatus"
+          },
+          "pdf_missing_characters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pdf Missing Characters"
           }
         },
         "additionalProperties": false,
@@ -6798,7 +6805,8 @@
           "spec_version",
           "field_details",
           "removed_claims",
-          "text_status"
+          "text_status",
+          "pdf_missing_characters"
         ],
         "title": "DraftDetail"
       },

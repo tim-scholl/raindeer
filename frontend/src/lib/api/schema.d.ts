@@ -2369,6 +2369,8 @@ export interface components {
             /** Removed Claims */
             removed_claims: number;
             text_status: components["schemas"]["DraftTextStatus"];
+            /** Pdf Missing Characters */
+            pdf_missing_characters: string[];
         };
         /**
          * DraftFieldKind

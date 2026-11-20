@@ -448,6 +448,46 @@ describe("Draft", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("points to the DOCX when the PDF can't show some of the letter's characters", async () => {
+    serve({ ...example, pdf_missing_characters: ["漢", "字"] });
+    const { container } = renderIn("en", <Draft id={example.id} />);
+    await title();
+
+    const note = within(section("Download")).getByRole("note");
+    expect(note.textContent).toBe(
+      "The PDF can't show these characters of the letter: 漢 字. Download the Word file (DOCX) instead, which shows them all.",
+    );
+    const pdf = within(section("Download")).getByRole("button", {
+      name: "PDF",
+    });
+    expect(pdf).toHaveProperty("disabled", false);
+    expect(pdf.getAttribute("aria-describedby")).toBe(note.id);
+    expect(
+      within(section("Download"))
+        .getByRole("button", { name: "Word (DOCX)" })
+        .hasAttribute("aria-describedby"),
+    ).toBe(false);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("names a single missing character in the singular", async () => {
+    serve({ ...example, pdf_missing_characters: ["漢"] });
+    renderIn("fi", <Draft id={example.id} />);
+    await screen.findByRole("heading", { level: 1 });
+
+    expect(screen.getByRole("note").textContent).toBe(
+      "PDF ei näytä tätä kirjeen merkkiä: 漢. Lataa sen sijaan Word-tiedosto (DOCX), joka näyttää kaikki merkit.",
+    );
+  });
+
+  it("says nothing of characters while the PDF shows them all", async () => {
+    serve();
+    renderIn("en", <Draft id={example.id} />);
+    await title();
+
+    expect(within(section("Download")).queryByRole("note")).toBeNull();
+  });
+
   it("downloads the export under the API's file name", async () => {
     const user = userEvent.setup();
     serve(example, {

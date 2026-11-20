@@ -8,10 +8,12 @@ as a heading only where the template has it: equal to one and after a blank line
 a spec gets its title and plain text.
 
 Each page's footer says the letter was prepared with rAIndeer and that the user submits it. The
-files carry no author and nothing is stored. Both are A4. The PDF embeds the Vera font reportlab
-ships, so the letter's text reads back as text; a character outside Vera (Sámi ŋ and ŧ, Polish,
-CJK) is written without an error but shows no glyph. Control characters XML can't hold are left
-out of both files.
+files carry no author and nothing is stored. Both are A4. The PDF embeds DejaVu Sans and its bold
+face, bundled in `fonts/` with their licence (task 9.7): extended Latin with the Sámi and Polish
+letters, Greek and Cyrillic, read back as text. A character outside them (CJK, say) is written
+without an error but shows no glyph; `missing_characters` names those, so the draft view can
+point to the DOCX, which leaves the glyphs to the reader's fonts. The DOCX is proofed in the
+letter's language. Control characters, DEL and the C1 controls are left out of both files.
 """
 
 import re
@@ -19,11 +21,14 @@ from dataclasses import dataclass
 from datetime import date
 from functools import cache
 from io import BytesIO
+from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Literal
 from xml.sax.saxutils import escape
 
 from docx import Document
+from docx.document import Document as DocxDocument
+from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -48,8 +53,10 @@ EXPORT_NOTE: Final = MappingProxyType(
 
 BlockKind = Literal["title", "heading", "text", "blank"]
 
-# Characters XML 1.0 can't hold: DOCX refuses them, and reportlab drops them.
-_NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+# Characters XML 1.0 can't hold: DOCX refuses them, and reportlab drops them. DEL and the C1
+# controls are allowed but invisible, with no glyph in the font, so they go too; U+0085 is a line
+# break to `splitlines`.
+_NOT_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x84\x86-\x9f\ufffe\uffff]")
 
 
 @dataclass(frozen=True)
@@ -106,9 +113,38 @@ def export_name(draft_type: DraftType, day: date, extension: str) -> str:
 # --- DOCX ------------------------------------------------------------------------------------
 
 
+# The proofing language of a letter in each locale.
+DOCX_LANGUAGE: Final = MappingProxyType(
+    {Locale.FI: "fi-FI", Locale.SV: "sv-SE", Locale.EN: "en-GB"}
+)
+# Not among python-docx's named relationship types.
+_STYLES_WITH_EFFECTS: Final = (
+    "http://schemas.microsoft.com/office/2007/relationships/stylesWithEffects"
+)
+
+
+def _set_language(document: DocxDocument, tag: str) -> None:
+    """Replace the template's en-US: the default run language and the theme's font language."""
+    lang = document.styles.element.find(
+        f"{qn('w:docDefaults')}/{qn('w:rPrDefault')}/{qn('w:rPr')}/{qn('w:lang')}"
+    )
+    if lang is not None:
+        lang.set(qn("w:val"), tag)
+        lang.set(qn("w:eastAsia"), tag)
+    theme_lang = document.settings.element.find(qn("w:themeFontLang"))
+    if theme_lang is not None:
+        theme_lang.set(qn("w:val"), tag)
+    # The template also carries Word 2010's copy of the styles, stylesWithEffects, with its own
+    # en-US. Word reads styles.xml without it, so the copy is dropped rather than kept in step.
+    for r_id, rel in list(document.part.rels.items()):
+        if rel.reltype == _STYLES_WITH_EFFECTS:
+            document.part.drop_rel(r_id)
+
+
 def letter_docx(body: str, spec: DraftSpec | None, language: Locale) -> bytes:
     blocks = _blocks(body, spec, language)
     document = Document()
+    _set_language(document, DOCX_LANGUAGE[language])
     # python-docx's template is US Letter; a Finnish letter is A4, as the PDF.
     section = document.sections[0]
     section.page_width, section.page_height = Mm(210), Mm(297)
@@ -141,16 +177,40 @@ def letter_docx(body: str, spec: DraftSpec | None, language: Locale) -> bytes:
 
 # --- PDF -------------------------------------------------------------------------------------
 
-_FONT = "RaindeerVera"
-_FONT_BOLD = "RaindeerVera-Bold"
+_FONT = "RaindeerDejaVuSans"
+_FONT_BOLD = "RaindeerDejaVuSans-Bold"
+_FONTS_DIR: Final = Path(__file__).resolve().parent / "fonts"
+_FONT_FILES: Final = {_FONT: "DejaVuSans.ttf", _FONT_BOLD: "DejaVuSans-Bold.ttf"}
 _MARGIN = 20 * mm
 
 
 @cache
-def _register_fonts() -> None:
-    # Vera.ttf and VeraBd.ttf come with reportlab and are found on its font path.
-    pdfmetrics.registerFont(TTFont(_FONT, "Vera.ttf"))
-    pdfmetrics.registerFont(TTFont(_FONT_BOLD, "VeraBd.ttf"))
+def _fonts() -> dict[str, TTFont]:
+    """DejaVu Sans and its bold face, registered with reportlab once."""
+    fonts = {name: TTFont(name, str(_FONTS_DIR / file)) for name, file in _FONT_FILES.items()}
+    for font in fonts.values():
+        pdfmetrics.registerFont(font)
+    return fonts
+
+
+def _block_font(kind: BlockKind) -> str:
+    return _FONT_BOLD if kind in ("title", "heading") else _FONT
+
+
+def missing_characters(body: str, spec: DraftSpec | None, language: Locale) -> list[str]:
+    """The characters the PDF can't show, each once, in the order the letter has them.
+
+    Each line is checked against the face that sets it: the title and headings in bold.
+    """
+    fonts = _fonts()
+    missing: dict[str, None] = {}
+    for block in _blocks(body, spec, language):
+        glyphs = fonts[_block_font(block.kind)].face.charToGlyph
+        for char in block.text:
+            # Whitespace is laid out as space, never drawn as a glyph.
+            if not char.isspace() and glyphs.get(ord(char), 0) == 0:
+                missing[char] = None
+    return list(missing)
 
 
 @cache
@@ -167,7 +227,7 @@ def _styles() -> dict[BlockKind, ParagraphStyle]:
 
 
 def letter_pdf(body: str, spec: DraftSpec | None, language: Locale) -> bytes:
-    _register_fonts()
+    _fonts()
     styles = _styles()
     blocks = _blocks(body, spec, language)
     note = EXPORT_NOTE[language]

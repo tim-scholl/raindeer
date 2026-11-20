@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FileText, Milestone } from "lucide-react";
+import { Download, FileText, Milestone, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -94,7 +94,7 @@ function DraftView({
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Status draft={draft} />
-          <Export draftId={draft.id} />
+          <Export draftId={draft.id} missing={draft.pdf_missing_characters} />
           {draft.actions.includes("discard_draft") && (
             <Discard draftId={draft.id} />
           )}
@@ -381,9 +381,15 @@ function Confirm({
 
 const formats: S["ExportFormat"][] = ["docx", "pdf"];
 
-/** `GET /v1/drafts/{id}/export` as a download, named as the API names it. */
-function Export({ draftId }: { draftId: string }) {
+/**
+ * `GET /v1/drafts/{id}/export` as a download, named as the API names it. `missing` are the
+ * letter's characters the PDF's font can't show (task 9.7): the DOCX leaves them to the reader's
+ * fonts, so the note points there.
+ */
+function Export({ draftId, missing }: { draftId: string; missing: string[] }) {
   const t = useTranslations("drafts.export");
+  const noteId = useId();
+  const warned = missing.length > 0;
   const download = useMutation({
     mutationFn: async (format: S["ExportFormat"]) => {
       const result = await api.GET("/v1/drafts/{draft_id}/export", {
@@ -412,11 +418,28 @@ function Export({ draftId }: { draftId: string }) {
             variant="outline"
             disabled={download.isPending || isUnavailable(download.error)}
             onClick={() => download.mutate(format)}
+            // The PDF's button carries the note, so it is heard before the download.
+            aria-describedby={warned && format === "pdf" ? noteId : undefined}
           >
             {t(format)}
           </Button>
         ))}
       </div>
+      {warned && (
+        <p
+          id={noteId}
+          role="note"
+          className="mt-3 flex gap-2 rounded-xl bg-warning px-3 py-2.5 text-sm text-warning-foreground"
+        >
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {t("missingCharacters", {
+              count: missing.length,
+              characters: missing.join(" "),
+            })}
+          </span>
+        </p>
+      )}
       <CommandError error={download.error} />
     </DraftCard>
   );
