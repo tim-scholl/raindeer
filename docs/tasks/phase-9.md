@@ -675,7 +675,7 @@ changes, `frontend/src/app/(app)/drafts/[id]/` and the i18n files (fi, sv, en).
 Done when:
 - [x] A test exports a PDF letter with the Sámi and Polish letters above, and every one of them is
   in the embedded font's glyphs (none drawn as the missing glyph) and reads back as text
-- [ ] A test exports a letter with a character DejaVu Sans lacks: the export succeeds and the
+- [x] A test exports a letter with a character DejaVu Sans lacks: the export succeeds and the
   warning is given; the draft page shows it with the pointer to the DOCX (Vitest), its texts
   signed off by the owner
 - [x] A test reads the DOCX's proofing language: fi-FI, sv-SE and en-GB for the three letter
@@ -729,3 +729,5 @@ Notes:
   frontend 694). Open: the texts' sign-off, and `aleksi.spec.ts` on `just demo`, which refuses
   a worktree and so runs from the main checkout at this commit, after the owner's walkthrough of
   9.4 (no cassette is involved: the export calls no model).
+- Signed off (owner, 2026-11-20): the three texts of `drafts.export.missingCharacters`, as
+  written above.
