@@ -780,7 +780,7 @@ Notes:
   DOCX downloads included, with no request to the gateway (9.4's Notes). 9.7 done.
 
 ## 9.8 A late-stage demo account
-Status: in progress
+Status: done
 Depends on: 9.4; owner: the persona and what its file holds, at the plan
 Suggested model: opus high
 
@@ -815,7 +815,7 @@ Done when:
 - [x] After `just demo` (or its seeding recipe) and after `just demo-reset`, a Playwright check
   signs in as `eero.testi` and sees the late-stage Now, Timeline, Benefits, What if (saved
   scenarios), Drafts and Your file, nothing sent to a model
-- [ ] The runbook describes the three stages; the owner has looked at the late-stage file once
+- [x] The runbook describes the three stages; the owner has looked at the late-stage file once
 - [x] `just lint test` green
 
 Notes:
@@ -883,4 +883,4 @@ Notes:
   `just demo-reset` and the check passed again. A first `just demo` went down: the check had
   been started before the demo was ready, and with `RAINDEER_E2E_REUSE_SERVER=1` Playwright
   starts its own frontend when none answers, so the demo's Next found port 3100 taken.
-  Left: the owner's look at `eero.testi`'s and `anna.testi`'s files.
+  The owner looked at `eero.testi`'s and `anna.testi`'s files the same day: task done.
