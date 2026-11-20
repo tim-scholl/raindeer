@@ -3461,7 +3461,8 @@ export interface components {
         };
         /**
          * FinlexLink
-         * @description The newest consolidated version showing the wording, in Finlex's open data API.
+         * @description The newest consolidated version showing the wording: `url` in Finlex's open data API (the
+         *     stored source), `page_url` the statute's page on finlex.fi, which shows today's text.
          */
         FinlexLink: {
             /** Version Number */
@@ -3470,6 +3471,8 @@ export interface components {
             eid: string;
             /** Url */
             url: string;
+            /** Page Url */
+            page_url: string;
         };
         /**
          * FreeChange

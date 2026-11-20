@@ -113,6 +113,7 @@
     "repealed": "Upphävd",
     "uncertain": "Giltigheten är inte bekräftad",
     "superseded": "Det finns en nyare version",
-    "finlex": "Öppna i Finlex"
+    "finlex": "Öppna i Finlex",
+    "finlexToday": "Finlex visar lagen i dess nuvarande lydelse."
   }
 }

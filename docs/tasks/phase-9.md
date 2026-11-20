@@ -651,7 +651,7 @@ Notes:
   here. 9.4's rehearsals should reset it (`aino.testi`'s locale to `en`) before the shell specs.
 
 ## 9.6 Dress rehearsal and sign-off
-Status: todo
+Status: in progress (2026-11-20)
 Depends on: 9.4, 9.5, 9.7 (export fonts: the PDF in the story), 9.8 (the late-stage account,
 rehearsed too)
 Suggested model: sonnet medium

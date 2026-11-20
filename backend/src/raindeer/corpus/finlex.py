@@ -28,6 +28,8 @@ from raindeer.domain.corpus import Language, StatuteId, statute_year_number, ver
 
 FINLEX_BASE_URL = "https://opendata.finlex.fi/finlex/avoindata/v1"
 _CONSOLIDATED = "/akn/fi/act/statute-consolidated"
+FINLEX_SITE_URL = "https://www.finlex.fi"
+_SITE_PATH = {Language.FIN: "fi/lainsaadanto", Language.SWE: "sv/lagstiftning"}
 # The listing's largest page (OpenAPI, probed 2026-10-26).
 PAGE_SIZE = 10
 _VERSION = re.compile(r"^(\d{8})?$")
@@ -89,6 +91,14 @@ def version_url(statute_id: StatuteId, language: Language, version_number: str) 
     version = "" if version_number == version_number_of(statute_id) else version_number
     name = f"{Language(language)}@{_check_version(version)}"
     return f"{FINLEX_BASE_URL}{_CONSOLIDATED}/{year}/{number}/{name}"
+
+
+def page_url(statute_id: StatuteId, language: Language, eid: str) -> str:
+    """The statute's page on finlex.fi for a person to read, at the section's `eid` (the page's
+    anchors are the same Akoma Ntoso ids). finlex.fi shows only today's consolidated text: no
+    address serves an earlier version (checked on the live site, task 9.6, 2026-11-20)."""
+    year, number = statute_year_number(statute_id)
+    return f"{FINLEX_SITE_URL}/{_SITE_PATH[Language(language)]}/{year}/{number}#{eid}"
 
 
 def _check_version(version: str) -> str:

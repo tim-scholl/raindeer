@@ -409,7 +409,7 @@ describe("Claims", () => {
       within(dialog)
         .getByRole("link", { name: "Open in Finlex" })
         .getAttribute("href"),
-    ).toBe(sectionVersion.finlex!.url);
+    ).toBe(sectionVersion.finlex!.page_url);
     expect(await violations(document.body)).toEqual([]);
   });
 

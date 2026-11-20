@@ -46,12 +46,20 @@ describe("SectionVersionSheet", () => {
     expect(dialog.querySelectorAll('[data-slot="status-chip"]')).toHaveLength(
       0,
     );
-    expect(
-      within(dialog)
-        .getByRole("link", { name: "Open in Finlex" })
-        .getAttribute("href"),
-    ).toBe(sectionVersion.finlex!.url);
     expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("links to the statute's page on finlex.fi, not to the open data API", async () => {
+    const dialog = await open();
+    const href = within(dialog)
+      .getByRole("link", { name: "Open in Finlex" })
+      .getAttribute("href");
+    expect(href).toBe("https://www.finlex.fi/fi/lainsaadanto/2014/938#sec_34");
+    expect(href).not.toContain("opendata.finlex.fi");
+    // finlex.fi shows only today's text, which may differ from the cited wording.
+    expect(dialog.textContent).toContain(
+      "Finlex shows the law as in force today.",
+    );
   });
 
   it("shows each of the version's flags as a chip", async () => {

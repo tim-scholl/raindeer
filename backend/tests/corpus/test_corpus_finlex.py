@@ -22,6 +22,7 @@ from raindeer.corpus.finlex import (
     FinlexResponseError,
     FinlexUnavailableError,
     ListedVersion,
+    page_url,
 )
 from raindeer.domain.corpus import Language
 
@@ -193,6 +194,23 @@ async def test_fetch_asks_for_one_version(
 
     assert body == XML
     assert str(script.requests[0].url) == f"{CONSOLIDATED}/{path}"
+
+
+@pytest.mark.parametrize(
+    ("statute_id", "language", "url"),
+    [
+        (
+            "938/2014",
+            Language.FIN,
+            "https://www.finlex.fi/fi/lainsaadanto/2014/938#chp_2__sec_10",
+        ),
+        ("48/2026", Language.SWE, "https://www.finlex.fi/sv/lagstiftning/2026/48#chp_2__sec_10"),
+    ],
+)
+def test_the_page_is_the_statutes_page_on_finlex_fi_at_the_section(
+    statute_id: str, language: Language, url: str
+) -> None:
+    assert page_url(statute_id, language, "chp_2__sec_10") == url
 
 
 async def test_a_gzip_answer_is_decoded() -> None:

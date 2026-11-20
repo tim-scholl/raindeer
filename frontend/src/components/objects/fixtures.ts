@@ -232,7 +232,8 @@ export const sectionVersion: S["SectionVersionDetail"] = {
   finlex: {
     version_number: "20141201",
     eid: "sec_34",
-    url: "https://www.finlex.fi/fi/lainsaadanto/2014/938#sec_34",
+    url: "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2014/938/fin@20141201",
+    page_url: "https://www.finlex.fi/fi/lainsaadanto/2014/938#sec_34",
   },
 };
 

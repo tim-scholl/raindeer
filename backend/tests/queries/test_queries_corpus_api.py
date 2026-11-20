@@ -83,6 +83,8 @@ async def test_a_section_version_with_its_validity_and_finlex_link(
             "version_number": "20240836",
             "eid": "sec_38__20240836",
             "url": f"{API}/2014/938/fin@20240836",
+            # finlex.fi has no page per version, so a person reads today's text (task 9.6).
+            "page_url": "https://www.finlex.fi/fi/lainsaadanto/2014/938#sec_38__20240836",
         },
     }
 
