@@ -116,9 +116,10 @@ demo-live: _demo-data _demo-realm (_demo "record" "frontend" "scratch")
 _demo mode frontend="" agents="committed":
     #!/usr/bin/env bash
     set -euo pipefail
+    TMPDIR=${TMPDIR:-/tmp}
     cassettes={{ quote(justfile_directory() / "evals/fixtures/llm/demo") }}
     if [ "{{ agents }}" = scratch ]; then
-        cassettes=$(mktemp -d "${TMPDIR:-/tmp}/raindeer-demo-live.XXXXXX")
+        cassettes=$(mktemp -d "${TMPDIR%/}/raindeer-demo-live.XXXXXX")
         echo "demo: the agents are live; their calls are recorded to $cassettes, not committed"
     fi
     # The cassettes were recorded with every alias external (task 7.5, DEFAULT_EXTERNAL_ALIASES),
@@ -139,7 +140,7 @@ _demo mode frontend="" agents="committed":
     if [ -n "{{ frontend }}" ]; then
         # As Playwright starts it (`exec`, so the trap reaches Next itself), logged to a file outside
         # frontend/test-results, which every Playwright run empties.
-        log="${TMPDIR:-/tmp}/raindeer-demo-next.log"
+        log="${TMPDIR%/}/raindeer-demo-next.log"
         echo "demo: the frontend logs to $log"
         (cd ../frontend && exec node_modules/.bin/next dev -p 3100 > "$log" 2>&1) &
         web=$!

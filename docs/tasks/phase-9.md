@@ -455,12 +455,13 @@ the runbook, `README.md` (pointer). As built: `backend/src/raindeer/evals/demo.p
 `frontend/playwright.config.ts`, `frontend/e2e/aleksi.spec.ts`, `docs/showcase.md` (new).
 
 Done when:
-- [ ] The story passes twice in each Playwright project on the replayed stack, nothing sent to
+- [x] The story passes twice in each Playwright project on the replayed stack, nothing sent to
   a model, after the recording
-- [ ] From a stopped stack, the one command brings the demo up and the readiness check passes;
+- [x] From a stopped stack, the one command brings the demo up and the readiness check passes;
   the reset returns it to the landing page, and the story passes again after it
-- [ ] The runbook exists, and the owner has walked through it once
-- [ ] The spend before and after is in Notes (R4); `just lint test` green
+- [ ] The runbook exists, and the owner has walked through it once (the runbook exists; the
+  walkthrough is the owner's, later: "Owner actions needed" in `STATUS.md`)
+- [x] The spend before and after is in Notes (R4); `just lint test` green
 
 Notes:
 - From 9.2 (2026-11-18), for the plan: the recording needs the gateway hook
@@ -524,6 +525,16 @@ Notes:
   reset maps any `OSError`; `pwd -P` in the worktree check; the runbook's rows. `just lint` and
   the demo and seed tests again after the fixes: green. Left: a fast failure on two workers (the
   readiness check waits its 180 s), tests of the reset's error mapping.
+- From a stopped stack, with the owner's go: the main checkout switched to `92f9ab2` (detached;
+  `pnpm install` for `next` 16.4.5), `just down` (no raindeer container left), then `just demo` from
+  it: the services up, `just migrate` (it ran 0012 → 0013 on the owner's database, which 9.5's
+  Notes had as run), the realm check, `demo ready: http://localhost:3100`. `just demo-reset`, the
+  landing page answering 200, then `RAINDEER_E2E_REUSE_SERVER=1 just e2e aleksi` against the
+  demo's frontend: 2 passed (3.3 min), 0 gateway requests; a second reset passed. LiteLLM, recreated
+  by that `just up`, now mounts the main checkout's `infra/litellm` (the hook in it at this commit).
+  The log path's double slash (`$TMPDIR` ends in `/` on macOS) fixed after.
+- Left: the owner walks through the runbook later (owner, 2026-11-20) and reads the recorded
+  answers; 9.4 stays in progress until then.
 
 ## 9.5 Core hardening
 Status: done (2026-11-19)
