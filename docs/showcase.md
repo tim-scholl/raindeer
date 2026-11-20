@@ -66,12 +66,18 @@ before signing in.
 | 14 | Write the text | "Writing the text…", then the letter's Finnish text; DOCX and PDF downloads |
 | 15 | Mark as ready, I've submitted it, Yes, I sent it myself | "You marked it submitted on …": rAIndeer never sends anything itself |
 | 16 | Documents, Add a document, choose `aleksi-payslip-2026-09.pdf`, open it, Send the review | The payslip read and reviewed: the earned income the What if engine starts from |
-| 17 | Benefits | Aleksi's benefits and their status |
-| 18 | What if; in "Ask what if", type exactly: `If I got a full-time job at 1,600 euros a month from November for three months?` and Ask | The assistant's answer with the engine's simulation "I take a job" |
-| 19 | Show the calculation, then Open in the form | The calculation step by step; the form "I take a job" prefilled: 1,600 a month, from November 2026, three months |
-| 20 | Timeline, Drafts | The appeal deadline on the axis with a link to the decision; the appeal under "Submitted" |
-| 21 | Account, Your file; a value's "Show where this comes from" | The file by category; the provenance drawer of a value |
-| 22 | (optional) Account, Settings, Suomi, Save; Lataa tietosi; delete the account with `POISTA` | The app in Finnish, the data export, the deletion ending on the Finnish landing page |
+| 17 | Now (reload once if the card isn't there yet) | A new finding, "Your income doesn't match the decision": for September 2026 the decision assumes €1,650.00, the payslip shows €812.50. A rule found it, no AI (talking point below) |
+| 18 | Benefits | Aleksi's benefits and their status |
+| 19 | What if; in "Ask what if", type exactly: `If I got a full-time job at 1,600 euros a month from November for three months?` and Ask | The assistant's answer with the engine's simulation "I take a job" |
+| 20 | Show the calculation, then Open in the form | The calculation step by step; the form "I take a job" prefilled: 1,600 a month, from November 2026, three months |
+| 21 | Timeline, Drafts | The appeal deadline on the axis with a link to the decision; the appeal under "Submitted" |
+| 22 | Account, Your file; a value's "Show where this comes from" | The file by category; the provenance drawer of a value |
+| 23 | (optional) Account, Settings, Suomi, Save; Lataa tietosi; delete the account with `POISTA` | The app in Finnish, the data export, the deletion ending on the Finnish landing page |
+
+Talking point for step 17: rAIndeer compares each decision's income basis with the incomes the
+user has confirmed, month by month, by a plain rule; no model reads or decides it. Aleksi would
+report the change to Kela, and rAIndeer can draft that report, which the demo doesn't show. The
+payslip is for August's work but paid in September: income counts in the month it is paid.
 
 Aleksi's onboarding answers (`evals/personas/aleksi.yaml`):
 
@@ -96,7 +102,7 @@ and the What if assistant become sheets behind a button.
 
 `just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's
 `delete_account` command. Close the private window and open a new one, so no session is left;
-the next run starts at the landing page with an empty file. Step 22 deletes the account too; the
+the next run starts at the landing page with an empty file. Step 23 deletes the account too; the
 reset then finds nothing left, which is fine.
 
 ## If a step fails
@@ -109,7 +115,7 @@ reset then finds nothing left, which is fine.
 | `demo: port 8100 is taken` (or 3100) | `just api`, `pnpm dev` or an earlier demo still runs: stop it |
 | `demo: api: …` or `frontend: …` after three minutes | Look at the terminal's log; the frontend's is the file `just demo` names when it starts (`raindeer-demo-next.log` in the temporary folder) |
 | `demo: a process stopped; the demo is down` | The API, the worker or the frontend exited: its error is in the terminal (or the frontend's log). Start `just demo` again |
-| An agent's answer fails ("unavailable", or the letter "couldn't be written") | The request differs from the recording: a typed text, an onboarding answer or an earlier step. Reset and start again from step 1, keeping to the script, or switch to the live fallback |
+| An agent's answer fails ("unavailable", or the letter "couldn't be written") | The request differs from the recording: a typed text, an onboarding answer or an earlier step. Don't ask again: a chat sends its earlier questions with each new one, so after one miss every later question in that thread misses too. Reset and start again from step 1, typing the question by hand and asking once, or switch to the live fallback |
 | A document stays "Being read" or fails | Only the two documents above are recorded for intake. Reset and start again |
 | A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 3) before the audience |
 

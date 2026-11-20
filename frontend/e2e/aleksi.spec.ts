@@ -324,8 +324,28 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
 
-  // Benefits and What if: their views and, with the payslip, What if with the assistant.
-  await page.getByRole("link", { name: "Benefits" }).click();
+  // Now: the income cross-check, a rule and no model (ADR-0016), finds the payslip's September
+  // (812.50 gross, paid on the 15th) below the decision's income basis (1,650.00). The worker's
+  // job records it after the review, and Now doesn't poll for it: shown on a later visit (task 9.4).
+  await page.getByRole("link", { name: "Now" }).click();
+  await page.waitForURL(/\/now$/);
+  const mismatch = page.getByRole("article", {
+    name: "Your income doesn't match the decision",
+  });
+  await expect(async () => {
+    await page.reload();
+    await expect(mismatch).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(mismatch).toContainText("€1,650.00");
+  await expect(mismatch).toContainText("€812.50");
+  await check(page);
+
+  // Benefits and What if: their views and, with the payslip, What if with the assistant. (From
+  // Now, whose benefits section links there too: the main navigation's.)
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Benefits" })
+    .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Your benefits" }),
   ).toBeVisible();

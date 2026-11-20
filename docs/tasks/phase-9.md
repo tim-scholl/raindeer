@@ -551,6 +551,22 @@ Notes:
   straight one in the brand colour would match a document's. Test first (`origin.test.ts`: each
   origin its own line and icon, the estimate's line straight and in the warning colour); `just
   lint-frontend` and `just test-frontend` (702) green.
+- From the walkthrough (owner, 2026-11-20): the chat answered "unavailable" at step 10. Its
+  thread held three questions, each failed: the first missed the recording, and the chat router
+  sends the earlier questions of a thread with each new one, so every later ask missed too. What
+  differed in the first wasn't found (variants of the text and context rebuilt and hashed as the
+  replay does: none matched; the stored text is encrypted and wasn't read). The runbook's row now
+  says not to ask again but to reset, typing the question by hand once.
+- The income cross-check shown (owner, 2026-11-20): it ran in the story but was never visited.
+  A viewing step 17 on Now after the payslip's review, with a talking point (a rule, no model; the
+  change report not shown, D7; income counts in the month it's paid); the later steps renumbered.
+  `aleksi.spec.ts` goes to Now, reloads until the worker's finding is there (Now doesn't poll for
+  it) and checks its €1,650.00 and €812.50, then reaches Benefits through the main navigation
+  (Now links there too). First run: a reload before the navigation had landed, fixed with
+  `waitForURL`; second: the ambiguous Benefits link. Then two runs, both projects, against the
+  owner's `just demo` at `0702c1e` (`RAINDEER_E2E_REUSE_SERVER=1`): 4 passed, 0 gateway requests;
+  the recorded What if answer still matches after the visit to Now. These runs also cover the two
+  display hotfixes above.
 - Left: the owner walks through the runbook later (owner, 2026-11-20) and reads the recorded
   answers; 9.4 stays in progress until then.
 
