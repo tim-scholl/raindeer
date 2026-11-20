@@ -610,3 +610,32 @@ describe("Claims", () => {
     expect(screen.getByRole("listitem").textContent).toBe(label);
   });
 });
+
+describe("Claims' spacing (task 9.4)", () => {
+  it("shows a space between a value and the words around it when the model writes none", () => {
+    renderIn(
+      "en",
+      <Claims
+        claims={[
+          {
+            kind: "case",
+            parts: [
+              { type: "text", text: "Kela granted housing allowance of" },
+              slot(eur(41200)),
+              { type: "text", text: "for the period" },
+              slot({ type: "date", value: "2026-10-23" }),
+              { type: "text", text: "." },
+            ],
+            citations: [],
+          },
+        ]}
+      />,
+    );
+    // What a sighted reader sees: the screen-reader names left out.
+    const shown = screen.getByRole("paragraph").cloneNode(true) as HTMLElement;
+    shown.querySelectorAll(".sr-only").forEach((name) => name.remove());
+    expect(shown.textContent).toBe(
+      "Kela granted housing allowance of €412.00 for the period October 23, 2026.",
+    );
+  });
+});

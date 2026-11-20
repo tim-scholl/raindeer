@@ -14,7 +14,12 @@ import { SectionVersionSheet } from "@/components/provenance/section-version-she
 import type { components } from "@/lib/api/schema";
 import { cn } from "@/lib/utils";
 
-import { numberSources, originsOf, type Source } from "./claim-sources";
+import {
+  numberSources,
+  originsOf,
+  spacedParts,
+  type Source,
+} from "./claim-sources";
 import { useValueFormat } from "./format";
 
 type S = components["schemas"];
@@ -156,8 +161,9 @@ function Sentence({
       ))}
     </sup>
   );
-  const parts = claim.parts.map((part, index) => {
-    const last = index === claim.parts.length - 1;
+  const spaced = spacedParts(claim.parts);
+  const parts = spaced.map((part, index) => {
+    const last = index === spaced.length - 1;
     if (part.type === "slot") {
       const value = <Value key={index} part={part} />;
       // The marks stay on the line of the sentence's last word or value.

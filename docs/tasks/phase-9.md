@@ -535,6 +535,16 @@ Notes:
   demo's frontend: 2 passed (3.3 min), 0 gateway requests; a second reset passed. LiteLLM, recreated
   by that `just up`, now mounts the main checkout's `infra/litellm` (the hook in it at this commit).
   The log path's double slash (`$TMPDIR` ends in `/` on macOS) fixed after.
+- Hotfix from the owner's walkthrough (2026-11-20, approved): a value and the words beside it
+  ran together ("allowance of€412.00for the period"). Sonnet 5.5 leaves the edges of a claim's
+  text parts bare where the Qwen recordings had spaces, and `Claims` joined the parts as they
+  came. `spacedParts` (`claim-sources.ts`) adds the space for rendering only, not after an
+  opening mark nor before punctuation or a Finnish case ending (":n"), and between two values
+  that meet; the claims, the cassettes and `withoutRepeatedLead`'s comparison are unchanged.
+  Tests first (five unit tests, one render test that reproduced the screenshot's text); `just
+  lint` and `just test-frontend` (700) green. Not run: `aleksi.spec.ts`, as the owner's demo held
+  ports 8100 and 3100 and the story deletes the shared test user's account; the next story run
+  covers it.
 - Left: the owner walks through the runbook later (owner, 2026-11-20) and reads the recorded
   answers; 9.4 stays in progress until then.
 

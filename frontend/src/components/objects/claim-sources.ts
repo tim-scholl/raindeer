@@ -116,3 +116,35 @@ export function originsOf(claims: Claim[]): S["ProvenanceKind"][] {
   );
   return ORIGINS.filter((origin) => used.has(origin));
 }
+
+// A value needs no space after these, nor before the closing marks.
+const OPENS = /[\s([{„“"'‘«]$/u;
+const CLOSES = /^[\s.,;:!?)\]}%”"'’»…/\-–—]/u;
+
+/**
+ * The parts with a space between a value and the words it touches, where the model wrote none
+ * (task 9.4: Sonnet 5.5 leaves the edges of its text parts bare, the Qwen recordings didn't).
+ * Punctuation and a case ending such as Finnish ":n" stay on the value; two values that meet get
+ * a space between them. Rendering only: the stored claim and its comparisons are unchanged.
+ */
+export function spacedParts(parts: Claim["parts"]): Claim["parts"] {
+  const spaced: Claim["parts"] = [];
+  for (const part of parts) {
+    const previous = spaced.at(-1);
+    if (part.type === "slot") {
+      if (previous?.type === "slot") spaced.push({ type: "text", text: " " });
+      else if (previous && previous.text && !OPENS.test(previous.text))
+        spaced[spaced.length - 1] = { ...previous, text: `${previous.text} ` };
+      spaced.push(part);
+    } else if (
+      previous?.type === "slot" &&
+      part.text &&
+      !CLOSES.test(part.text)
+    ) {
+      spaced.push({ ...part, text: ` ${part.text}` });
+    } else {
+      spaced.push(part);
+    }
+  }
+  return spaced;
+}
