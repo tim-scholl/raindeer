@@ -150,7 +150,8 @@ async function openTraces(name: RegExp) {
   }
 }
 
-const calculated = /^(How this was calculated|How our calculation was made)$/;
+const calculated =
+  /^(Our calculation for \w+ \d{4}, from your file|The decision recomputed for \w+ \d{4})$/;
 
 /** The status chips in an element, as their tone and their word. */
 const chips = (element: HTMLElement) =>
@@ -350,7 +351,7 @@ describe("Benefits", () => {
     expect(
       screen.queryByRole("list", { name: "Calculation steps" }),
     ).toBeNull();
-    await openTraces(/^How this was calculated$/);
+    await openTraces(/^Our calculation for September 2026, from your file$/);
     expect(
       within(card).getByRole("list", { name: "Calculation steps" }),
     ).toBeTruthy();
@@ -391,6 +392,39 @@ describe("Benefits", () => {
     expectOnlyValues(container, seededValuesEn);
   });
 
+  it("names the card's calculation and the decision's apart, each with its month (owner, 9.6)", async () => {
+    serve(seeded);
+    renderIn("en", <Benefits />);
+    const card = (
+      await screen.findByRole("heading", { name: "general support" })
+    ).closest("li")!;
+    // The rules' calculation for the current month from the file, and the decision recomputed
+    // for its first month: two calculations, not one shown twice.
+    expect(
+      within(card)
+        .getAllByRole("button", { name: calculated })
+        .map((button) => button.textContent),
+    ).toEqual([
+      "The decision recomputed for May 2026",
+      "Our calculation for October 2026, from your file",
+    ]);
+    for (const locale of locales) {
+      serve(seeded);
+      const { unmount } = renderIn(locale, <Benefits />);
+      const names = (await screen.findAllByRole("button", { expanded: false }))
+        .map((button) => button.textContent ?? "")
+        .filter((name) => /2026/.test(name));
+      expect(names.length).toBeGreaterThanOrEqual(5);
+      expect(new Set(names).size).toBeGreaterThan(1);
+      expect(
+        names.some((name) =>
+          name.includes(messages[locale].benefits.trace.show),
+        ),
+      ).toBe(false);
+      unmount();
+    }
+  });
+
   it("puts a reproduction's steps one heading level under its own title", async () => {
     serve(seeded);
     renderIn("en", <Benefits />);
@@ -402,7 +436,7 @@ describe("Benefits", () => {
     });
     await userEvent.setup().click(
       within(check).getByRole("button", {
-        name: "How our calculation was made",
+        name: "The decision recomputed for September 2026",
       }),
     );
     expect(within(check).getAllByRole("heading", { level: 4 }).length).toBe(
@@ -449,9 +483,14 @@ describe("Benefits", () => {
       serve(seeded);
       const { container, unmount } = renderIn(locale, <Benefits />);
       await screen.findAllByRole("heading", { level: 2 });
+      // Each label with its month filled in: a word or two, then the year.
+      const label = (text: string) =>
+        text
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          .replace("\\{month\\}", ".+");
       await openTraces(
         new RegExp(
-          `^(${messages[locale].benefits.trace.show}|${messages[locale].benefits.reproduction.trace})$`,
+          `^(${label(messages[locale].benefits.cardTrace)}|${label(messages[locale].benefits.reproduction.trace)})$`,
         ),
       );
       expect(

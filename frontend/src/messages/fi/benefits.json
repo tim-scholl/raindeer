@@ -15,6 +15,7 @@
   },
   "decisionOf": "Päätös <date></date>",
   "decisionOpen": "Avaa päätös",
+  "cardTrace": "Laskelmamme kuukaudelle {month} tiedoistasi",
   "perDay": "{amount} päivässä",
   "missing": {
     "title": "Laskemiseen tarvitaan vielä"
@@ -29,7 +30,7 @@
     "differs": "Laskelmamme päätöksen omista perusteista antaa eri summan. Voimassa on päätös; laskelmamme perustuu sääntöihin ja kansiosi tietoihin.",
     "noResult": "Emme voineet laskea päätöstä uudelleen kansiosi tiedoilla.",
     "open": "Avaa päätös",
-    "trace": "Miten laskelmamme tehtiin",
+    "trace": "Päätös laskettuna uudelleen kuukaudelle {month}",
     "chip": {
       "matches": "Täsmää",
       "differs": "Eroaa",

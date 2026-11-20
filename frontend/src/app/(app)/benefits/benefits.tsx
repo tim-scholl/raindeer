@@ -98,6 +98,7 @@ export function Benefits() {
 function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
   const t = useTranslations("benefits");
   const tObjects = useTranslations("objects");
+  const format = useValueFormat();
   const of = { type: "benefit", id: benefit.id } as const;
   const decision = benefit.latest_decision;
   return (
@@ -181,7 +182,16 @@ function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
           {benefit.reproduction && (
             <Reproduction reproduction={benefit.reproduction} />
           )}
-          {benefit.trace && <TraceDisclosure trace={benefit.trace} />}
+          {/* Named apart from the decision check's calculation, which is for another month
+              and from the decision's own basis (owner, 9.6). */}
+          {benefit.trace && (
+            <TraceDisclosure
+              trace={benefit.trace}
+              label={t("cardTrace", {
+                month: format.month(benefit.trace.month),
+              })}
+            />
+          )}
         </div>
       </Card>
     </li>
@@ -291,7 +301,9 @@ function Reproduction({
       <TraceDisclosure
         trace={reproduction.trace}
         level={4}
-        label={t("reproduction.trace")}
+        label={t("reproduction.trace", {
+          month: format.month(reproduction.trace.month),
+        })}
       />
     </div>
   );

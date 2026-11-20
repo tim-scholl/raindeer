@@ -687,6 +687,15 @@ Done when:
 - [ ] `just lint test` green
 
 Notes:
+- Hotfix before the rehearsal (2026-11-20, owner): a benefit's card showed two buttons, "How our
+  calculation was made" and "How this was calculated", which looked like one calculation shown
+  twice. They are two: the decision recomputed on its own basis for its first month (May 2026 for
+  Aleksi's general support), and the rules' calculation for the current month from the file
+  (October 2026). Each is now named with its month: "The decision recomputed for {month}" and
+  "Our calculation for {month}, from your file" (`benefits.reproduction.trace`, new
+  `benefits.cardTrace`), in fi, sv and en, signed off by the owner as proposed; the shared default
+  "How this was calculated" stays for What if and the chat. Tests first in `benefits.test.tsx`;
+  `just lint test` green (backend 8980, frontend 703).
 
 ## 9.7 Export fonts
 Status: done (2026-11-20)
