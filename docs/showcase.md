@@ -57,11 +57,15 @@ Before each showcase:
    `RAINDEER_E2E_REUSE_SERVER=1` the checks only use a running frontend and stop at once if none
    answers):
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e aleksi --project=default`.
-   The story runs once against the same frontend in about three minutes, so Next has compiled
+   The story runs once against the same frontend in about two minutes, so Next has compiled
    every page before the audience sees one. It ends by deleting the account. Then
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e late-stage --project=default` checks `eero.testi`'s and
    `anna.testi`'s files in a few seconds; it only reads, so they stay as seeded.
 4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
+
+From a stopped stack the setup takes about five minutes: `just demo` about 40 seconds to
+`demo ready`, the warm-up about two minutes, the reset a few seconds (task 9.6's rehearsal). The
+script itself takes about fifteen minutes, the third stage and social assistance a few each.
 
 ## The script
 
@@ -74,21 +78,21 @@ before signing in.
 | 1 | Open `http://localhost:3100` | The landing page, "Know what you're entitled to.", with the example cards of Aleksi's decision |
 | 2 | Sign in, as `aino.testi@example.com` | Keycloak's sign-in page in the app's design |
 | 3 | On the deal screen, keep English and press Continue | What rAIndeer does and doesn't do; the language and plain-language preferences |
-| 4 | Answer onboarding with Aleksi's answers (below), skipping every other question | One question at a time with a progress bar, then the checklist "Bring your documents" |
-| 5 | Upload documents, choose `aleksi-housing-allowance-revised.pdf`, open the new document | The document being read, then "Your review" beside the original PDF |
-| 6 | Send the review | "Reviewed", the decision read from the letter, "Review saved." |
-| 7 | Now | The dashboard with "Deadline found: …", the appeal deadline the letter gives |
-| 8 | Open the decision | The decision's values, each with its origin, and "If you disagree" |
-| 9 | Explain this decision; try Easy language and Legal detail; open a § mark | The explanation in three modes, each value marked with its origin and source; the law section in a sheet |
-| 10 | In "Ask about this decision", type exactly: `Can you track the appeal deadline of this decision for me?` and Ask | The answer proposes to track the appeal deadline, due 23 October 2026, with "Mentioned in this answer" and an Accept button |
-| 11 | Accept | "Accepted: the deadline is now tracked."; the deadline shows "Mark done" |
+| 4 | Answer onboarding with Aleksi's answers (below), skipping the last question (a large one-off expense) | Twelve questions, one at a time with a progress bar, then the checklist "Bring your documents" |
+| 5 | Upload documents, choose `aleksi-housing-allowance-revised.pdf`, open it from the list ("Kela decision", "Ready for your review") | The document being read, then "Your review" beside the original PDF |
+| 6 | Send the review | "Reviewed", "Review saved.", and two decisions read from the letter, one for each period (August, and from September) |
+| 7 | Now | The dashboard with "Deadline found: …", the appeal deadline the letter gives; below it two "Our calculation differs from the decision" cards (talking point below) |
+| 8 | On the deadline card, Open the decision | The decision's values, each with its origin, and "If you disagree" |
+| 9 | Explain this decision; try Easy language and Legal detail; open a § mark | The explanation in three modes, each value marked with its origin and source; the law section in a sheet, whose "Open in Finlex" opens today's text on finlex.fi at that section |
+| 10 | In "Ask about this decision", type exactly: `Can you track the appeal deadline of this decision for me?` and Ask | The answer on the appeal time, with "Mentioned in this answer": "An assistant suggests tracking a deadline", Accept and Dismiss. It ends "One statement was left out because its source couldn't be checked.": the verifier at work |
+| 11 | Accept | "Accepted: the deadline is now tracked."; the deadline, 23 October 2026, shows "Mark done" |
 | 12 | Draft request | The appeal draft, "Letter in Finnish" |
-| 13 | In "In your own words", type exactly: `TEST Tulot on arvioitu liian suuriksi.` and Save | The field saved |
+| 13 | In "In your own words", type exactly: `TEST Tulot on arvioitu liian suuriksi.` and Save | The field saved: Save greys out, with no message |
 | 14 | Write the text | "Writing the text…", then the letter's Finnish text; DOCX and PDF downloads |
 | 15 | Mark as ready, I've submitted it, Yes, I sent it myself | "You marked it submitted on …": rAIndeer never sends anything itself |
 | 16 | Documents, Add a document, choose `aleksi-payslip-2026-09.pdf`, open it, Send the review | The payslip read and reviewed: the earned income the What if engine starts from |
 | 17 | Now (reload once if the card isn't there yet) | A new finding, "Your income doesn't match the decision": for September 2026 the decision assumes €1,650.00, the payslip shows €812.50. A rule found it, no AI (talking point below) |
-| 18 | Benefits | Aleksi's benefits and their status |
+| 18 | Benefits | Aleksi's benefits and their status. General support may show "Not relevant" here though onboarding says he receives it (seen in 9.6's rehearsal, not looked into); move on |
 | 19 | What if; in "Ask what if", type exactly: `If I got a full-time job at 1,600 euros a month from November for three months?` and Ask | The assistant's answer with the engine's simulation "I take a job" |
 | 20 | Show the calculation, then Open in the form | The calculation step by step; the form "I take a job" prefilled: 1,600 a month, from November 2026, three months |
 | 21 | Timeline, Drafts | The appeal deadline on the axis with a link to the decision; the appeal under "Submitted" |
@@ -100,29 +104,39 @@ user has confirmed, month by month, by a plain rule; no model reads or decides i
 report the change to Kela, and rAIndeer can draft that report: the third stage shows it submitted. The
 payslip is for August's work but paid in September: income counts in the month it is paid.
 
-Aleksi's onboarding answers (`evals/personas/aleksi.yaml`):
+Talking point for step 7: the rules recompute each decision on its own basis, and the two cards
+show where they come out differently: for September €0.00 against the decision's €412.00, for
+August €262.50 against €455.00. The decision is what applies. Benefits, "The decision recomputed
+for September 2026", shows the working: the rent counted up to €447.00 a month for one person in
+Tampere's group, and the €1,650.00 income the letter states. The letter is a TEST document, so its
+amounts needn't add up; the point is that rAIndeer shows a difference with its working rather
+than hiding it.
 
-| Question | Answer |
-| --- | --- |
-| Adults in the household | 1 |
-| Children | 0 |
-| Housing | rental |
-| Rent a month | 780.00 |
-| Utilities a month | 25.00 |
-| Municipality | Tampere |
-| Main situation | unemployed |
-| Since | 1 May 2026 |
-| Receives yleistuki | yes |
-| Receives housing allowance | yes |
-| Receives toimeentulotuki | no |
+Aleksi's onboarding answers (`evals/personas/aleksi.yaml`), as the screen words them:
+
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | How many adults live in your household | 1 |
+| 2 | How many children | 0 |
+| 3 | What kind of home | A rental home |
+| 4 | Rent per month | 780.00 |
+| 5 | Water, heating and similar charges | 25.00 |
+| 6 | Municipality | Tampere |
+| 7 | Main situation | Unemployed |
+| 8 | Since when | 1 May 2026 |
+| 9 | Receive yleistuki | Yes |
+| 10 | Receive housing allowance | Yes |
+| 11 | Receive toimeentulotuki | No |
+| 12 | A large one-off expense | Skip |
 
 The phone layout (360 px) can be shown at any point with the browser's device toolbar: the chat
 and the What if assistant become sheets behind a button.
 
 ## The third stage
 
-After the script, or instead of its second half: sign out from the account menu or open another
-private window, and sign in as `eero.testi@example.com`. Sign-in goes straight to Now: the file
+After the script, or instead of its second half: sign out from the account menu (Keycloak asks
+"Do you want to sign out?": Sign out again) or open another private window, and sign in as
+`eero.testi@example.com`. Sign-in goes straight to Now: the file
 has been in use since April. Use English, as in the script.
 
 | Screen | What to show |

@@ -24,25 +24,30 @@ task 9.7 on 2026-11-20 (owner), done before 9.6.
 
 ## Phase done when
 
-- [ ] The showcase mapping's Anthropic aliases have answered live through the gateway. The
+- [x] The showcase mapping's Anthropic aliases have answered live through the gateway. The
   routing, the prices LiteLLM counts, the `response_format` sent, the dropped `temperature`
-  and the `max_tokens` caps are checked and written into ADR-0022 (9.1)
-- [ ] Haiku 5.5 meets `verifier_supported_precision` of at least 0.95 on each of three runs of
+  and the `max_tokens` caps are checked and written into ADR-0022 (9.1: 16 of 16 smoke checks
+  live on Sonnet 5.5 and Haiku 5.5, 0.2222 USD; ADR-0022 amendment of 2026-11-18)
+- [x] Haiku 5.5 meets `verifier_supported_precision` of at least 0.95 on each of three runs of
   7.16's 78 labelled claims, or `raindeer-verify` on the showcase mapping is back on GPT-OSS
-  120B (D5, 9.2)
+  120B (D5, 9.2: 0.968, 0.971 and 1.000, so verify stays on Haiku 5.5)
 - [x] The Aleksi story is recorded once on the showcase mapping with Aleksi's own onboarding
   answers. It then passes twice in both Playwright projects on the replayed demo stack, with
   nothing sent to a model (9.3, 9.4)
 - [x] One command brings the demo up from a stopped stack, and one command resets it. A runbook
   holds the demo's script, the reset and the live fallback (9.4)
-- [ ] A row that fails validation in `CaseRepository._to_model` puts no decrypted value in the
+- [x] A row that fails validation in `CaseRepository._to_model` puts no decrypted value in the
   error or the log. `users.origin_event_id` is indexed, and the owner has run `just migrate`.
-  The audit's findings are listed (9.5)
-- [ ] Two dress rehearsals have passed, the spend is read against the showcase share, and the
-  plan's outcome is written (9.6)
-- [ ] The PDF export shows Sámi and Polish letters, warns of characters it can't show, and the
-  DOCX carries the letter's language (9.7)
-- [ ] `just lint test` green on the branch
+  The audit's findings are listed (9.5: `StoredRowError` and its test; migration 0013 run by the
+  owner 2026-11-19; the audit's findings and proposals in 9.5's Notes)
+- [x] Two dress rehearsals have passed, the spend is read against the showcase share, and the
+  plan's outcome is written (9.6: one rehearsal passed, the second waived by the owner; 2.8205 of
+  the 35 USD share spent, 32.1795 left under the cap; the outcome under "Phase 9" in the plan)
+- [x] The PDF export shows Sámi and Polish letters, warns of characters it can't show, and the
+  DOCX carries the letter's language (9.7: DejaVu Sans embedded, `pdf_missing_characters`,
+  the DOCX proofed in fi-FI, sv-SE or en-GB; its warning texts signed off 2026-11-20)
+- [x] `just lint test` green on the branch (9.6's closing run: backend 8982 passed, 4 skipped;
+  frontend 704)
 
 ## Scope
 
@@ -651,7 +656,7 @@ Notes:
   here. 9.4's rehearsals should reset it (`aino.testi`'s locale to `en`) before the shell specs.
 
 ## 9.6 Dress rehearsal and sign-off
-Status: in progress (2026-11-20)
+Status: done (2026-11-20)
 Depends on: 9.4, 9.5, 9.7 (export fonts: the PDF in the story), 9.8 (the late-stage account,
 rehearsed too)
 Suggested model: sonnet medium
@@ -680,11 +685,13 @@ view's query, `backend/openapi.json` and the generated client if the view change
 `frontend/src/components/provenance/section-version-sheet.tsx` and its test.
 
 Done when:
-- [ ] Two rehearsals passed by the runbook alone, with their times in Notes
-- [ ] The spend figures and the remaining headroom are in Notes and in the plan's outcome
-- [ ] Every phase criterion above is ticked with its evidence, or listed as open with its cause
-- [ ] A test shows the section sheet's Finlex link pointing to finlex.fi, not to the open data API
-- [ ] `just lint test` green
+- [x] Two rehearsals passed by the runbook alone, with their times in Notes (one passed, with its
+  times; the second waived by the owner, 2026-11-20)
+- [x] The spend figures and the remaining headroom are in Notes and in the plan's outcome
+- [x] Every phase criterion above is ticked with its evidence, or listed as open with its cause
+- [x] A test shows the section sheet's Finlex link pointing to finlex.fi, not to the open data API
+- [x] `just lint test` green (backend 8982 passed, 4 skipped; frontend 704; before the closing
+  commit)
 
 Notes:
 - Hotfix before the rehearsal (2026-11-20, owner): a benefit's card showed two buttons, "How our
@@ -696,6 +703,66 @@ Notes:
   `benefits.cardTrace`), in fi, sv and en, signed off by the owner as proposed; the shared default
   "How this was calculated" stays for What if and the chat. Tests first in `benefits.test.tsx`;
   `just lint test` green (backend 8980, frontend 703).
+- The Finlex link (`a48ae1f`, before the rehearsal so it was rehearsed too). finlex.fi, checked
+  live at the plan: a statute's page is `https://www.finlex.fi/fi/lainsaadanto/{year}/{number}`
+  (`/sv/lagstiftning/` in Swedish), and its sections carry the same Akoma Ntoso ids the corpus
+  stores as `eid`, so `#chp_3__sec_22` lands on 22 §. It has no address per version:
+  `?versio=`, `?version=`, `/20260053`, `/2026-01-16` and the ELI address
+  `data.finlex.fi/eli/sd/2014/938/ajantasa/2026-01-16/fin` all give a 404 or today's text (the
+  version of 2026-06-26). So by the task's fallback `FinlexLink.page_url` (`corpus/finlex.py`,
+  `page_url`) is the current page in the section's language at its `eid`; `url` stays the open
+  data address, the stored source. The sheet already shows the cited version's dates ("In force
+  from …", "Cited as in force on …") and now says under the link: en "Finlex shows the law as in
+  force today.", fi "Finlex näyttää lain nykyisessä muodossaan.", sv "Finlex visar lagen i dess
+  nuvarande lydelse." (`provenance.section.finlexToday`, for sign-off, R6). The shared fixture
+  held a finlex.fi address as `url`, which is why the API link went unnoticed; it now has both.
+  Tests first: `test_corpus_finlex.py`, `test_queries_corpus_api.py`,
+  `section-version-sheet.test.tsx`, `claims.test.tsx`. `just lint test` green (backend 8982
+  passed, 4 skipped; frontend 704). No cassette, prompt or model request changed. In the
+  rehearsal the sheet linked `https://www.finlex.fi/fi/lainsaadanto/2014/938#chp_3__sec_22`,
+  which opened on 22 § on the live site.
+- Rehearsal 1 (2026-11-20, 22:24 to 22:46), from a stopped stack in the main checkout at
+  `a48ae1f`, by the runbook, driven by the agent in the in-app browser at 1280 px with the owner
+  typing the three passwords and choosing the two files: `just down` 4 s; `just demo` to
+  `demo ready` 39 s; the warm-up story 1.8 min and the late-stage check 3 s, both passed;
+  `just demo-reset` 3 s. The script's steps 1 to 22 in about 14 minutes (22:29 to 22:43, with
+  the waits for the sign-in and the files), every agent answer replayed, none "unavailable".
+  The third stage (`eero.testi`) and social assistance (`anna.testi`) about a minute each, every
+  screen as the runbook says. Left out: the DOCX and PDF downloads (step 14) and step 23's
+  export and deletion, both covered by the warm-up story.
+- What the runbook didn't say, fixed in `docs/showcase.md`: the warm-up takes about two minutes,
+  not three; the setup's and the script's times; onboarding asks twelve questions, the last (a
+  one-off expense) skipped, and its table now uses the screen's words ("A rental home", not
+  "rental"); the document opens from the list as "Kela decision"; the letter gives two decisions,
+  one per period; Now shows two "Our calculation differs from the decision" cards (a talking
+  point added); the decision opens from the deadline card; the § sheet's link opens finlex.fi;
+  the chat's proposal card shows no date ("An assistant suggests tracking a deadline") and the
+  answer ends "One statement was left out because its source couldn't be checked."; Save on the
+  draft greys out with no message; Keycloak asks "Do you want to sign out?" before signing out.
+- Rehearsal 2: waived by the owner (2026-11-20: "One is enough"), so the phase criterion's second
+  rehearsal is recorded as not run. The owner confirmed the demo runs successful and that times
+  beyond rehearsal 1's are not needed.
+- The live fallback: not run (owner, 2026-11-20, after rehearsal 2 was waived). No live call in
+  9.6, so no spend. `just demo-live` was not rehearsed in 9.6; it last ran in 9.4.
+- Spend against the showcase share (R4, the owner's reading on LiteLLM's spend page, 2026-11-20):
+  26.6581 USD now, as after 9.4 (9.8 and 9.6 sent nothing to a model). At 9.1's switch it read
+  23.8376, so the phase spent 2.8205 USD of its 35 USD share: 9.1 0.2222, 9.2 2.3258, 9.4 0.2725,
+  against 7.50 of ceilings. Left under the showcase mapping's `max_budget` of 58.8376: 32.1795 USD.
+  A live run of the story on the day cost about 0.3 USD when 9.4 recorded it (the budget table
+  allows 1 to 1.5), so the headroom covers it many times. The Anthropic balance (20 USD prepaid,
+  no auto-reload, D8) wasn't read in this session; it is the owner's check before the showcase
+  (`docs/owner-checklist.md`).
+- For the owner, from the rehearsal (not changed, no rule decided here): on Aleksi's new file
+  (stage 2) the rules recompute the September decision on its own basis to €0.00 a month against
+  its €412.00, and August's to €262.50 against €455.00. The working ("The decision recomputed for
+  September 2026") counts the rent up to €447.00 (second group, one person) and the letter's
+  €1,650.00 income. The TEST letter's amounts are made up, so the difference is the data, not an
+  error; the runbook's talking point says so, for the owner to check. And General support shows
+  "Not relevant" on stage 2 though onboarding answers that Aleksi receives it; not looked into
+  (parked in STATUS; the runbook's step 18 warns the presenter).
+- From the review (2026-11-21): two parameter sources shown in a trace still link to the open
+  data API (1290/2002 in general support's working, 144/2024 in social assistance's). Outside
+  this task's scope (the section sheet), so parked in STATUS, not changed.
 
 ## 9.7 Export fonts
 Status: done (2026-11-20)

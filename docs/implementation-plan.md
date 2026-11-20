@@ -527,6 +527,20 @@ Re-planned (owner, 2026-10-28): the university project isn't deployed, so phase 
 
 Planned (2026-11-18): `docs/tasks/phase-9.md`, six attended tasks on `phase-9/showcase-readiness`, stacked on `agent-quality/recording`. 9.1 is the showcase smoke run. 9.2 measures the verifier and runs eval subsets on the showcase mapping. 9.3 fixes the demo's data. 9.4 records the Aleksi story once on the showcase models and adds one command, a reset and a runbook. 9.5 is core hardening: `_to_model` without decrypted values in errors, the `users.origin_event_id` index and a read-only audit. 9.6 is two dress rehearsals and the sign-off. Owner's decisions D1 to D12: the showcase replays a recording made on Sonnet 5.5 and Haiku 5.5, with a live run as the rehearsed fallback. The showcase cap is the spend at the switch plus 35 USD, behind a 20 USD Anthropic balance. Haiku stays the verifier only at a precision of at least 0.95 on three runs. Live ceilings total about 7.5 USD. Rate limits, row-level security and a cloud KMS stay out. ADR-0022 and ADR-0027 have proposed amendments.
 
+Outcome (2026-11-20, task 9.6): the showcase runs from one command. The showcase mapping's
+Anthropic aliases answered live (9.1). Haiku 5.5 stays the verifier at 0.968, 0.971 and 1.000
+precision (9.2), with a gateway hook for Anthropic's refusals of the schemas. The Aleksi story is
+recorded once on Sonnet 5.5 and Haiku 5.5 and replays free; `just demo` brings it up from a
+stopped stack in about 40 seconds and `just demo-reset` resets it, with the runbook
+`docs/showcase.md` (9.3, 9.4). Two seeded accounts show a file after months of use and social
+assistance paid (9.8). The PDF export shows Sámi and Polish letters (9.7). `_to_model` keeps
+decrypted values out of errors, and `users.origin_event_id` is indexed (9.5). One dress rehearsal
+passed by the runbook, which it corrected; the owner waived the second and the live fallback's
+rehearsal. The section sheet now links to the statute's page on finlex.fi. Spend: 2.8205 USD of
+the 35 USD showcase share (7.50 of ceilings), 32.1795 USD left under the cap; a live run of the
+story costs about 0.3 USD. Two tasks were added during the phase: 9.7, export fonts, and 9.8, the
+late-stage accounts.
+
 ### Phase 10 — UI redesign
 
 Added 2026-11-11 (owner), after phase 6 and before phase 9. No new product feature.
