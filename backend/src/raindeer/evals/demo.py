@@ -7,8 +7,9 @@ then fetches the public pages once so the first click doesn't wait for Next to c
 `just demo-reset` runs `reset`: the story's test user deletes its account through the API's
 `delete_account` command (AGENTS.md rule 2), so the next run starts at the landing page with an
 empty case file. An absent case file is no error: the API registers the subject on first sight,
-and the command deletes it again. Then the late-stage user's file, Aleksi's after months of use,
-is seeded again through the commands (task 9.8), as `just demo` seeds it before starting.
+and the command deletes it again. Then the other demo users' files are seeded again through the
+commands (task 9.8), as `seed` does before the demo starts: `eero.testi` with Aleksi's file after
+months of use, `anna.testi` with Jari's, who receives social assistance.
 """
 
 import argparse
@@ -18,6 +19,7 @@ import sys
 import time
 import urllib.request
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Final
 from urllib.error import HTTPError, URLError
@@ -28,15 +30,31 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from raindeer.config import get_settings
 from raindeer.db.engine import create_engine
 from raindeer.domain.ids import new_id
+from raindeer.domain.kinds import Locale
 from raindeer.evals.seed import PersonaError, realm_token, seed_dev
 from raindeer.log import configure_logging
 
 API_URL: Final = "http://127.0.0.1:8100"
 WEB_URL: Final = "http://localhost:3100"
 DEMO_USER: Final = "aino.testi"
-# The demo's third stage: a file in use for months (task 9.8, docs/showcase.md).
-LATE_STAGE_USER: Final = "eero.testi"
-LATE_STAGE_PERSONA: Final = "aleksi"
+
+
+@dataclass(frozen=True)
+class SeededUser:
+    """A demo user whose file `just demo` seeds and `just demo-reset` seeds again (task 9.8)."""
+
+    persona: str
+    username: str
+    late: bool = False
+    locale: Locale | None = None
+
+
+SEEDED_USERS: Final = (
+    # The third stage: a file in use for months (docs/showcase.md).
+    SeededUser(persona="aleksi", username="eero.testi", late=True),
+    # Social assistance paid, which Aleksi's documents can't show; in the demo's language.
+    SeededUser(persona="jari", username="anna.testi", locale=Locale.EN),
+)
 # Procrastinate's workers write a heartbeat every 10 seconds by default.
 HEARTBEAT_WITHIN: Final = timedelta(seconds=30)
 # Pages a signed-out visit reaches; the proxy sends every other page to sign-in uncompiled.
@@ -169,21 +187,26 @@ def reset(username: str) -> None:
         raise DemoError(f"the API doesn't answer at {API_URL}; is `just demo` running?") from None
 
 
-def seed_late_stage_user(persona: str, username: str) -> None:
-    asyncio.run(seed_dev(persona, username, late=True))
+def seed_user(user: SeededUser) -> None:
+    asyncio.run(seed_dev(user.persona, user.username, late=user.late, locale=user.locale))
+
+
+def seed_users(seed: Callable[[SeededUser], None] = seed_user) -> None:
+    for user in SEEDED_USERS:
+        try:
+            seed(user)
+        # PersonaError: Keycloak or the file; RuntimeError: the seed found the file unexpected.
+        except (PersonaError, RuntimeError) as error:
+            raise DemoError(f"seeding {user.username}: {error}") from None
 
 
 def reset_demo(
     delete: Callable[[str], None] = reset,
-    seed: Callable[[str, str], None] = seed_late_stage_user,
+    seed: Callable[[SeededUser], None] = seed_user,
 ) -> None:
-    """The new user's file emptied, then the late-stage user's seeded again."""
+    """The new user's file emptied, then the other demo users' seeded again."""
     delete(DEMO_USER)
-    try:
-        seed(LATE_STAGE_PERSONA, LATE_STAGE_USER)
-    # PersonaError: Keycloak or the file; RuntimeError: the seed found the case file unexpected.
-    except (PersonaError, RuntimeError) as error:
-        raise DemoError(f"seeding {LATE_STAGE_USER}: {error}") from None
+    seed_users(seed)
 
 
 def main(argv: Sequence[str]) -> int:
@@ -191,19 +214,23 @@ def main(argv: Sequence[str]) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     ready_parser = commands.add_parser("ready", help="wait until the demo stack answers")
     ready_parser.add_argument("--timeout", type=float, default=180.0)
+    seeded = ", ".join(user.username for user in SEEDED_USERS)
+    commands.add_parser("seed", help=f"seed {seeded} (task 9.8)")
     commands.add_parser(
-        "reset",
-        help=f"delete {DEMO_USER}'s case file through the API, seed {LATE_STAGE_USER}'s again",
+        "reset", help=f"delete {DEMO_USER}'s case file through the API, seed {seeded} again"
     )
     args = parser.parse_args(argv)
     try:
         if args.command == "ready":
             asyncio.run(ready(args.timeout))
             print(f"demo ready: {WEB_URL}")
+        elif args.command == "seed":
+            seed_users()
+            print(f"demo seeded: {', '.join(user.username for user in SEEDED_USERS)}")
         else:
             reset_demo()
             print(
-                f"demo reset: {DEMO_USER}'s case file deleted, {LATE_STAGE_USER}'s seeded again; "
+                f"demo reset: {DEMO_USER}'s case file deleted, the others seeded again; "
                 f"open {WEB_URL} in a new private window"
             )
     except DemoError as error:

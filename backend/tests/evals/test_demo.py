@@ -8,10 +8,12 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from raindeer.domain.kinds import Locale
 from raindeer.evals.demo import (
     DEMO_USER,
-    LATE_STAGE_USER,
+    SEEDED_USERS,
     DemoError,
+    SeededUser,
     delete_account_request,
     live_workers,
     reset_demo,
@@ -128,18 +130,25 @@ def test_the_api_url_may_end_in_a_slash(url: str) -> None:
     assert request.full_url == "http://127.0.0.1:8100/v1/commands/delete_account"
 
 
-def test_the_reset_empties_the_new_file_then_seeds_the_late_stage_again() -> None:
-    calls: list[tuple[str, ...]] = []
+def test_the_demo_seeds_eero_late_and_anna_as_jari_in_english() -> None:
+    assert (
+        SeededUser(persona="aleksi", username="eero.testi", late=True),
+        SeededUser(persona="jari", username="anna.testi", locale=Locale.EN),
+    ) == SEEDED_USERS
+    assert DEMO_USER not in {u.username for u in SEEDED_USERS}
+
+
+def test_the_reset_empties_the_new_file_then_seeds_the_others_again() -> None:
+    calls: list[tuple[str, str]] = []
     reset_demo(
         delete=lambda user: calls.append(("delete", user)),
-        seed=lambda persona, user: calls.append(("seed", persona, user)),
+        seed=lambda user: calls.append(("seed", user.username)),
     )
-    assert calls == [("delete", DEMO_USER), ("seed", "aleksi", LATE_STAGE_USER)]
-    assert (DEMO_USER, LATE_STAGE_USER) == ("aino.testi", "eero.testi")
+    assert calls == [("delete", "aino.testi"), ("seed", "eero.testi"), ("seed", "anna.testi")]
 
 
 def test_a_seed_that_fails_is_a_demo_error() -> None:
-    def refuse(persona: str, user: str) -> None:
+    def refuse(user: SeededUser) -> None:
         raise PersonaError("KEYCLOAK_TEST_USER_PASSWORD is not set")
 
     with pytest.raises(DemoError, match=r"eero\.testi.*KEYCLOAK_TEST_USER_PASSWORD"):
@@ -147,7 +156,7 @@ def test_a_seed_that_fails_is_a_demo_error() -> None:
 
 
 def test_a_seed_that_finds_the_file_unexpected_is_a_demo_error() -> None:
-    def unexpected(persona: str, user: str) -> None:
+    def unexpected(user: SeededUser) -> None:
         raise RuntimeError("2 proposed deadlines found for aleksi-yleistuki, not one")
 
     with pytest.raises(DemoError, match=r"eero\.testi: 2 proposed deadlines"):

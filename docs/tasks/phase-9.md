@@ -827,7 +827,7 @@ Notes:
   `seed_late_stage` in `raindeer.evals.seed`): the persona file's fields plus `reviewed`,
   `deadlines`, `scenarios` and `drafts`, each step on its own day, run in day order through the
   commands; the benefits recomputed last on `seeded_on`. `just seed aleksi --user eero.testi
-  --late` seeds it; `just demo` and `just demo-live` run it as `_demo-late`; `just demo-reset`
+  --late` seeds it; `just demo` and `just demo-live` run it as `_demo-seed`; `just demo-reset`
   (`reset_demo`) empties `aino.testi`'s file, then seeds `eero.testi`'s again.
 - Found while seeding: the yleistuki letter, reviewed in May, yields an appeal deadline (the
   persona seed reviews it in October and finds none), so the file dismisses it on 13 May.
@@ -864,3 +864,13 @@ Notes:
   `findings` (accepted or dismissed, all open ones of a kind that day) and drafts without a
   source. Social assistance left out: a benefit shows as paid only when a decision covers the
   month, Aleksi has no toimeentulotuki decision, and the seed shows it "Not relevant" for him.
+- Added with the owner's approval (2026-11-20): a fourth demo account, `anna.testi`, seeded
+  with Jari's persona file in English (`seed --locale en`, `persona_for`), for social assistance
+  paid, which Aleksi's documents can't show. Read on the test database at the demo instant: social
+  assistance paid 312.45 EUR for October from his decision, housing allowance maybe eligible
+  (estimate 290.85, a possible entitlement card), yleistuki not relevant, the reconsideration
+  deadline of 29 October tracked. `just demo`, `just demo-live` and `just demo-reset` seed both
+  users through `raindeer.evals.demo seed` (`SEEDED_USERS`); the recipe `_demo-late` became
+  `_demo-seed`. The realm file has the user; the running realm needs the owner to add it
+  (`docs/owner-checklist.md`), so `late-stage.spec.ts`'s Anna test hasn't run yet.
+  `just lint test` green after it (backend 8980, frontend 702).

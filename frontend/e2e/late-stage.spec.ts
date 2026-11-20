@@ -1,17 +1,37 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { password, signIn } from "./support";
+import { api, password, signIn } from "./support";
 
 /**
- * The demo's third stage (task 9.8): `eero.testi`'s case file, Aleksi's after months of use, as
- * `just demo` and `just demo-reset` seed it (`evals/personas/late/aleksi.yaml`). Run against the
- * demo: `RAINDEER_E2E_REUSE_SERVER=1 just e2e late-stage --project=default`.
+ * The demo users beside `aino.testi` (task 9.8), as `just demo` and `just demo-reset` seed them:
+ * `eero.testi` with Aleksi's file after months of use (`evals/personas/late/aleksi.yaml`), the
+ * demo's third stage, and `anna.testi` with Jari's, who receives social assistance. Run against
+ * the demo: `RAINDEER_E2E_REUSE_SERVER=1 just e2e late-stage --project=default`.
  *
- * The check only reads: no command and no agent request reaches the API, so the file stays as
+ * The checks only read: no command and no agent request reaches the API, so the files stay as
  * seeded and nothing is sent to a model.
  */
 
 const main = (page: Page) => page.getByRole("main");
+
+/** Every request to the API other than a read, recorded from here on. */
+function writesTo(page: Page): string[] {
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== "GET" && path.startsWith("/api/"))
+      writes.push(`${request.method()} ${path}`);
+  });
+  return writes;
+}
+
+/** A file in use: sign-in goes straight to Now, past the deal screen and onboarding. */
+async function signInAs(page: Page, email: string) {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await signIn(page, email);
+  await page.waitForURL(/\/now$/);
+}
 
 async function open(page: Page, path: string, heading: string | RegExp) {
   await page.goto(path);
@@ -25,20 +45,8 @@ test("Eero's file in use for months: Now, Timeline, Benefits, What if, Drafts an
 }) => {
   test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
   test.setTimeout(120_000);
-  const posted: string[] = [];
-  page.on("request", (request) => {
-    if (
-      request.method() !== "GET" &&
-      new URL(request.url()).pathname.startsWith("/api/")
-    )
-      posted.push(`${request.method()} ${new URL(request.url()).pathname}`);
-  });
-
-  // A file in use: sign-in goes straight to Now, past the deal screen and onboarding.
-  await page.goto("/");
-  await page.getByRole("link", { name: "Sign in" }).first().click();
-  await signIn(page, "eero.testi@example.com");
-  await page.waitForURL(/\/now$/);
+  const posted = writesTo(page);
+  await signInAs(page, "eero.testi@example.com");
 
   await test.step("Now", async () => {
     await expect(main(page).getByText("Needs your attention")).toBeVisible();
@@ -102,6 +110,47 @@ test("Eero's file in use for months: Now, Timeline, Benefits, What if, Drafts an
       main(page).getByText("Nothing is waiting for you"),
     ).toBeVisible();
     await expect(main(page).getByText("Dental care")).toBeVisible();
+  });
+
+  expect(posted).toEqual([]);
+});
+
+test("Anna's file, Jari's: social assistance paid, a possible housing allowance, a deadline coming up", async ({
+  page,
+}) => {
+  test.skip(!password, "KEYCLOAK_TEST_USER_PASSWORD is not set");
+  test.setTimeout(120_000);
+  const posted = writesTo(page);
+  await signInAs(page, "anna.testi@example.com");
+
+  await test.step("Now", async () => {
+    await expect(
+      main(page).getByText("You may be entitled to housing allowance"),
+    ).toBeVisible();
+    await expect(main(page).getByText("Coming up")).toBeVisible();
+    await expect(
+      main(page).getByText("Reconsideration request").first(),
+    ).toBeVisible();
+  });
+
+  await test.step("Benefits", async () => {
+    await open(page, "/benefits", "Your benefits");
+    await expect(
+      main(page).getByText("Social assistance", { exact: true }).first(),
+    ).toBeVisible();
+    // The statuses as the page reads them: paid from his decision, the others not.
+    const benefits = await api(page, "/v1/benefits");
+    expect(benefits.status).toBe(200);
+    const status = Object.fromEntries(
+      (
+        benefits.body.benefits as { benefit_code: string; status: string }[]
+      ).map((b) => [b.benefit_code, b.status]),
+    );
+    expect(status).toEqual({
+      toimeentulotuki: "paid",
+      housing_allowance: "maybe_eligible",
+      yleistuki: "not_relevant",
+    });
   });
 
   expect(posted).toEqual([]);

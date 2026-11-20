@@ -749,10 +749,19 @@ def realm_token(settings: Settings, username: str) -> str:
         raise PersonaError("Keycloak is not reachable; run `just up`") from None
 
 
-async def seed_dev(name: str, username: str, *, late: bool = False) -> UUID:
+def persona_for(name: str, *, late: bool = False, locale: Locale | None = None) -> Persona:
+    """The persona's file, or its late-stage file (task 9.8), in `locale` if given: the demo
+    shows a Finnish persona in English (task 9.8)."""
+    persona: Persona = load_late_stage(name) if late else load_persona(name)
+    return persona if locale is None else persona.model_copy(update={"locale": locale})
+
+
+async def seed_dev(
+    name: str, username: str, *, late: bool = False, locale: Locale | None = None
+) -> UUID:
     """Seed a dev realm test user with the persona's file, or its late-stage file (task 9.8)."""
     settings = get_settings()
-    persona = load_late_stage(name) if late else load_persona(name)
+    persona = persona_for(name, late=late, locale=locale)
     sub = realm_subject(settings, username)
     engine = create_engine(settings)
     store = S3DocumentStore.from_settings(settings)
@@ -783,11 +792,15 @@ def main(argv: Sequence[str]) -> int:
         action="store_true",
         help=f"the persona's file after months of use ({', '.join(LATE_STAGE)}; task 9.8)",
     )
+    parser.add_argument(
+        "--locale", choices=[locale.value for locale in Locale], help="instead of the persona's"
+    )
     args = parser.parse_args(argv)
     if args.late and args.persona not in LATE_STAGE:
         parser.error(f"no late-stage file for {args.persona}")
     try:
-        user_id = asyncio.run(seed_dev(args.persona, args.user, late=args.late))
+        locale = None if args.locale is None else Locale(args.locale)
+        user_id = asyncio.run(seed_dev(args.persona, args.user, late=args.late, locale=locale))
     except PersonaError as error:
         print(f"seed: {error}", file=sys.stderr)
         return 1
