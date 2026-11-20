@@ -812,7 +812,7 @@ Done when:
 - [x] A test seeds the late-stage file on the test database through commands only, and its
   documents, decisions, deadlines (tracked and done), saved scenarios and drafts (two states at
   least) match what the persona file lists
-- [ ] After `just demo` (or its seeding recipe) and after `just demo-reset`, a Playwright check
+- [x] After `just demo` (or its seeding recipe) and after `just demo-reset`, a Playwright check
   signs in as `eero.testi` and sees the late-stage Now, Timeline, Benefits, What if (saved
   scenarios), Drafts and Your file, nothing sent to a model
 - [ ] The runbook describes the three stages; the owner has looked at the late-stage file once
@@ -878,3 +878,9 @@ Notes:
   and hand-made users alike. `just _demo-seed` seeded both on the owner's database, and both
   tests of `late-stage.spec.ts` passed against the running demo.
   `just lint test` green after it (backend 8980, frontend 702).
+- The demo run (2026-11-20, owner, main checkout at `a301c27`): `just down`, then `just demo`
+  from the stopped stack seeded both users; `late-stage.spec.ts` passed (2 of 2), then
+  `just demo-reset` and the check passed again. A first `just demo` went down: the check had
+  been started before the demo was ready, and with `RAINDEER_E2E_REUSE_SERVER=1` Playwright
+  starts its own frontend when none answers, so the demo's Next found port 3100 taken.
+  Left: the owner's look at `eero.testi`'s and `anna.testi`'s files.
