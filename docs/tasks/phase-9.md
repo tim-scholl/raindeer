@@ -30,10 +30,10 @@ task 9.7 on 2026-11-20 (owner), done before 9.6.
 - [ ] Haiku 5.5 meets `verifier_supported_precision` of at least 0.95 on each of three runs of
   7.16's 78 labelled claims, or `raindeer-verify` on the showcase mapping is back on GPT-OSS
   120B (D5, 9.2)
-- [ ] The Aleksi story is recorded once on the showcase mapping with Aleksi's own onboarding
+- [x] The Aleksi story is recorded once on the showcase mapping with Aleksi's own onboarding
   answers. It then passes twice in both Playwright projects on the replayed demo stack, with
   nothing sent to a model (9.3, 9.4)
-- [ ] One command brings the demo up from a stopped stack, and one command resets it. A runbook
+- [x] One command brings the demo up from a stopped stack, and one command resets it. A runbook
   holds the demo's script, the reset and the live fallback (9.4)
 - [ ] A row that fails validation in `CaseRepository._to_model` puts no decrypted value in the
   error or the log. `users.origin_event_id` is indexed, and the owner has run `just migrate`.
@@ -429,7 +429,7 @@ Notes:
   README paragraph wrapped, the Files list corrected.
 
 ## 9.4 The demo recorded on the showcase models, one command and a runbook
-Status: in progress
+Status: done (2026-11-20)
 Depends on: 9.2, 9.3; owner: present for the recording, the mapping on `showcase`
 Suggested model: opus high
 
@@ -461,8 +461,8 @@ Done when:
   a model, after the recording
 - [x] From a stopped stack, the one command brings the demo up and the readiness check passes;
   the reset returns it to the landing page, and the story passes again after it
-- [ ] The runbook exists, and the owner has walked through it once (the runbook exists; the
-  walkthrough is the owner's, later: "Owner actions needed" in `STATUS.md`)
+- [x] The runbook exists, and the owner has walked through it once (2026-11-20, before step 17
+  was added; that step changed no recording and the story covers it)
 - [x] The spend before and after is in Notes (R4); `just lint test` green
 
 Notes:
@@ -567,8 +567,8 @@ Notes:
   owner's `just demo` at `0702c1e` (`RAINDEER_E2E_REUSE_SERVER=1`): 4 passed, 0 gateway requests;
   the recorded What if answer still matches after the visit to Now. These runs also cover the two
   display hotfixes above.
-- Left: the owner walks through the runbook later (owner, 2026-11-20) and reads the recorded
-  answers; 9.4 stays in progress until then.
+- Done 2026-11-20: the owner walked through the runbook (before step 17, which changed no
+  recording; the story's runs after it cover it). 9.4 done.
 
 ## 9.5 Core hardening
 Status: done (2026-11-19)
@@ -652,7 +652,8 @@ Notes:
 
 ## 9.6 Dress rehearsal and sign-off
 Status: todo
-Depends on: 9.4, 9.5, 9.7 (export fonts: the PDF in the story)
+Depends on: 9.4, 9.5, 9.7 (export fonts: the PDF in the story), 9.8 (the late-stage account,
+rehearsed too)
 Suggested model: sonnet medium
 
 - Two rehearsals from a stopped stack, following the runbook alone. Note each step's time and
@@ -774,3 +775,44 @@ Notes:
   9.4 (no cassette is involved: the export calls no model).
 - Signed off (owner, 2026-11-20): the three texts of `drafts.export.missingCharacters`, as
   written above.
+
+## 9.8 A late-stage demo account
+Status: todo
+Depends on: 9.4; owner: the persona and what its file holds, at the plan
+Suggested model: opus high
+
+Added 2026-11-20 (owner): the demo shows the app at three stages. A new file (`aino.testi` after
+`just demo-reset`), a first setup (`aino.testi` after the script) and, new here, a file in use for
+months, which shows what the other two can't: a full Now, a long Timeline, Benefits, saved
+scenarios, drafts in several states, Your file with many values.
+
+- A second demo user, `eero.testi` (already in the realm), whose case file is seeded as a
+  long-used file on the demo clock: a persona's documents over months, reviewed, with decisions,
+  tracked and done deadlines, findings, benefits, saved What if scenarios and drafts in more than
+  one state (e.g. a submitted appeal and a change report being drafted). Which persona, and what
+  beyond `evals/personas/`, is settled at the plan.
+- Through the seed (`raindeer.evals.seed`: commands only, AGENTS.md rule 2), extended for what it
+  lacks today (saved scenarios, drafts, done deadlines). Anything a model writes (an explanation, a
+  letter's text) comes from existing cassettes or is left out: no live call and no new recording
+  unless the owner chooses one (R1, budget).
+- `just demo` seeds it, or a recipe beside it does, and `just demo-reset` restores it as well as
+  emptying `aino.testi`'s file.
+- The runbook describes the three stages and what to show in the third. An agent's answer on it
+  isn't recorded, so the chat or the What if assistant there answers "unavailable", or uses the
+  live fallback.
+
+Files: `backend/src/raindeer/evals/seed.py` and its tests, `evals/personas/` (if a persona gains
+scenarios or drafts), `backend/src/raindeer/evals/demo.py`, `justfile`, `docs/showcase.md`,
+`frontend/e2e/` (a short check signed in as `eero.testi`).
+
+Done when:
+- [ ] A test seeds the late-stage file on the test database through commands only, and its
+  documents, decisions, deadlines (tracked and done), saved scenarios and drafts (two states at
+  least) match what the persona file lists
+- [ ] After `just demo` (or its seeding recipe) and after `just demo-reset`, a Playwright check
+  signs in as `eero.testi` and sees the late-stage Now, Timeline, Benefits, What if (saved
+  scenarios), Drafts and Your file, nothing sent to a model
+- [ ] The runbook describes the three stages; the owner has looked at the late-stage file once
+- [ ] `just lint test` green
+
+Notes:
