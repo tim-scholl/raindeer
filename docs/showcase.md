@@ -53,7 +53,9 @@ Before each showcase:
    worker and the frontend in replay. It prints
    `demo ready: http://localhost:3100` when the API, the worker and the frontend all answer.
    It keeps running in that terminal; Ctrl-C stops the demo's processes (the services stay up).
-3. Warm up and check, in a second terminal:
+3. Warm up and check, in a second terminal, once `just demo` has printed `demo ready` (with
+   `RAINDEER_E2E_REUSE_SERVER=1` the checks only use a running frontend and stop at once if none
+   answers):
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e aleksi --project=default`.
    The story runs once against the same frontend in about three minutes, so Next has compiled
    every page before the audience sees one. It ends by deleting the account. Then
@@ -175,6 +177,7 @@ which is fine.
 | `demo: a process stopped; the demo is down` | The API, the worker or the frontend exited: its error is in the terminal (or the frontend's log). Start `just demo` again |
 | An agent's answer fails ("unavailable", or the letter "couldn't be written") | The request differs from the recording: a typed text, an onboarding answer or an earlier step. Don't ask again: a chat sends its earlier questions with each new one, so after one miss every later question in that thread misses too. Reset and start again from step 1, typing the question by hand and asking once, or switch to the live fallback |
 | A document stays "Being read" or fails | Only the two documents above are recorded for intake. Reset and start again |
+| `RAINDEER_E2E_REUSE_SERVER=1, but nothing answers at http://localhost:3100` | The check ran before the demo was ready, or the demo is down: start `just demo`, wait for `demo ready`, run the check again |
 | A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 3) before the audience |
 
 ## The live fallback

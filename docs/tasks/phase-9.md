@@ -884,3 +884,7 @@ Notes:
   been started before the demo was ready, and with `RAINDEER_E2E_REUSE_SERVER=1` Playwright
   starts its own frontend when none answers, so the demo's Next found port 3100 taken.
   The owner looked at `eero.testi`'s and `anna.testi`'s files the same day: task done.
+- Afterwards (owner, 2026-11-20): with `RAINDEER_E2E_REUSE_SERVER=1` Playwright no longer starts
+  a frontend; its web server command stops at once with "start just demo and wait for demo
+  ready first" (`frontend/playwright.config.ts`), checked with nothing answering (exit 1 at once,
+  no Next started) and against the running demo; the runbook says so.
