@@ -92,7 +92,7 @@ before signing in.
 | 15 | Mark as ready, I've submitted it, Yes, I sent it myself | "You marked it submitted on …": rAIndeer never sends anything itself |
 | 16 | Documents, Add a document, choose `aleksi-payslip-2026-09.pdf`, open it, Send the review | The payslip read and reviewed: the earned income the What if engine starts from |
 | 17 | Now (reload once if the card isn't there yet) | A new finding, "Your income doesn't match the decision": for September 2026 the decision assumes €1,650.00, the payslip shows €812.50. A rule found it, no AI (talking point below) |
-| 18 | Benefits | Aleksi's benefits and their status. General support may show "Not relevant" here though onboarding says he receives it (seen in 9.6's rehearsal, not looked into); move on |
+| 18 | Benefits | Aleksi's benefits and their status. General support shows "Not relevant": he receives it, but this file has no general support decision yet, and a benefit shows as paid only from its decision (the third stage's file has it) |
 | 19 | What if; in "Ask what if", type exactly: `If I got a full-time job at 1,600 euros a month from November for three months?` and Ask | The assistant's answer with the engine's simulation "I take a job" |
 | 20 | Show the calculation, then Open in the form | The calculation step by step; the form "I take a job" prefilled: 1,600 a month, from November 2026, three months |
 | 21 | Timeline, Drafts | The appeal deadline on the axis with a link to the decision; the appeal under "Submitted" |

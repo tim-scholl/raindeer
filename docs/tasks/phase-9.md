@@ -758,8 +758,13 @@ Notes:
   September 2026") counts the rent up to €447.00 (second group, one person) and the letter's
   €1,650.00 income. The TEST letter's amounts are made up, so the difference is the data, not an
   error; the runbook's talking point says so, for the owner to check. And General support shows
-  "Not relevant" on stage 2 though onboarding answers that Aleksi receives it; not looked into
-  (parked in STATUS; the runbook's step 18 warns the presenter).
+  "Not relevant" on stage 2 though onboarding answers that Aleksi receives it. Looked into on
+  2026-11-21: by design, not a bug. The story uploads only the housing allowance decision and
+  the payslip, so no general support decision covers the month; ADR-0028's rules
+  (`engines/rules/assess.py`, unchanged since 2026-11-11) give `paid` only from such a decision
+  and `maybe_eligible` only to someone who doesn't receive it, so `not_relevant`. The third
+  stage's file has the decision. The runbook's step 18 explains it; the wording is under
+  "Needs owner review".
 - From the review (2026-11-21): two parameter sources shown in a trace still linked to the open
   data API (1290/2002 in general support's working, 144/2024 in social assistance's). Fixed the
   same way as the sheet, the owner's choice: the stored source stays as it is (ADR-0021 freezes
