@@ -545,6 +545,12 @@ Notes:
   lint` and `just test-frontend` (700) green. Not run: `aleksi.spec.ts`, as the owner's demo held
   ports 8100 and 3100 and the story deletes the shared test user's account; the next story run
   covers it.
+- Second hotfix from the walkthrough (owner, 2026-11-20): an estimate's value (`estimated`) is
+  underlined straight in the warning colour instead of wavy, easier to read in a sentence; its
+  colour and chart icon tell it from a document's. The AI estimate keeps its wavy line, as a
+  straight one in the brand colour would match a document's. Test first (`origin.test.ts`: each
+  origin its own line and icon, the estimate's line straight and in the warning colour); `just
+  lint-frontend` and `just test-frontend` (702) green.
 - Left: the owner walks through the runbook later (owner, 2026-11-20) and reads the recorded
   answers; 9.4 stays in progress until then.
 

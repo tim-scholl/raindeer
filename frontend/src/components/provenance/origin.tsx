@@ -30,17 +30,19 @@ export const origin: Record<
     icon: Calculator,
     line: "decoration-double decoration-primary",
   },
+  // Straight, not wavy: easier to read in a sentence (owner, task 9.4); its colour and icon tell
+  // it from a document's.
   estimated: {
     icon: ChartSpline,
-    line: "decoration-wavy decoration-warning-foreground",
+    line: "decoration-solid decoration-warning-foreground",
   },
   user: { icon: UserRound, line: "decoration-dotted decoration-foreground" },
   unknown: {
     icon: CircleHelp,
     line: "decoration-dashed decoration-muted-foreground",
   },
-  // A What if answer's AI estimate (ADR-0033): a wavy line like the estimate's, told apart by its
-  // icon and the brand's colour; the error colour would read as a fault.
+  // A What if answer's AI estimate (ADR-0033): a wavy line, told apart from a document's by it and
+  // its icon; the brand's colour, as the error colour would read as a fault.
   ai_estimate: {
     icon: Sparkles,
     line: "decoration-wavy decoration-primary",
