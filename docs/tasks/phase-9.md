@@ -689,7 +689,7 @@ Done when:
 Notes:
 
 ## 9.7 Export fonts
-Status: in progress
+Status: done (2026-11-20)
 Depends on: —; owner: the font file's OK at the plan
 Suggested model: sonnet medium
 Parallel: yes (with the owner's walkthrough of 9.4; no live call, no cassette)
@@ -725,7 +725,7 @@ Done when:
 - [x] A test reads the DOCX's proofing language: fi-FI, sv-SE and en-GB for the three letter
   languages, never en-US
 - [x] The font files' licence is committed beside them, and no dependency is added to the manifests
-- [ ] `just lint test` green; `aleksi.spec.ts` still passes on `just demo-up` (its PDF and DOCX
+- [x] `just lint test` green; `aleksi.spec.ts` still passes on `just demo-up` (its PDF and DOCX
   downloads), nothing recorded again
 
 Notes:
@@ -775,6 +775,9 @@ Notes:
   9.4 (no cassette is involved: the export calls no model).
 - Signed off (owner, 2026-11-20): the three texts of `drafts.export.missingCharacters`, as
   written above.
+- Closed 2026-11-20 (in 9.4's session): `aleksi.spec.ts` passed twice in both projects against
+  `just demo` from the main checkout at `0702c1e`, which holds this task's commits, its PDF and
+  DOCX downloads included, with no request to the gateway (9.4's Notes). 9.7 done.
 
 ## 9.8 A late-stage demo account
 Status: todo
