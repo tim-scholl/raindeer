@@ -18,11 +18,22 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionm
 from corpus_support import seed_rule_parameters
 from raindeer.commands import registry
 from raindeer.commands._framework import CommandServices, FrozenClock, InMemoryJobQueue
-from raindeer.db.repositories import DeadlineRepository, DecisionRepository, EventRepository
+from raindeer.db.repositories import (
+    DeadlineRepository,
+    DecisionRepository,
+    EventRepository,
+    FindingRepository,
+)
 from raindeer.domain.findings import FindingKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.models import Event
-from raindeer.domain.statuses import DeadlineStatus, DocumentStatus, DraftStatus, ScenarioStatus
+from raindeer.domain.statuses import (
+    DeadlineStatus,
+    DocumentStatus,
+    DraftStatus,
+    FindingStatus,
+    ScenarioStatus,
+)
 from raindeer.evals.documents.golden import load_golden
 from raindeer.evals.documents.paths import GOLDEN_DIR
 from raindeer.evals.seed import DeadlineSteps, LateStage, load_late_stage, seed_late_stage
@@ -107,6 +118,8 @@ async def test_every_step_runs_on_its_own_day(
     ):
         days = [getattr(s, field) for s in late.deadlines.values()]
         assert _days(events, command) == sorted(d for d in days if d is not None), command
+    accepted = [f.accepted for f in late.findings if f.accepted is not None]
+    assert _days(events, "accept_finding") == sorted(accepted)
     # The benefits recomputed once, last, on the seeding day; nothing after the demo's instant.
     assert [e.command for e in events].count("recompute_benefits") == 1
     assert (events[-1].command, events[-1].created_at.date()) == (
@@ -127,6 +140,7 @@ async def test_the_case_file_holds_what_the_file_lists(
         now = await load_now(view)
         decisions = {d.id: d.document_id for d in await view.repo(DecisionRepository).list()}
         deadlines = await view.repo(DeadlineRepository).list()
+        findings = await view.repo(FindingRepository).list()
 
     expected = sorted(
         DocumentStatus.FAILED if GOLDEN[d].expected_failure else DocumentStatus.REVIEWED
@@ -160,10 +174,19 @@ async def test_the_case_file_holds_what_the_file_lists(
         assert {k: draft.fields.get(k) for k in steps.fields} == steps.fields
     assert {d.status for d in drafts} >= {DraftStatus.SUBMITTED, DraftStatus.DRAFTING}
 
-    # Now: nothing left to review or decide on a deadline; September's income mismatch open.
+    # Each finding the file answers in its final status, found again by no later cross-check.
+    for step in late.findings:
+        answered = [f for f in findings if f.kind is step.kind]
+        final = FindingStatus.ACCEPTED if step.accepted else FindingStatus.DISMISSED
+        assert answered and {f.status for f in answered} == {final}
+
+    # Now: nothing left to review, to decide on a deadline, or the income mismatch.
     kinds = {f.kind for f in now.findings}
-    assert FindingKind.INCOME_MISMATCH in kinds
-    assert not kinds & {FindingKind.DOCUMENT_REVIEW, FindingKind.DEADLINE_FOUND}
+    assert not kinds & {
+        FindingKind.DOCUMENT_REVIEW,
+        FindingKind.DEADLINE_FOUND,
+        FindingKind.INCOME_MISMATCH,
+    }
     assert now.benefits
 
 

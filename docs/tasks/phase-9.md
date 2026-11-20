@@ -846,7 +846,7 @@ Notes:
   `0702c1e`, whose application code is the branch's; only `aleksi.spec.ts` differs). Not run:
   `just demo` from a stopped stack and `just demo-reset`, which needs the main checkout on this
   commit and deletes `aino.testi`'s file in the running demo; so the second criterion and the
-  owner's look stay open. `just lint test` green (backend 8973, frontend 702).
+  owner's look stay open. `just lint test` green (backend 8973, frontend 702; after the change below, backend 8978, frontend 702).
 - Reviewer: nothing blocking; done: the deadline days asserted, a seed's `RuntimeError` a
   `DemoError` in `just demo-reset`, a step before the first document's receipt refused, the
   docstring. Left as is: onboarding runs on the first document's day (20 April) with the answers
@@ -855,3 +855,12 @@ Notes:
 - For the owner: the submitted appeal has empty "Demand" and "Grounds". They are `drafted`
   fields; if `update_draft_fields` takes them from the user (not checked), the file could fill
   them with TEST text written by hand. The owner chose to leave them empty (2026-11-20).
+- Changed after the owner's first look (2026-11-20, owner's approval): Eero, a user of months,
+  has dealt with the income mismatch the story shows. The file accepts it on 18 September; the
+  Incomes Register extract reviewed on 2 October raises it again from other facts (the
+  cross-check's "same finding" is its related objects and month), so the file accepts it again
+  then. The change report is submitted on 19 September, and a data request to Kela is the draft
+  still in progress (its spec has no drafted field, so its letter is whole). New in the file:
+  `findings` (accepted or dismissed, all open ones of a kind that day) and drafts without a
+  source. Social assistance left out: a benefit shows as paid only when a decision covers the
+  month, Aleksi has no toimeentulotuki decision, and the seed shows it "Not relevant" for him.

@@ -30,6 +30,10 @@ def test_aleksis_late_stage_holds_what_the_demo_shows() -> None:
     assert len(late.scenarios) >= 2
     finals = {d.statuses[-1].status if d.statuses else DraftStatus.DRAFTING for d in late.drafts}
     assert {DraftStatus.SUBMITTED, DraftStatus.DRAFTING} <= finals
+    # The income mismatch the story shows is answered here: a user of months has dealt with it.
+    assert {(f.kind.value, f.accepted is not None) for f in late.findings} == {
+        ("income_mismatch", True)
+    }
 
 
 def _write(directory: Path, body: str) -> None:
@@ -49,6 +53,8 @@ reviewed:
   aleksi-payslip-2026-09: 2026-09-16
 deadlines:
   aleksi-housing-allowance-revised: {tracked: 2026-09-18, done: 2026-09-30}
+findings:
+  - {kind: income_mismatch, accepted: 2026-09-18}
 scenarios:
   - saved_on: 2026-09-26
     type: take_job
@@ -61,6 +67,9 @@ drafts:
     statuses:
       - {status: ready, day: 2026-09-30}
       - {status: submitted, day: 2026-09-30}
+  - type: data_request
+    created_on: 2026-10-03
+    fields: {recipient: kela}
 """
 
 
@@ -69,6 +78,8 @@ def test_the_valid_late_sample_loads(tmp_path: Path) -> None:
     late = load_late_stage("aleksi", tmp_path)
     assert late.deadlines["aleksi-housing-allowance-revised"].done is not None
     assert late.drafts[0].statuses[-1].status is DraftStatus.SUBMITTED
+    assert late.drafts[1].source is None
+    assert late.findings[0].accepted is not None
 
 
 @pytest.mark.parametrize(
@@ -90,6 +101,14 @@ def test_the_valid_late_sample_loads(tmp_path: Path) -> None:
         ),
         (("saved_on: 2026-09-26", "saved_on: 2026-10-05"), "seeded_on"),
         (("saved_on: 2026-09-26", "saved_on: 2026-05-01"), "first document"),
+        (("accepted: 2026-09-18}", "accepted: 2026-09-18, dismissed: 2026-09-18}"), "accepted"),
+        (("{kind: income_mismatch, accepted: 2026-09-18}", "{kind: income_mismatch}"), "accepted"),
+        (("accepted: 2026-09-18}", "accepted: 2026-10-05}"), "seeded_on"),
+        (
+            ("  - type: data_request\n", "  - period_start: 2026-09-01\n    type: data_request\n"),
+            "source",
+        ),
+        (("  - type: data_request\n", "  - type: null\n"), "source"),
         (
             ("  - source: aleksi-housing-allowance-revised", "  - source: aleksi-payslip-2026-09"),
             "Kela letter",

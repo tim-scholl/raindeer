@@ -93,7 +93,7 @@ before signing in.
 
 Talking point for step 17: rAIndeer compares each decision's income basis with the incomes the
 user has confirmed, month by month, by a plain rule; no model reads or decides it. Aleksi would
-report the change to Kela, and rAIndeer can draft that report: the third stage shows one. The
+report the change to Kela, and rAIndeer can draft that report: the third stage shows it submitted. The
 payslip is for August's work but paid in September: income counts in the month it is paid.
 
 Aleksi's onboarding answers (`evals/personas/aleksi.yaml`):
@@ -123,11 +123,11 @@ has been in use since April. Use English, as in the script.
 
 | Screen | What to show |
 | --- | --- |
-| Now | The attention list: September's income mismatch and the two "Our calculation differs" cards for the housing allowance; the change report being drafted; the benefits paid; the latest documents |
+| Now | No income mismatch: he accepted it and reported the change in September, which the story's step 17 leads up to. The attention list holds the two "Our calculation differs" cards for the housing allowance and the data request being drafted; the benefits paid; the latest documents |
 | Timeline | April to October on the strip, the earlier entries behind "Show … earlier entries"; the appeal deadline of 23 October marked done |
 | Benefits | General support and the housing allowance, each checked against its decision |
 | What if | Two saved scenarios: a full-time job from November for three months, and a cheaper flat from December; open one for its months |
-| Drafts | The appeal, submitted on 30 September, and the change report, still a draft |
+| Drafts | The change report on his income, submitted on 19 September; the appeal, submitted on 30 September; a data request to Kela for the data behind the income estimate, still a draft (its letter is whole: no model writes any of it) |
 | Your file | Sixteen values from documents and from him, nothing waiting to be checked; a value's "Show where this comes from" |
 
 What it can't do: no agent answer was recorded on this file, so Explain, the chat, the What if

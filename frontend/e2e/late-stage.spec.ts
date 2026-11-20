@@ -42,10 +42,11 @@ test("Eero's file in use for months: Now, Timeline, Benefits, What if, Drafts an
 
   await test.step("Now", async () => {
     await expect(main(page).getByText("Needs your attention")).toBeVisible();
+    // The income mismatch the story shows is answered: he accepted it and reported the change.
     await expect(
       main(page).getByText("Your income doesn't match the decision"),
-    ).toBeVisible();
-    await expect(main(page).getByText("Change report")).toBeVisible();
+    ).toHaveCount(0);
+    await expect(main(page).getByText("Data request")).toBeVisible();
     await expect(main(page).getByText("Latest documents")).toBeVisible();
   });
 
@@ -80,15 +81,19 @@ test("Eero's file in use for months: Now, Timeline, Benefits, What if, Drafts an
       ).toBeVisible();
   });
 
-  await test.step("Drafts in two states", async () => {
+  await test.step("Drafts in two states, three drafts", async () => {
     await open(page, "/drafts", "Drafts and requests");
-    await expect(main(page).getByText(/^Appeal$/)).toBeVisible();
-    await expect(main(page).getByText(/^Change report$/)).toBeVisible();
-    await expect(
-      main(page)
-        .getByText(/^Submitted$/)
-        .first(),
-    ).toBeVisible();
+    // Drafts grouped by status, each one a link named after its type.
+    for (const [type, status] of [
+      ["Appeal", "Submitted"],
+      ["Change report", "Submitted"],
+      ["Data request", "Draft"],
+    ])
+      await expect(
+        main(page)
+          .getByRole("region", { name: status, exact: true })
+          .getByRole("link", { name: type, exact: true }),
+      ).toBeVisible();
   });
 
   await test.step("Your file", async () => {

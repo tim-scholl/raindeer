@@ -61,9 +61,15 @@ from raindeer.commands._intake import INTAKE_JOB, INTAKE_TASK
 from raindeer.commands.answer_onboarding import OnboardingAnswer
 from raindeer.config import Settings, get_settings
 from raindeer.db.engine import create_engine, create_session_factory
-from raindeer.db.repositories import DeadlineRepository, DecisionRepository, UserRepository
+from raindeer.db.repositories import (
+    DeadlineRepository,
+    DecisionRepository,
+    FindingRepository,
+    UserRepository,
+)
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.extraction import EXTRACTION_MODELS
+from raindeer.domain.findings import FindingKind
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import DocumentType, Locale, ScenarioType
 from raindeer.domain.lifecycles import DRAFT_LIFECYCLE
@@ -74,6 +80,7 @@ from raindeer.domain.statuses import (
     DocumentStatus,
     DraftStatus,
     FactStatus,
+    FindingStatus,
 )
 from raindeer.evals.documents.golden import GoldenDocument, load_golden
 from raindeer.evals.documents.paths import FIXTURES_DIR, GOLDEN_DIR, REPO_DIR
@@ -171,15 +178,39 @@ class DraftStatusStep(BaseModel):
     day: date
 
 
+class FindingStep(BaseModel):
+    """Every open finding of a kind, accepted or dismissed by the user on one day."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: FindingKind
+    accepted: date | None = None
+    dismissed: date | None = None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (self.accepted is None) == (self.dismissed is None):
+            raise ValueError("a finding is accepted or dismissed, one of them")
+        return self
+
+    @property
+    def day(self) -> date:
+        day = self.accepted or self.dismissed
+        assert day is not None
+        return day
+
+
 class DraftSteps(BaseModel):
-    """A draft started from a Kela letter's decision row, its fields and its status moves."""
+    """A draft, from a Kela letter's decision row or from nothing, its fields and its status
+    moves."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     # None: the appeal by the decision's appeal route, as `create_draft` decides.
     type: DraftType | None = None
-    # The Kela letter; `period_start` picks its decision row when it has several.
-    source: str
+    # The Kela letter; `period_start` picks its decision row when it has several. None for a
+    # type whose spec takes no source (a data request).
+    source: str | None = None
     period_start: date | None = None
     created_on: date
     fields: dict[str, str] = {}
@@ -187,6 +218,8 @@ class DraftSteps(BaseModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.source is None and (self.type is None or self.period_start is not None):
+            raise ValueError("an appeal or a decision row needs its source letter")
         status, day = DraftStatus.DRAFTING, self.created_on
         for step in self.statuses:
             if step.status is DraftStatus.DISCARDED:
@@ -206,6 +239,7 @@ class LateStage(Persona):
 
     reviewed: dict[str, date] = {}
     deadlines: dict[str, DeadlineSteps] = {}
+    findings: tuple[FindingStep, ...] = ()
     scenarios: tuple[ScenarioStep, ...] = ()
     drafts: tuple[DraftSteps, ...] = ()
 
@@ -216,7 +250,7 @@ class LateStage(Persona):
             unknown = set(ids) - listed
             if unknown:
                 raise ValueError(f"{field} not in documents: {', '.join(sorted(unknown))}")
-        unknown = {d.source for d in self.drafts} - listed
+        unknown = {d.source for d in self.drafts if d.source is not None} - listed
         if unknown:
             raise ValueError(f"draft sources not in documents: {', '.join(sorted(unknown))}")
         both = set(self.untracked_deadlines) & set(self.deadlines)
@@ -235,6 +269,7 @@ class LateStage(Persona):
         for steps in self.deadlines.values():
             days += [d for d in (steps.tracked, steps.done, steps.dismissed) if d is not None]
         days += [s.saved_on for s in self.scenarios]
+        days += [f.day for f in self.findings]
         for draft in self.drafts:
             days += [draft.created_on, *(s.day for s in draft.statuses)]
         return days
@@ -303,7 +338,7 @@ def _check_late_stage(path: Path, late: LateStage, golden: Mapping[str, GoldenDo
         if day < golden[document_id].received:
             raise PersonaError(f"{path}: {document_id} reviewed before its receipt")
     letters = [(d, steps.first()) for d, steps in late.deadlines.items()]
-    letters += [(draft.source, draft.created_on) for draft in late.drafts]
+    letters += [(d.source, d.created_on) for d in late.drafts if d.source is not None]
     for document_id, day in letters:
         if golden[document_id].type is not DocumentType.KELA_DECISION:
             raise PersonaError(f"{path}: {document_id} isn't a Kela letter")
@@ -397,7 +432,7 @@ async def _register(seeding: _Seeding, persona: Persona, keycloak_sub: str) -> U
 
 
 # The order of a late-stage file's steps on one day.
-_LOAD, _REVIEW, _DEADLINE, _DRAFT, _DRAFT_STATUS, _DONE, _SCENARIO = range(7)
+_LOAD, _REVIEW, _FINDING, _DEADLINE, _DRAFT, _DRAFT_STATUS, _DONE, _SCENARIO = range(8)
 
 type _Step = tuple[date, int, Callable[[], Awaitable[None]]]
 
@@ -419,6 +454,8 @@ async def seed_late_stage(services: CommandServices, late: LateStage, keycloak_s
         steps.append((document.received, _LOAD, partial(stage.load, document)))
         if document.expected_failure is None:
             steps.append((late.review_day(document), _REVIEW, partial(stage.review, document.id)))
+    for finding in late.findings:
+        steps.append((finding.day, _FINDING, partial(stage.answer_findings, finding)))
     for letter, handled in late.deadlines.items():
         steps += stage.deadline_steps(letter, handled)
     for draft in late.drafts:
@@ -479,6 +516,16 @@ class _LateStageSeeding:
             raise RuntimeError(f"{len(ids)} {status} deadlines found for {letter}, not one")
         await self.run(command, {"deadline_id": str(ids[0])})
 
+    async def answer_findings(self, step: FindingStep) -> None:
+        async with open_view(self.seeding.services, self.user_id) as view:
+            found = await view.repo(FindingRepository).list()
+        open_ = [f.id for f in found if f.kind is step.kind and f.status is FindingStatus.NEW]
+        if not open_:
+            raise RuntimeError(f"no open {step.kind} finding on {step.day}")
+        command = "accept_finding" if step.accepted else "dismiss_finding"
+        for finding_id in open_:
+            await self.run(command, {"finding_id": str(finding_id)})
+
     async def check_deadlines(self, late: LateStage) -> None:
         """Every deadline found is handled by the file or left untracked on purpose."""
         async with open_view(self.seeding.services, self.user_id) as view:
@@ -503,8 +550,10 @@ class _LateStageSeeding:
         return steps
 
     async def create_draft(self, draft: DraftSteps, created: dict[str, UUID]) -> None:
-        decision = await self._decision_row(draft.source, draft.period_start)
-        input: dict[str, Any] = {"source_object": {"type": "decision", "id": str(decision)}}
+        input: dict[str, Any] = {}
+        if draft.source is not None:
+            decision = await self._decision_row(draft.source, draft.period_start)
+            input["source_object"] = {"type": "decision", "id": str(decision)}
         if draft.type is not None:
             input["type"] = draft.type.value
         result = await self.run("create_draft", input)
