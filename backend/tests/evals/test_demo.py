@@ -132,10 +132,10 @@ def test_the_api_url_may_end_in_a_slash(url: str) -> None:
 
 def test_the_demo_seeds_eero_late_and_anna_as_jari_in_english() -> None:
     assert (
-        SeededUser(persona="aleksi", username="eero.testi", late=True),
-        SeededUser(persona="jari", username="anna.testi", locale=Locale.EN),
+        SeededUser(persona="aleksi", username="eero.testi@example.com", late=True),
+        SeededUser(persona="jari", username="anna.testi@example.com", locale=Locale.EN),
     ) == SEEDED_USERS
-    assert DEMO_USER not in {u.username for u in SEEDED_USERS}
+    assert f"{DEMO_USER}@example.com" not in {u.username for u in SEEDED_USERS}
 
 
 def test_the_reset_empties_the_new_file_then_seeds_the_others_again() -> None:
@@ -144,7 +144,11 @@ def test_the_reset_empties_the_new_file_then_seeds_the_others_again() -> None:
         delete=lambda user: calls.append(("delete", user)),
         seed=lambda user: calls.append(("seed", user.username)),
     )
-    assert calls == [("delete", "aino.testi"), ("seed", "eero.testi"), ("seed", "anna.testi")]
+    assert calls == [
+        ("delete", "aino.testi"),
+        ("seed", "eero.testi@example.com"),
+        ("seed", "anna.testi@example.com"),
+    ]
 
 
 def test_a_seed_that_fails_is_a_demo_error() -> None:
@@ -159,5 +163,5 @@ def test_a_seed_that_finds_the_file_unexpected_is_a_demo_error() -> None:
     def unexpected(user: SeededUser) -> None:
         raise RuntimeError("2 proposed deadlines found for aleksi-yleistuki, not one")
 
-    with pytest.raises(DemoError, match=r"eero\.testi: 2 proposed deadlines"):
+    with pytest.raises(DemoError, match=r"eero\.testi@example\.com: 2 proposed deadlines"):
         reset_demo(delete=lambda user: None, seed=unexpected)

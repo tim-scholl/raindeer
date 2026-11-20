@@ -168,7 +168,7 @@ which is fine.
 | --- | --- |
 | `just demo` stops with `demo: this is a git worktree` or `Postgres runs on …` | It was started from another checkout than the stack's. Run it from the main checkout |
 | `demo: no token for aino.testi` | Keycloak isn't up or the realm or its user is missing (`docs/owner-checklist.md`) |
-| `demo: seeding eero.testi: …` or `demo: seeding anna.testi: …`, for example `Keycloak refused the token request` | The realm has no such user, or another password: that file can't be seeded (`docs/owner-checklist.md`) |
+| `demo: seeding eero.testi@example.com: …` or `demo: seeding anna.testi@example.com: …`, for example `Keycloak refused the token request` | The realm has no such user, or another password: that file can't be seeded (`docs/owner-checklist.md`) |
 | `demo: worker: 2 workers on the queue` | Another worker runs (`just worker`): stop it and start `just demo` again |
 | `demo: port 8100 is taken` (or 3100) | `just api`, `pnpm dev` or an earlier demo still runs: stop it |
 | `demo: api: …` or `frontend: …` after three minutes | Look at the terminal's log; the frontend's is the file `just demo` names when it starts (`raindeer-demo-next.log` in the temporary folder) |

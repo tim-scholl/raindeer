@@ -44,6 +44,8 @@ class SeededUser:
     """A demo user whose file `just demo` seeds and `just demo-reset` seeds again (task 9.8)."""
 
     persona: str
+    # The email: Keycloak signs a user in by it whether the realm import named the user
+    # (`eero.testi`) or the admin console did, which takes the email as the username.
     username: str
     late: bool = False
     locale: Locale | None = None
@@ -51,9 +53,9 @@ class SeededUser:
 
 SEEDED_USERS: Final = (
     # The third stage: a file in use for months (docs/showcase.md).
-    SeededUser(persona="aleksi", username="eero.testi", late=True),
+    SeededUser(persona="aleksi", username="eero.testi@example.com", late=True),
     # Social assistance paid, which Aleksi's documents can't show; in the demo's language.
-    SeededUser(persona="jari", username="anna.testi", locale=Locale.EN),
+    SeededUser(persona="jari", username="anna.testi@example.com", locale=Locale.EN),
 )
 # Procrastinate's workers write a heartbeat every 10 seconds by default.
 HEARTBEAT_WITHIN: Final = timedelta(seconds=30)

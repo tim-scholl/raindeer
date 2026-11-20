@@ -872,5 +872,9 @@ Notes:
   deadline of 29 October tracked. `just demo`, `just demo-live` and `just demo-reset` seed both
   users through `raindeer.evals.demo seed` (`SEEDED_USERS`); the recipe `_demo-late` became
   `_demo-seed`. The realm file has the user; the running realm needs the owner to add it
-  (`docs/owner-checklist.md`), so `late-stage.spec.ts`'s Anna test hasn't run yet.
+  (`docs/owner-checklist.md`); the owner added it on 2026-11-20. The admin console takes the
+  email as the username (the realm's `registrationEmailAsUsername`), so `just token anna.testi`
+  was refused and `SEEDED_USERS` names each user by email, which Keycloak accepts for imported
+  and hand-made users alike. `just _demo-seed` seeded both on the owner's database, and both
+  tests of `late-stage.spec.ts` passed against the running demo.
   `just lint test` green after it (backend 8980, frontend 702).

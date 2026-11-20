@@ -135,8 +135,9 @@ test("Anna's file, Jari's: social assistance paid, a possible housing allowance,
 
   await test.step("Benefits", async () => {
     await open(page, "/benefits", "Your benefits");
+    // The benefit's name capitalised by CSS: matched without regard to case.
     await expect(
-      main(page).getByText("Social assistance", { exact: true }).first(),
+      main(page).getByRole("heading", { level: 2, name: "Social assistance" }),
     ).toBeVisible();
     // The statuses as the page reads them: paid from his decision, the others not.
     const benefits = await api(page, "/v1/benefits");
