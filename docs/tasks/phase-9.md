@@ -780,7 +780,7 @@ Notes:
   DOCX downloads included, with no request to the gateway (9.4's Notes). 9.7 done.
 
 ## 9.8 A late-stage demo account
-Status: done
+Status: done (2026-11-20)
 Depends on: 9.4; owner: the persona and what its file holds, at the plan
 Suggested model: opus high
 
