@@ -22,11 +22,12 @@ export const password = testUserPassword();
 export const screenshotDir =
   process.env.RAINDEER_SCREENSHOTS_DIR || "../docs/tasks/screenshots";
 
-/** Fills Keycloak's sign-in form as the test user; the email address is the username (ADR-0030). */
-export async function signIn(page: Page) {
-  await page
-    .getByLabel("Email", { exact: true })
-    .fill("aino.testi@example.com");
+/**
+ * Fills Keycloak's sign-in form as a test user, `aino.testi` unless named; the email address is
+ * the username (ADR-0030). The realm's test users share one password.
+ */
+export async function signIn(page: Page, email = "aino.testi@example.com") {
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Sign in" }).click();
 }

@@ -61,10 +61,11 @@ seed persona *args:
 worker:
     {{ uv_run }} python -m raindeer.worker
 
-# The showcase from a stopped stack: services, migrations, the realm check, then the API, the
-# worker and the frontend in replay, and the readiness check (docs/showcase.md)
+# The showcase from a stopped stack: services, migrations, the realm check, the late-stage
+# user's file seeded, then the API, the worker and the frontend in replay, and the readiness
+# check (docs/showcase.md)
 # Bring the whole demo up from a stopped stack, replayed, at http://localhost:3100
-demo: _demo-data up migrate _demo-realm (_demo "replay" "frontend")
+demo: _demo-data up migrate _demo-realm _demo-late (_demo "replay" "frontend")
 
 # Compose binds data/ beside the compose file, so `just up` from another checkout (a worktree)
 # would recreate Postgres and SeaweedFS on that checkout's empty data/ (task 9.4)
@@ -89,10 +90,16 @@ _demo-data:
         fi
     done
 
-# Delete the demo user's case file through the API, so the next run starts at the landing page
+# Empty the demo user's case file through the API and seed the late-stage user's again (eero.testi)
 [working-directory('backend')]
 demo-reset:
     {{ uv_run }} python -m raindeer.evals.demo reset
+
+# The demo's third stage (task 9.8): eero.testi's file replaced by Aleksi's after months of use,
+# through the commands, with no model call
+[working-directory('backend')]
+_demo-late:
+    {{ uv_run }} python -m raindeer.evals.seed aleksi --user eero.testi --late
 
 # The realm and its test user: a token for aino.testi proves both (the realm import is the owner's)
 [working-directory('backend')]
@@ -110,7 +117,7 @@ demo-record: (_demo "record")
 # The showcase's live fallback (docs/showcase.md): as `just demo`, but the agents call the showcase
 # models, recorded to a temporary folder so the committed cassettes stay as they are. Costs money.
 # Run the demo with the agents live on the gateway's mapping, at http://localhost:3100
-demo-live: _demo-data _demo-realm (_demo "record" "frontend" "scratch")
+demo-live: _demo-data _demo-realm _demo-late (_demo "record" "frontend" "scratch")
 
 [working-directory('backend')]
 _demo mode frontend="" agents="committed":

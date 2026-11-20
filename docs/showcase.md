@@ -16,15 +16,29 @@ an explanation's mode or the phone width and downloading are free; typing anythi
 changing the case file in another order before the two questions, makes the next agent answer
 fail as unavailable.
 
+## Three stages
+
+The demo shows the app at three stages of use (task 9.8):
+
+| Stage | Signed in as | What it shows |
+| --- | --- | --- |
+| 1. A new file | `aino.testi`, after `just demo-reset` | The landing page, the deal screen and onboarding, an empty Now (steps 1 to 4) |
+| 2. A first setup | `aino.testi`, after the script | Two documents read, the decision explained, the appeal deadline tracked, the appeal submitted, the income finding, one What if answer (steps 5 to 22) |
+| 3. A file in use for months | `eero.testi`, seeded by `just demo` | Aleksi's file from April to October: what the other two can't show (below) |
+
+The third stage is Aleksi again, as his file would look after half a year of use; the script
+doesn't change it. `just demo` seeds it before it starts and `just demo-reset` seeds it again
+(`evals/personas/late/aleksi.yaml`, through the commands, no model call).
+
 ## Setup
 
 Once, before the day:
 - The main checkout (not a worktree) on the branch with phase 9, with `infra/compose/.env` and
   the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
   data in `data/` beside the compose file, and a worktree's is empty.
-- The realm `raindeer` with the test user `aino.testi@example.com` (`docs/owner-checklist.md`).
-  Its password is `KEYCLOAK_TEST_USER_PASSWORD` in `infra/compose/.env`; keep it in the password
-  manager for the sign-in.
+- The realm `raindeer` with the test users `aino.testi@example.com` and `eero.testi@example.com`
+  (`docs/owner-checklist.md`). Their password is `KEYCLOAK_TEST_USER_PASSWORD` in
+  `infra/compose/.env`; keep it in the password manager for the sign-in.
 - Chrome or Chromium: the document's page shows the PDF in the browser's own viewer.
 - The two documents to upload, from `evals/fixtures/documents/`:
   `aleksi-housing-allowance-revised.pdf` (the decision) and `aleksi-payslip-2026-09.pdf`.
@@ -33,13 +47,16 @@ Before each showcase:
 1. Stop `just api` and `pnpm dev` (ports 8100 and 3100) and any `just worker`: a second worker
    would take the agents' jobs live. `just demo` refuses to start while a port is taken.
 2. `just demo` from the main checkout. It starts the services (`just up`), runs `just migrate`,
-   checks the realm, then starts the API, the worker and the frontend in replay. It prints
+   checks the realm, seeds `eero.testi`'s file (the third stage), then starts the API, the
+   worker and the frontend in replay. It prints
    `demo ready: http://localhost:3100` when the API, the worker and the frontend all answer.
    It keeps running in that terminal; Ctrl-C stops the demo's processes (the services stay up).
 3. Warm up and check, in a second terminal:
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e aleksi --project=default`.
    The story runs once against the same frontend in about three minutes, so Next has compiled
-   every page before the audience sees one. It ends by deleting the account.
+   every page before the audience sees one. It ends by deleting the account. Then
+   `RAINDEER_E2E_REUSE_SERVER=1 just e2e late-stage --project=default` checks the third stage in
+   a few seconds; it only reads, so `eero.testi`'s file stays as seeded.
 4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
 
 ## The script
@@ -76,7 +93,7 @@ before signing in.
 
 Talking point for step 17: rAIndeer compares each decision's income basis with the incomes the
 user has confirmed, month by month, by a plain rule; no model reads or decides it. Aleksi would
-report the change to Kela, and rAIndeer can draft that report, which the demo doesn't show. The
+report the change to Kela, and rAIndeer can draft that report: the third stage shows one. The
 payslip is for August's work but paid in September: income counts in the month it is paid.
 
 Aleksi's onboarding answers (`evals/personas/aleksi.yaml`):
@@ -98,12 +115,35 @@ Aleksi's onboarding answers (`evals/personas/aleksi.yaml`):
 The phone layout (360 px) can be shown at any point with the browser's device toolbar: the chat
 and the What if assistant become sheets behind a button.
 
+## The third stage
+
+After the script, or instead of its second half: sign out from the account menu or open another
+private window, and sign in as `eero.testi@example.com`. Sign-in goes straight to Now: the file
+has been in use since April. Use English, as in the script.
+
+| Screen | What to show |
+| --- | --- |
+| Now | The attention list: September's income mismatch and the two "Our calculation differs" cards for the housing allowance; the change report being drafted; the benefits paid; the latest documents |
+| Timeline | April to October on the strip, the earlier entries behind "Show … earlier entries"; the appeal deadline of 23 October marked done |
+| Benefits | General support and the housing allowance, each checked against its decision |
+| What if | Two saved scenarios: a full-time job from November for three months, and a cheaper flat from December; open one for its months |
+| Drafts | The appeal, submitted on 30 September, and the change report, still a draft |
+| Your file | Sixteen values from documents and from him, nothing waiting to be checked; a value's "Show where this comes from" |
+
+What it can't do: no agent answer was recorded on this file, so Explain, the chat, the What if
+assistant and "Write the text" answer "unavailable" in replay; show them on `aino.testi`'s file,
+or use the live fallback. The submitted appeal's "Demand" and "Grounds" are empty for the same
+reason: a model writes them. Opening screens, the decision, a document, a scenario and the
+downloads is free. Changing the file (accepting a card, moving a draft) keeps the change until
+the next `just demo-reset`.
+
 ## Reset between runs
 
 `just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's
-`delete_account` command. Close the private window and open a new one, so no session is left;
-the next run starts at the landing page with an empty file. Step 23 deletes the account too; the
-reset then finds nothing left, which is fine.
+`delete_account` command, then seeds `eero.testi`'s file again, as `just demo` did. Close the
+private window and open a new one, so no session is left; the next run starts at the landing
+page with an empty file. Step 23 deletes the account too; the reset then finds nothing left,
+which is fine.
 
 ## If a step fails
 
@@ -111,6 +151,7 @@ reset then finds nothing left, which is fine.
 | --- | --- |
 | `just demo` stops with `demo: this is a git worktree` or `Postgres runs on …` | It was started from another checkout than the stack's. Run it from the main checkout |
 | `demo: no token for aino.testi` | Keycloak isn't up or the realm or its user is missing (`docs/owner-checklist.md`) |
+| `seed: Keycloak refused the token request` (from `just demo`), or `demo: seeding eero.testi: …` (from `just demo-reset`) | The realm has no `eero.testi`, or another password: the third stage can't be seeded (`docs/owner-checklist.md`) |
 | `demo: worker: 2 workers on the queue` | Another worker runs (`just worker`): stop it and start `just demo` again |
 | `demo: port 8100 is taken` (or 3100) | `just api`, `pnpm dev` or an earlier demo still runs: stop it |
 | `demo: api: …` or `frontend: …` after three minutes | Look at the terminal's log; the frontend's is the file `just demo` names when it starts (`raindeer-demo-next.log` in the temporary folder) |

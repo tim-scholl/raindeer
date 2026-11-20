@@ -7,7 +7,8 @@ then fetches the public pages once so the first click doesn't wait for Next to c
 `just demo-reset` runs `reset`: the story's test user deletes its account through the API's
 `delete_account` command (AGENTS.md rule 2), so the next run starts at the landing page with an
 empty case file. An absent case file is no error: the API registers the subject on first sight,
-and the command deletes it again.
+and the command deletes it again. Then the late-stage user's file, Aleksi's after months of use,
+is seeded again through the commands (task 9.8), as `just demo` seeds it before starting.
 """
 
 import argparse
@@ -27,12 +28,15 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from raindeer.config import get_settings
 from raindeer.db.engine import create_engine
 from raindeer.domain.ids import new_id
-from raindeer.evals.seed import PersonaError, realm_token
+from raindeer.evals.seed import PersonaError, realm_token, seed_dev
 from raindeer.log import configure_logging
 
 API_URL: Final = "http://127.0.0.1:8100"
 WEB_URL: Final = "http://localhost:3100"
 DEMO_USER: Final = "aino.testi"
+# The demo's third stage: a file in use for months (task 9.8, docs/showcase.md).
+LATE_STAGE_USER: Final = "eero.testi"
+LATE_STAGE_PERSONA: Final = "aleksi"
 # Procrastinate's workers write a heartbeat every 10 seconds by default.
 HEARTBEAT_WITHIN: Final = timedelta(seconds=30)
 # Pages a signed-out visit reaches; the proxy sends every other page to sign-in uncompiled.
@@ -165,21 +169,41 @@ def reset(username: str) -> None:
         raise DemoError(f"the API doesn't answer at {API_URL}; is `just demo` running?") from None
 
 
+def seed_late_stage_user(persona: str, username: str) -> None:
+    asyncio.run(seed_dev(persona, username, late=True))
+
+
+def reset_demo(
+    delete: Callable[[str], None] = reset,
+    seed: Callable[[str, str], None] = seed_late_stage_user,
+) -> None:
+    """The new user's file emptied, then the late-stage user's seeded again."""
+    delete(DEMO_USER)
+    try:
+        seed(LATE_STAGE_PERSONA, LATE_STAGE_USER)
+    # PersonaError: Keycloak or the file; RuntimeError: the seed found the case file unexpected.
+    except (PersonaError, RuntimeError) as error:
+        raise DemoError(f"seeding {LATE_STAGE_USER}: {error}") from None
+
+
 def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(prog="demo", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     ready_parser = commands.add_parser("ready", help="wait until the demo stack answers")
     ready_parser.add_argument("--timeout", type=float, default=180.0)
-    commands.add_parser("reset", help=f"delete {DEMO_USER}'s case file through the API")
+    commands.add_parser(
+        "reset",
+        help=f"delete {DEMO_USER}'s case file through the API, seed {LATE_STAGE_USER}'s again",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "ready":
             asyncio.run(ready(args.timeout))
             print(f"demo ready: {WEB_URL}")
         else:
-            reset(DEMO_USER)
+            reset_demo()
             print(
-                f"demo reset: {DEMO_USER}'s case file deleted; "
+                f"demo reset: {DEMO_USER}'s case file deleted, {LATE_STAGE_USER}'s seeded again; "
                 f"open {WEB_URL} in a new private window"
             )
     except DemoError as error:

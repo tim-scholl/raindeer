@@ -780,7 +780,7 @@ Notes:
   DOCX downloads included, with no request to the gateway (9.4's Notes). 9.7 done.
 
 ## 9.8 A late-stage demo account
-Status: todo
+Status: in progress
 Depends on: 9.4; owner: the persona and what its file holds, at the plan
 Suggested model: opus high
 
@@ -809,13 +809,49 @@ scenarios or drafts), `backend/src/raindeer/evals/demo.py`, `justfile`, `docs/sh
 `frontend/e2e/` (a short check signed in as `eero.testi`).
 
 Done when:
-- [ ] A test seeds the late-stage file on the test database through commands only, and its
+- [x] A test seeds the late-stage file on the test database through commands only, and its
   documents, decisions, deadlines (tracked and done), saved scenarios and drafts (two states at
   least) match what the persona file lists
 - [ ] After `just demo` (or its seeding recipe) and after `just demo-reset`, a Playwright check
   signs in as `eero.testi` and sees the late-stage Now, Timeline, Benefits, What if (saved
   scenarios), Drafts and Your file, nothing sent to a model
 - [ ] The runbook describes the three stages; the owner has looked at the late-stage file once
-- [ ] `just lint test` green
+- [x] `just lint test` green
 
 Notes:
+- Plan approved as proposed (2026-11-20, owner): Aleksi as the persona; `locale: en`; the
+  yleistuki deadline dismissed, the revised decision's appeal deadline tracked and done; no
+  obligation, so Coming up stays empty; the appeal's letter text from the 9.4 recording if its
+  request matched, else left out.
+- The late-stage file is `evals/personas/late/aleksi.yaml` (`LateStage`, `load_late_stage`,
+  `seed_late_stage` in `raindeer.evals.seed`): the persona file's fields plus `reviewed`,
+  `deadlines`, `scenarios` and `drafts`, each step on its own day, run in day order through the
+  commands; the benefits recomputed last on `seeded_on`. `just seed aleksi --user eero.testi
+  --late` seeds it; `just demo` and `just demo-live` run it as `_demo-late`; `just demo-reset`
+  (`reset_demo`) empties `aino.testi`'s file, then seeds `eero.testi`'s again.
+- Found while seeding: the yleistuki letter, reviewed in May, yields an appeal deadline (the
+  persona seed reviews it in October and finds none), so the file dismisses it on 13 May.
+- The appeal's letter text is left out: the recorded drafter request
+  (`evals/fixtures/llm/demo/worker.json`) carries the appeal deadline `tracked` with 18 days
+  left and its next reminder on 9 October, so it matches only a drafter run on the demo day
+  itself, before the deadline is done; the file submits the appeal on 30 September. The
+  submitted appeal therefore shows "Demand" and "Grounds" empty (runbook, "The third stage").
+- `frontend/e2e/late-stage.spec.ts` only reads: it fails on any request to the API other than a
+  GET, so no command runs and nothing reaches a model. `signIn` takes the user's email.
+- Checked (2026-11-20): `test_seed_late_stage_db.py` seeds the file on the test database, with
+  every model request refused, and compares documents, deadlines (dismissed, tracked to done),
+  scenarios and drafts (submitted, drafting) and each step's day with the file; seeding twice gives
+  the same commands. `just _demo-late` seeded `eero.testi` on the owner's database, and
+  `late-stage.spec.ts` passed against the owner's running `just demo` (main checkout at
+  `0702c1e`, whose application code is the branch's; only `aleksi.spec.ts` differs). Not run:
+  `just demo` from a stopped stack and `just demo-reset`, which needs the main checkout on this
+  commit and deletes `aino.testi`'s file in the running demo; so the second criterion and the
+  owner's look stay open. `just lint test` green (backend 8973, frontend 702).
+- Reviewer: nothing blocking; done: the deadline days asserted, a seed's `RuntimeError` a
+  `DemoError` in `just demo-reset`, a step before the first document's receipt refused, the
+  docstring. Left as is: onboarding runs on the first document's day (20 April) with the answers
+  of `aleksi.yaml`, so the file says "receives yleistuki" before the yleistuki letter (12 May);
+  only the order of the Timeline's entries shows it.
+- For the owner: the submitted appeal has empty "Demand" and "Grounds". They are `drafted`
+  fields; if `update_draft_fields` takes them from the user (not checked), the file could fill
+  them with TEST text written by hand. Not done: the plan said left out.
