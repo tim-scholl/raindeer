@@ -664,14 +664,25 @@ Suggested model: sonnet medium
 - The owner's checks before the showcase: the Finlex open data terms (STATUS, "Owner actions
   needed"), and that the showcase share's remainder and the Anthropic balance are enough.
 - The plan's outcome under "Phase 9"; STATUS updated and its closed parked entries removed.
+- The section sheet's Finlex link opens a page a person can read (found in 9.4's walkthrough,
+  owner, 2026-11-20). Today `data.finlex.url` (`section-version-sheet.tsx`) is the open data
+  API's address the corpus is ingested from (`corpus/finlex.py`, `version_url`), e.g.
+  `opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/2014/938/fin@20260632`,
+  which a browser shows as XML. Link instead to the statute's page on finlex.fi in the sheet's
+  language, at the cited version if finlex.fi has such an address (checked on the live site at the
+  plan), else its current consolidated page with the cited version's date shown. The API address
+  stays the stored source reference. No cassette or prompt changes.
 
 Files: the runbook, `docs/implementation-plan.md`, `STATUS.md`, `docs/tasks/phase-9.md`,
-`docs/owner-checklist.md`.
+`docs/owner-checklist.md`; for the link `backend/src/raindeer/corpus/finlex.py` or the section
+view's query, `backend/openapi.json` and the generated client if the view changes,
+`frontend/src/components/provenance/section-version-sheet.tsx` and its test.
 
 Done when:
 - [ ] Two rehearsals passed by the runbook alone, with their times in Notes
 - [ ] The spend figures and the remaining headroom are in Notes and in the plan's outcome
 - [ ] Every phase criterion above is ticked with its evidence, or listed as open with its cause
+- [ ] A test shows the section sheet's Finlex link pointing to finlex.fi, not to the open data API
 - [ ] `just lint test` green
 
 Notes:
