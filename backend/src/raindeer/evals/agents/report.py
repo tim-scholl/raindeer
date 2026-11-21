@@ -307,6 +307,11 @@ def report_json(
                 for (label, verdict), n in sorted(metrics.verifier.counts.items())
             ],
         },
+        # Each labelled claim's verdict by id (None: invalid), so runs compare claim by claim.
+        "verdicts": {
+            id: None if verdict is None else verdict.value
+            for id, verdict in sorted(runs.verdicts.items())
+        },
         "groups": [
             {
                 "kind": g.kind,

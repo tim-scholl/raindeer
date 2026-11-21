@@ -116,5 +116,6 @@
     }
   ],
   "removed_claims": 0,
-  "text_status": "ready"
+  "text_status": "ready",
+  "pdf_missing_characters": []
 }

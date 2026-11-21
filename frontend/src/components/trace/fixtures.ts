@@ -19,6 +19,7 @@ const external: S["TraceExternalSource"] = {
   kind: "external",
   title: "Kela: General support",
   url: "https://example.test/yleistuki",
+  page_url: null,
   published: "2026-07-09",
   read_on: "2026-11-10",
 };

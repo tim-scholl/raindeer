@@ -9,6 +9,7 @@ import {
   numberSources,
   originsOf,
   sameSentence,
+  spacedParts,
   withoutRepeatedLead,
 } from "./claim-sources";
 
@@ -189,5 +190,71 @@ describe("originsOf", () => {
         claim([slot("c", null, "document"), slot("d", null, "calculated")]),
       ]),
     ).toEqual(["document", "calculated", "user"]);
+  });
+});
+
+describe("spacedParts", () => {
+  // The words around each value, as the parts would read; a value as [name].
+  const read = (parts: Claim["parts"]) =>
+    spacedParts(parts)
+      .map((part) => (part.type === "text" ? part.text : `[${part.slot}]`))
+      .join("");
+
+  it("puts a space between a value and the words it touches (task 9.4)", () => {
+    // As Sonnet 5.5 writes them: no space at the edges of a text part.
+    expect(
+      read([
+        text("Kela granted housing allowance of"),
+        slot("decision.amount"),
+        text("for the period"),
+        slot("decision.period"),
+        text("."),
+      ]),
+    ).toBe(
+      "Kela granted housing allowance of [decision.amount] for the period [decision.period].",
+    );
+  });
+
+  it("adds no second space where the text has one", () => {
+    // As the Qwen recordings were written.
+    const parts = [
+      text("Kela granted housing allowance of "),
+      slot("decision.amount"),
+      text(" for the period "),
+      slot("decision.period"),
+      text("."),
+    ];
+    expect(spacedParts(parts)).toEqual(parts);
+  });
+
+  it("keeps punctuation and a Finnish case ending on the value", () => {
+    expect(
+      read([
+        text("Tuki ("),
+        slot("decision.amount"),
+        text("), ja"),
+        slot("deadline.due_date"),
+        text(":n jälkeen "),
+        slot("x.a"),
+        text(", "),
+        slot("x.b"),
+        text("; "),
+        slot("x.c"),
+        text("%"),
+      ]),
+    ).toBe(
+      "Tuki ([decision.amount]), ja [deadline.due_date]:n jälkeen [x.a], [x.b]; [x.c]%",
+    );
+  });
+
+  it("separates two values that meet, and leaves a value alone at the edges", () => {
+    expect(read([slot("x.a"), slot("x.b")])).toBe("[x.a] [x.b]");
+    expect(read([slot("x.a")])).toBe("[x.a]");
+  });
+
+  it("changes no text part in place", () => {
+    const first = text("of");
+    spacedParts([first, slot("x.a")]);
+    expect(first.text).toBe("of");
   });
 });

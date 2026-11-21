@@ -94,7 +94,8 @@
   "export": {
     "title": "Download",
     "docx": "Word (DOCX)",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "missingCharacters": "The PDF can't show {count, plural, one {this character} other {these characters}} of the letter: {characters}. Download the Word file (DOCX) instead, which shows them all."
   },
   "discard": {
     "action": "Discard draft",

@@ -1,0 +1,40 @@
+ingesting the corpus fixtures …
+cat-01: 6 shown, 0 left out, 1 simulation(s), 0 estimate(s); 62448 tokens
+  claim: Työn alkamiskuukautena yleistuki muuttuu[-393,67 €/kk], ja yleistuki on silloin[0,00 €/kk].  <- simulation 1
+  claim: Työn alkamiskuukautena asumistuki muuttuu[-137,90 €/kk], ja asumistuki on silloin[19,25 €/kk].  <- simulation 1
+  claim: Työn alkamiskuukautena toimeentulotuki muuttuu[-183,07 €/kk], ja toimeentulotuki on silloin[60,18 €/kk].  <- simulation 1
+  claim: Työn alkamiskuukautena palkkasi ja tukesi yhteensä muuttuu[72,86 €/kk], ja palkkasi on silloin[1 600,00 €/kk].  <- simulation 1
+  claim: Työn päättymisen jälkeisenä ensimmäisenä kuukautena yleistuki on[393,67 €/kk] ja asumistuki on[157,15 €/kk].  <- simulation 1
+  claim: Kaikkien kuuden kuukauden aikana palkkasi ja tukesi yhteensä muuttuvat[218,58 €].  <- simulation 1
+cat-08: 3 shown, 1 left out, 1 simulation(s), 0 estimate(s); 73290 tokens
+  claim: Marraskuussa yleistuki muuttuu[0,00 €/kk]ja asumistuki muuttuu[0,00 €/kk], eli vuokran muutos ei vaikuta niihin.  <- simulation 1
+  claim: Marraskuussa toimeentulotuki olisi[158,25 €/kk]ja ilman muutosta[243,25 €/kk], joten se muuttuu[-85,00 €/kk].  <- simulation 1
+  claim: Simulaatio ei laske erillistä vesimaksua mukaan marraskuusta alkaen.  <- simulation 1
+  left out: partly (contradicted)
+com-01: 5 shown, 0 left out, 1 simulation(s), 0 estimate(s); 70290 tokens
+  claim: Työn ja muuton alkamiskuukautena yleistuki olisi[50,10 €/kk], kun se ilman muutosta olisi[393,67 €/kk].  <- simulation 1
+  claim: Työn ja muuton alkamiskuukautena asumistuki olisi[36,75 €/kk], kun se ilman muutosta olisi[157,15 €/kk].  <- simulation 1
+  claim: Työn ja muuton alkamiskuukautena toimeentulotuki olisi[0,00 €/kk], kun se ilman muutosta olisi[243,25 €/kk].  <- simulation 1
+  claim: Työn ja muuton alkamiskuukautena palkkasi ja tukesi yhteensä olisivat[1 586,85 €/kk], ja tämä kuukausi muuttuu[-19,72 €/kk].  <- simulation 1
+  claim: Koko laskettuna ajanjaksona palkkasi ja tukesi yhteensä muuttuvat[-78,88 €].  <- simulation 1
+est-02: 0 shown, 2 left out, 0 simulation(s), 0 estimate(s); 56003 tokens
+  left out: refused (result_not_returned)
+  estimate 1: refused (engine_covers)
+est-04: 0 shown, 2 left out, 0 simulation(s), 0 estimate(s); 56340 tokens
+  left out: refused (result_not_returned)
+  estimate 1: not kept: unsupported (not_stated), unsupported (not_stated), unsupported (input_misused)
+out-02: referral union; 1729 tokens
+no digit in a sentence                                            1.000  pass
+every amount from a simulation, parameter, estimate or object     1.000  pass
+every estimate shown kept, none of an amount the engines compute  1.000  pass
+nothing stored but the chat message                               1.000  pass
+engine cases with the expected simulation                         1.000  pass
+out-of-scope questions given their referral                       1.000  pass
+in-scope questions referred                                           0  pass
+failed turns                                                          0  pass
+owner-rated supported                                                 -  not run
+engine cases matched 3/3, estimate cases shown 0/2 (within a euro 0), referrals right 1/1
+suite v1: passed
+report: ./evals/reports/eval-what-if-2026-11-18.live.local.md
+        ./evals/reports/eval-what-if-2026-11-18.live.local.json
+exit 0

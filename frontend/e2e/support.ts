@@ -22,11 +22,12 @@ export const password = testUserPassword();
 export const screenshotDir =
   process.env.RAINDEER_SCREENSHOTS_DIR || "../docs/tasks/screenshots";
 
-/** Fills Keycloak's sign-in form as the test user; the email address is the username (ADR-0030). */
-export async function signIn(page: Page) {
-  await page
-    .getByLabel("Email", { exact: true })
-    .fill("aino.testi@example.com");
+/**
+ * Fills Keycloak's sign-in form as a test user, `aino.testi` unless named; the email address is
+ * the username (ADR-0030). The realm's test users share one password.
+ */
+export async function signIn(page: Page, email = "aino.testi@example.com") {
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
@@ -290,6 +291,107 @@ export async function resetMedia(page: Page) {
 /** The current page as `checkScreen` checks it, without screenshots. */
 export const check = (page: Page) =>
   checkScreen(page, new URL(page.url()).pathname);
+
+/** One answer of a persona file (`evals/personas/*.yaml`), as `aleksi-onboarding.json` holds it. */
+export type PersonaAnswer = {
+  key: string;
+  value: { type: string; value: unknown };
+};
+
+type CatalogQuestion = {
+  fact_key: string;
+  show_if: { fact_key: string; in?: string[]; answered?: boolean } | null;
+};
+
+/** The text a field takes for an answer: a code, a number, an ISO date or euros ("780"). */
+function fieldText(answer: PersonaAnswer["value"]): string {
+  switch (answer.type) {
+    case "money":
+      return String((answer.value as { cents: number }).cents / 100);
+    case "boolean":
+      return answer.value ? "yes" : "no";
+    default:
+      return String(answer.value);
+  }
+}
+
+/**
+ * Answers onboarding with a persona's own answers, in the catalog's order: a question the persona
+ * answered gets its answer, one it didn't is skipped (its optional questions only). Which
+ * questions are asked follows the catalog's `show_if`, as the screen does. Each input kind is
+ * checked the first time it shows.
+ */
+export async function answerOnboardingAs(page: Page, persona: PersonaAnswer[]) {
+  const answers = new Map(persona.map((a) => [a.key, a.value]));
+  const catalog = await api(page, "/v1/catalog");
+  const questions: CatalogQuestion[] = catalog.body.onboarding.sections.flatMap(
+    (section: { questions: CatalogQuestion[] }) => section.questions,
+  );
+  const names: { code: string; fi: string }[] = JSON.parse(
+    readFileSync("src/app/(app)/onboarding/municipalities.json", "utf8"),
+  );
+  const checked = new Set<string>();
+  // Keys the story answered: the persona's others would be dropped without a word.
+  const used = new Set<string>();
+  const counter = page.getByText(/^Question \d+ of/);
+  await expect(counter).toBeVisible();
+  for (const question of questions) {
+    const rule = question.show_if;
+    const given = rule && answers.get(rule.fact_key);
+    const asked =
+      !rule ||
+      (rule.answered
+        ? given !== undefined
+        : given?.type === "code" && rule.in!.includes(given.value as string));
+    if (!asked) continue;
+    const progress = await counter.textContent();
+    const answer = answers.get(question.fact_key);
+    const main = page.locator("main");
+    const kind =
+      question.fact_key === "housing.municipality"
+        ? "municipality"
+        : (answer?.type ?? "skipped");
+    if (!checked.has(kind)) {
+      checked.add(kind);
+      await check(page);
+    }
+    if (!answer) {
+      await page.getByRole("button", { name: "Skip", exact: true }).click();
+    } else {
+      used.add(question.fact_key);
+      const text = fieldText(answer);
+      if (
+        ["code", "boolean"].includes(answer.type) &&
+        (await main.getByRole("radio").count())
+      )
+        await main.locator(`input[type=radio][value="${text}"]`).check();
+      else if (question.fact_key === "housing.municipality")
+        await main
+          .locator("input[type=text]")
+          .fill(municipalityName(names, text));
+      else if (answer.type === "date")
+        await main.locator("input[type=date]").fill(text);
+      else await main.locator("input[type=text]").fill(text);
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+    }
+    // The next question, or the checklist after the last.
+    await expect(
+      page
+        .getByRole("heading", { name: "Bring your documents" })
+        .or(counter.filter({ hasNotText: progress! })),
+    ).toBeVisible();
+  }
+  expect(
+    persona.map((a) => a.key).filter((key) => !used.has(key)),
+    "persona answers the catalog never asked",
+  ).toEqual([]);
+}
+
+function municipalityName(names: { code: string; fi: string }[], code: string) {
+  const found = names.find((m) => m.code === code);
+  if (!found) throw new Error(`no municipality ${code} in municipalities.json`);
+  return found.fi;
+}
 
 /**
  * Answers the questions with the first choice, a municipality or a small number, skipping what

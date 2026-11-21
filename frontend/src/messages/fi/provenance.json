@@ -113,6 +113,7 @@
     "repealed": "Kumottu",
     "uncertain": "Voimassaoloa ei ole varmistettu",
     "superseded": "Uudempi versio on olemassa",
-    "finlex": "Avaa Finlexissä"
+    "finlex": "Avaa Finlexissä",
+    "finlexToday": "Finlex näyttää lain nykyisessä muodossaan."
   }
 }

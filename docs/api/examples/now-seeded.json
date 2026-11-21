@@ -2,7 +2,7 @@
   "today": "2026-10-05",
   "findings": [
     {
-      "id": "01a1a242-5d40-7642-b651-76f4771c237b",
+      "id": "01a1ef52-47e1-7ea3-8895-7c7b0cd48733",
       "kind": "income_mismatch",
       "severity": "attention",
       "payload": {
@@ -17,7 +17,7 @@
         },
         "expected_source": {
           "type": "decision",
-          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+          "id": "01a1ef52-4676-7856-98c7-682920d5ea57"
         },
         "observed": {
           "cents": 141010,
@@ -26,11 +26,11 @@
         "observed_sources": [
           {
             "type": "fact",
-            "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7d"
+            "id": "01a1ef52-46a4-77a1-abbe-015c49ad3aa6"
           },
           {
             "type": "fact",
-            "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7e"
+            "id": "01a1ef52-46a4-77a1-abbe-015c49ad3aa7"
           }
         ]
       },
@@ -39,15 +39,15 @@
       "related_objects": [
         {
           "type": "decision",
-          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+          "id": "01a1ef52-4676-7856-98c7-682920d5ea57"
         },
         {
           "type": "fact",
-          "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7d"
+          "id": "01a1ef52-46a4-77a1-abbe-015c49ad3aa6"
         },
         {
           "type": "fact",
-          "id": "01a1a242-5c76-77f2-bffc-ca71c4f63e7e"
+          "id": "01a1ef52-46a4-77a1-abbe-015c49ad3aa7"
         }
       ],
       "created_at": "2026-10-04T09:00:00Z",
@@ -57,42 +57,40 @@
       ],
       "actions_on": {
         "type": "finding",
-        "id": "01a1a242-5d40-7642-b651-76f4771c237b"
+        "id": "01a1ef52-47e1-7ea3-8895-7c7b0cd48733"
       }
     },
     {
-      "id": "01a1a242-5cf5-7ff4-981c-9f4cf310c83f",
+      "id": "01a1ef52-47b2-7761-8994-87d29f46df8e",
       "kind": "deadline_found",
       "severity": "attention",
       "payload": {
         "kind": "deadline_found",
         "deadline": {
           "type": "deadline",
-          "id": "01a1a242-5cf3-7dcb-b264-72aed2c224c1"
+          "id": "01a1ef52-47b0-7b2d-8db9-17a0952f2837"
         },
         "due_date": "2026-10-23",
         "source_decision": {
           "type": "decision",
-          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+          "id": "01a1ef52-4676-7856-98c7-682920d5ea57"
         },
-        "assumptions": [
-          "letter_period_only"
-        ]
+        "assumptions": []
       },
       "title": null,
       "body": null,
       "related_objects": [
         {
           "type": "deadline",
-          "id": "01a1a242-5cf3-7dcb-b264-72aed2c224c1"
+          "id": "01a1ef52-47b0-7b2d-8db9-17a0952f2837"
         },
         {
           "type": "decision",
-          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e96"
+          "id": "01a1ef52-4675-7753-b3ae-0d676b9b3d7f"
         },
         {
           "type": "decision",
-          "id": "01a1a242-5c4c-7692-bf3c-405f74b24e97"
+          "id": "01a1ef52-4676-7856-98c7-682920d5ea57"
         }
       ],
       "created_at": "2026-10-04T09:00:00Z",
@@ -102,7 +100,7 @@
       ],
       "actions_on": {
         "type": "deadline",
-        "id": "01a1a242-5cf3-7dcb-b264-72aed2c224c1"
+        "id": "01a1ef52-47b0-7b2d-8db9-17a0952f2837"
       }
     }
   ],

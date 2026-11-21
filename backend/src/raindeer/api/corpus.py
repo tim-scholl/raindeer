@@ -14,7 +14,7 @@ from pydantic import AwareDatetime
 
 from raindeer.api.deps import get_command_services, get_principal
 from raindeer.commands._framework import CommandServices
-from raindeer.corpus.finlex import version_url
+from raindeer.corpus.finlex import page_url, version_url
 from raindeer.corpus.statutes import get_statute
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.base import DomainModel
@@ -35,11 +35,13 @@ Services = Annotated[CommandServices, Depends(get_command_services)]
 
 
 class FinlexLink(DomainModel):
-    """The newest consolidated version showing the wording, in Finlex's open data API."""
+    """The newest consolidated version showing the wording: `url` in Finlex's open data API (the
+    stored source), `page_url` the statute's page on finlex.fi, which shows today's text."""
 
     version_number: str
     eid: str
     url: str
+    page_url: str
 
 
 class SectionVersionDetail(DomainModel):
@@ -87,6 +89,7 @@ def _detail(
             version_number=legal_version.version_number,
             eid=eid,
             url=version_url(located.statute_id, version.language, legal_version.version_number),
+            page_url=page_url(located.statute_id, version.language, eid),
         )
     return SectionVersionDetail(
         id=version.id,

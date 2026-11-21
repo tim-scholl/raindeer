@@ -177,6 +177,34 @@ def test_a_hosted_mapping_caps_its_total_spend_and_keeps_text_out_of_logs(name: 
     assert loaded["general_settings"]["store_prompts_in_spend_logs"] is False
 
 
+# The gateway's output cap per Anthropic family (ADR-0022 amendment 2026-11-09, phase 9's D9):
+# the app sends no max_tokens, so the gateway's value is the one Anthropic gets.
+ANTHROPIC_MAX_TOKENS = {"anthropic/claude-sonnet-": 32_000, "anthropic/claude-haiku-": 16_000}
+
+
+def test_every_anthropic_alias_drops_temperature_and_caps_its_output() -> None:
+    # Every prompt sets temperature 0, which LiteLLM refuses for these models (task 9.1).
+    checked: list[str] = []
+    for config in LITELLM_CONFIGS:
+        loaded = yaml.safe_load(config.read_text())
+        for entry in loaded["model_list"]:
+            params = entry["litellm_params"]
+            if not params["model"].startswith("anthropic/"):
+                continue
+            where = f"{config.name}: {entry['model_name']}"
+            caps = [
+                tokens
+                for family, tokens in ANTHROPIC_MAX_TOKENS.items()
+                if params["model"].startswith(family)
+            ]
+            assert len(caps) == 1, f"{where}: no output cap for {params['model']}"
+            assert "temperature" in params.get("additional_drop_params", []), where
+            assert params.get("max_tokens") == caps[0], where
+            checked.append(where)
+    # explain, scenario, draft and verify on the showcase mapping; guards a vacuous pass.
+    assert len(checked) == 4, checked
+
+
 def test_every_hosted_alias_maps_to_an_allowed_provider_with_its_key() -> None:
     for config in LITELLM_CONFIGS:
         assert hosted_problems(_models(config)) == [], config.name

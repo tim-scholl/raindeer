@@ -153,18 +153,24 @@ function SectionText({ id, asOf }: { id: string; asOf?: string }) {
           </p>
         )}
         {data.finlex && (
-          <a
-            href={data.finlex.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({
-              variant: "outline",
-              className: "w-fit",
-            })}
-          >
-            {t("section.finlex")}
-            <ExternalLink aria-hidden />
-          </a>
+          <>
+            {/* finlex.fi, not the open data API: it has no page per version (task 9.6). */}
+            <a
+              href={data.finlex.page_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-fit",
+              })}
+            >
+              {t("section.finlex")}
+              <ExternalLink aria-hidden />
+            </a>
+            <p className="text-sm text-muted-foreground">
+              {t("section.finlexToday")}
+            </p>
+          </>
         )}
       </div>
     </>

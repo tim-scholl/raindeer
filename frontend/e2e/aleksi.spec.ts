@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  answerOnboarding,
+  answerOnboardingAs,
   api,
   check,
   checkScreen,
@@ -15,15 +16,19 @@ import {
   screenshotDir,
   signIn,
   signInTo,
+  type PersonaAnswer,
 } from "./support";
+
+// Aleksi's own onboarding answers, `evals/personas/aleksi.yaml` as JSON (a backend test holds the
+// two equal), so the story's case file is the seeded persona's (D12).
+const aleksiOnboarding: PersonaAnswer[] = JSON.parse(
+  readFileSync("e2e/aleksi-onboarding.json", "utf8"),
+);
 
 // A golden Kela decision: the demo worker (`just demo-up`) replays its intake from the cassettes,
 // and its review gives the decision, its deadline and their findings.
 const DECISION =
   "../evals/fixtures/documents/aleksi-housing-allowance-revised.pdf";
-
-// The demo instant (`just demo-up`, ADR-0027), also what `Date` reads while the What if form opens.
-const DEMO_NOW = new Date("2026-10-05T09:00:00+03:00");
 
 // A golden payslip, also replayed from the intake cassettes.
 const PAYSLIP = "../evals/fixtures/documents/aleksi-payslip-2026-09.pdf";
@@ -86,7 +91,7 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await check(page);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/onboarding$/);
-  await answerOnboarding(page);
+  await answerOnboardingAs(page, aleksiOnboarding);
   await check(page);
 
   // Upload the decision and review it.
@@ -165,8 +170,18 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     name: "Explanation style",
   });
   await expect(modes).toBeVisible({ timeout: AGENT_TIMEOUT });
-  // The headline once: the replayed plain language opens with the same sentence (task 10.5).
-  await expect(explanation.getByText(/^Kela decided to grant/)).toHaveCount(1);
+  // The headline once (task 10.5). Its words up to the first value are read from the page, as
+  // they change with each recording (task 9.4). This recording's plain mode doesn't open with the
+  // headline, so the removal of a repeated lead is covered by claim-sources.test.ts, not here.
+  const lead = (await explanation.getByRole("paragraph").first().innerText())
+    .split(/€|\d/)[0]
+    .trim();
+  expect(lead.length).toBeGreaterThan(10);
+  await expect(
+    explanation.getByText(
+      new RegExp(`^${lead.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+    ),
+  ).toHaveCount(1);
   await checkDecision(page, "plain");
   for (const [mode, name] of [
     ["easy", "Easy language"],
@@ -309,8 +324,28 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
   await page.getByRole("button", { name: "Send the review" }).click();
   await expect(page.getByText("Reviewed", { exact: true })).toBeVisible();
 
-  // Benefits and What if: their views and, with the payslip, What if with the assistant.
-  await page.getByRole("link", { name: "Benefits" }).click();
+  // Now: the income cross-check, a rule and no model (ADR-0016), finds the payslip's September
+  // (812.50 gross, paid on the 15th) below the decision's income basis (1,650.00). The worker's
+  // job records it after the review, and Now doesn't poll for it: shown on a later visit (task 9.4).
+  await page.getByRole("link", { name: "Now" }).click();
+  await page.waitForURL(/\/now$/);
+  const mismatch = page.getByRole("article", {
+    name: "Your income doesn't match the decision",
+  });
+  await expect(async () => {
+    await page.reload();
+    await expect(mismatch).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(mismatch).toContainText("€1,650.00");
+  await expect(mismatch).toContainText("€812.50");
+  await check(page);
+
+  // Benefits and What if: their views and, with the payslip, What if with the assistant. (From
+  // Now, whose benefits section links there too: the main navigation's.)
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Benefits" })
+    .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Your benefits" }),
   ).toBeVisible();
@@ -359,24 +394,6 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
     });
   await resetMedia(page);
 
-  // The form offers months from the browser's today and the API reckons them from the demo
-  // instant (STATUS, "Later", from 6.14), so `Date` reads the demo instant while the form opens
-  // and is checked. Not Playwright's clock: it fakes the timers too, and TanStack Query then
-  // finds data stamped by a past clock fresh, so the refetch on focus that checkScreen needs
-  // would not happen on the screens after.
-  await page.evaluate((instant) => {
-    const Real = Date;
-    class Pinned extends Real {
-      constructor(...args: unknown[]) {
-        if (args.length === 0) super(instant);
-        else super(...(args as [number]));
-      }
-      static now() {
-        return instant;
-      }
-    }
-    Object.assign(window, { RealDate: Real, Date: Pinned });
-  }, DEMO_NOW.getTime());
   await simulation.getByRole("button", { name: "Open in the form" }).click();
   const form = page.getByRole("form", { name: "I take a job" });
   await expect(form).toBeVisible();
@@ -399,11 +416,6 @@ test("Aleksi's story: from sign-in to a deleted account", async ({
       .getByRole("group", { name: "How long" })
       .getByRole("radio", { name: "Three months" }),
   ).toBeChecked();
-  await page.evaluate(() => {
-    Object.assign(window, {
-      Date: (window as never as { RealDate: DateConstructor }).RealDate,
-    });
-  });
   await checkScreen(page, "assistant's prefilled form", "11.7-assistant-form");
 
   // Timeline leads back to the decision from its appeal deadline. (The letter has two rows, so two

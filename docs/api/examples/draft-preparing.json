@@ -78,5 +78,6 @@
     }
   ],
   "removed_claims": 0,
-  "text_status": "preparing"
+  "text_status": "preparing",
+  "pdf_missing_characters": []
 }

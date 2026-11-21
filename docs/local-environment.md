@@ -28,14 +28,18 @@ Three mappings under `infra/litellm/`, picked by `LITELLM_MAPPING` in `infra/com
 
 Development mapping live since 2026-10-29 (task 5.16b): every smoke check passed through the
 gateway and the smoke cassettes were recorded on it (`evals/reports/smoke-models-2026-10-29.md`).
-The showcase mapping isn't called live yet (phase 9). Gemma 4 31B, the first choice for the chat
+Showcase mapping live since 2026-11-18 (task 9.1): the smoke checks of explain, draft, verify
+and scenario passed through the gateway, no cassettes written
+(`evals/reports/smoke-models-2026-11-18-explain-draft-verify-scenario.md`); extract, vision and
+small stay on Qwen and weren't called on it. Gemma 4 31B, the first choice for the chat
 aliases, is on Cerebras only as dedicated capacity, so Qwen 3.8 27B and GPT-OSS 120B carry them
 (ADR-0022 amendment 2026-10-29). Qwen keeps its default reasoning: about 700-1,100 output tokens
 for a 40-word answer; `raindeer-scenario` alone sends `reasoning_effort: medium` (ADR-0022
 amendment 2026-11-16). Prices below are LiteLLM v1.103.0's model table, in USD per million tokens
-(input / output); the two Anthropic models' are Anthropic's first-party prices as Claude Code's
-bundled Claude API reference lists them (its model table marked as cached 2026-11-03), not
-checked on the provider's page or against LiteLLM's (ADR-0022 amendment 2026-11-14).
+(input / output); the two Anthropic models aren't in v1.103.0's bundled table but in the
+current one the gateway downloads from LiteLLM's GitHub at startup, with the same prices as
+Claude Code's Claude API reference (ADR-0022 amendment 2026-11-18, task 9.1). Not checked on
+Anthropic's own page.
 
 | LiteLLM alias | Development (`config.dev.yaml`) | Showcase (`config.showcase.yaml`) |
 | --- | --- | --- |
@@ -44,7 +48,7 @@ checked on the provider's page or against LiteLLM's (ADR-0022 amendment 2026-11-
 | `raindeer-explain` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` (2 / 10; owner, 2026-11-14) |
 | `raindeer-scenario` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` (the What if assistant, ADR-0033; owner, 2026-11-14) |
 | `raindeer-draft` | Cerebras `qwen-3.8-27b` | Anthropic `claude-sonnet-5-5` |
-| `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | Anthropic `claude-haiku-5-5` (0.10 / 0.50; the writers' family, ADR-0022 amendment 2026-11-14) |
+| `raindeer-verify` | Cerebras `gpt-oss-120b` (0.35 / 0.75; window 131,072) | Anthropic `claude-haiku-5-5` (0.10 / 0.50, 0.50 / 2.50 above 100,000 prompt tokens; the writers' family, ADR-0022 amendment 2026-11-14) |
 | `raindeer-small` | Cerebras `qwen-3.8-27b` | as development |
 | `raindeer-embed` | Voyage `voyage-4` (0.06; 1,024 dimensions) | as development |
 | `raindeer-rerank` | Voyage `rerank-2.5` (0.05) | as development |
@@ -54,9 +58,24 @@ Budget (owner, 2026-10-29, ADR-0022): about 100 €, 40 € development and test
 30 € reserve. Each developer's gateway on the development mapping stops at `max_budget` 15 USD
 (raised to 23 USD for phase 11's recordings, owner, 2026-11-14, and to 27 USD for the agent
 quality task's, owner, 2026-11-17);
-the showcase mapping at 35 USD; both with `budget_duration: 365d` (LiteLLM needs one; the window
-outlasts the project). After editing a mapping, `docker restart raindeer-litellm-1`: the file is
-mounted, so `just up` doesn't recreate the container. Past the cap the gateway answers 429 with
+the showcase mapping at 58.8376 USD, the shared counter's 23.8376 USD at the switch plus the
+35 USD share (one counter serves both mappings, task 9.1); both with `budget_duration: 365d`
+(LiteLLM needs one; the window outlasts the project). The Anthropic aliases on the showcase
+mapping cap output at 32,000 tokens (Sonnet 5.5) and 16,000 (Haiku 5.5) and drop `temperature`.
+After editing a mapping, `docker restart raindeer-litellm-1`: the file is mounted, so `just up`
+doesn't recreate the container. Switching the mapping (`LITELLM_MAPPING`) or adding a key needs
+the container recreated, since both are resolved at creation: `docker compose -f
+infra/compose/docker-compose.yml up -d --no-deps litellm` (from a worktree, add `--env-file` with
+the main checkout's `.env`; the worktree's `infra/litellm` is then the one mounted). On the
+showcase mapping, check after each start that `/model/info` shows costs and
+`supports_native_structured_output` for the four Anthropic aliases: without LiteLLM's downloaded
+price list they'd count as free and `response_format` would go out as a forced tool (ADR-0022
+amendment 2026-11-18). The showcase mapping also registers the gateway's own hook
+(`raindeer_hooks.anthropic_schema_hook`, `infra/litellm/hooks/`, task 9.2), which compose mounts
+at `/raindeer/hooks` and puts on `PYTHONPATH`: it adapts the answers' structured-output requests
+so Anthropic takes them. A gateway created from a compose file without that mount can't load it,
+so recreate it from a checkout that has it; an edit to the hook needs a restart.
+Past the cap the gateway answers 429 with
 the error type `budget_exceeded` (tasks 5.16b, 7.4), which the client raises at once as
 `ModelRequestError` (`reason` `budget_exceeded`); other 429s are retried as transient.
 Providers' pages on 2026-10-29 match the table: Cerebras' Developer tier (pay as you go, "not
@@ -80,6 +99,17 @@ agreement):
   went out before it: statute text (public), redacted queries and the synthetic smoke inputs.
   Opted out by the owner 2026-10-29.
 - Mistral OCR: unchanged (zero data retention, ADR-0012 amendment 2026-10-07).
+- Anthropic (showcase mapping only; account with a 20 USD prepaid balance, auto-reload off,
+  owner, 2026-11-18): the workspace geo, where Anthropic stores the workspace's data and runs
+  processing such as code execution, is the United States, with no option to change it (the
+  Console's data controls, read by the owner, 2026-11-18). Inference geo, where API requests are
+  processed: allowed "Unrestricted", default "Global routing" (same page); a restricted geo
+  (US is the only one, no EU option) is billed at 1.1 times the global rate, which LiteLLM's
+  prices leave out. The app sends no `inference_geo`, so requests run under global routing at
+  the global rate, the one LiteLLM counts. EU processing would need Claude on Vertex AI or
+  Bedrock, a provider ADR-0022 doesn't allow. API inputs and outputs are kept
+  30 days; no zero data retention agreement (owner, 2026-11-18). Training on API inputs is off
+  (owner, 2026-11-18).
 Open WebUI
 (`just up-full`) reaches every alias of the mounted mapping with its own key, unredacted and
 against the same cap: artificial data only there too (ADR-0022).

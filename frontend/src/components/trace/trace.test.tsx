@@ -102,6 +102,22 @@ describe("Trace", () => {
     expect(screen.getByText("Yleistuki on täysi määrä.")).toBeTruthy();
   });
 
+  it("links an external source on Finlex's open data API to its page on finlex.fi", () => {
+    const page = "https://www.finlex.fi/fi/lainsaadanto/2002/1290";
+    const onFinlex = JSON.parse(
+      JSON.stringify(trace).replaceAll(
+        '"page_url":null',
+        `"page_url":"${page}"`,
+      ),
+    ) as typeof trace;
+    renderIn("en", <Trace trace={onFinlex} />);
+    const adjustment = screen.getAllByRole("listitem", { name: /./ })[0]!;
+    const link = within(adjustment).getAllByRole("link", {
+      name: "Kela: General support",
+    })[0]!;
+    expect(link.getAttribute("href")).toBe(page);
+  });
+
   it("says a parameter past its period is assumed unchanged, and lists the assumptions", () => {
     renderIn("en", <Trace trace={trace} />);
     const adjustment = screen.getAllByRole("listitem", { name: /./ })[0]!;

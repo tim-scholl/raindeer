@@ -25,6 +25,7 @@ from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import DraftStatus, DraftTextStatus
 from raindeer.domain.values import DateValue
 from raindeer.drafts.catalog import DraftSpec, FieldSpec, draft_specs
+from raindeer.drafts.export import missing_characters
 from raindeer.queries._claims import ClaimView, ClaimViews
 from raindeer.queries._items import decision_provenance
 from raindeer.queries._view import (
@@ -87,6 +88,8 @@ class DraftDetail(DraftItem):
     # Claims the verifier removed from the drafted fields (ADR-0024).
     removed_claims: NonNegativeInt
     text_status: DraftTextStatus
+    # Characters of the body the PDF's font can't show, each once; the DOCX shows them (9.7).
+    pdf_missing_characters: list[str]
 
 
 def _texts(fields: dict[str, JsonValue]) -> dict[str, str]:
@@ -153,6 +156,9 @@ async def load_draft(ctx: ViewContext, draft_id: UUID) -> DraftDetail:
         field_details=details,
         removed_claims=0 if draft.drafted is None else draft.drafted.removed_claims,
         text_status=draft.text_status,
+        pdf_missing_characters=(
+            missing_characters(draft.body, spec, draft.language) if draft.body else []
+        ),
     )
 
 

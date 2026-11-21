@@ -186,3 +186,16 @@ and the user's lock across the model calls, or need a second command to store th
   amendment's "the export keeps it" is the account export bundle). A draft with no body, written
   before task 7.10, is 409 `no_body`. Every other status exports, also while the drafter writes:
   the letter is the body as stored then.
+
+**2026-11-20 — The export's fonts and language (owner-approved plan, task 9.7).** Replaces the
+2026-11-06 amendment's Vera font.
+- The PDF embeds DejaVu Sans and DejaVu Sans Bold 2.37, Vera's superset (extended Latin with the
+  Sámi and Polish letters, Greek, Cyrillic), bundled unmodified with their licence in
+  `backend/src/raindeer/drafts/fonts/`. No dependency is added.
+- A character the face setting its line lacks (CJK, say; the title and headings are bold) is still
+  written, without a glyph. `GET /v1/drafts/{id}` lists them in `pdf_missing_characters`, and the
+  draft page then points to the DOCX, whose glyphs come from the reader's fonts. The agents'
+  `get_draft` result leaves the field out. Control characters, DEL and the C1 controls are left
+  out of both files.
+- The DOCX is proofed in the letter's language (fi-FI, sv-SE, en-GB), not python-docx's `en-US`;
+  the template's `stylesWithEffects` part, Word 2010's copy of the styles, is dropped.

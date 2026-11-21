@@ -323,3 +323,12 @@ export const file: S["FileView"] = {
     fact("household.children", { type: "integer", value: 0 }, "household", 6),
   ],
 };
+
+/** `GET /v1/me`: the form takes its months from `today`, the server's day, not the browser's. */
+export const me = {
+  locale: "en",
+  plain_language: false,
+  email_reminders: false,
+  onboarding: { catalog_version: 1, missing_required: [] },
+  today: "2026-11-11",
+} as const;

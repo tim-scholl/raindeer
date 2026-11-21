@@ -6776,6 +6776,13 @@
           },
           "text_status": {
             "$ref": "#/components/schemas/DraftTextStatus"
+          },
+          "pdf_missing_characters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pdf Missing Characters"
           }
         },
         "additionalProperties": false,
@@ -6798,7 +6805,8 @@
           "spec_version",
           "field_details",
           "removed_claims",
-          "text_status"
+          "text_status",
+          "pdf_missing_characters"
         ],
         "title": "DraftDetail"
       },
@@ -9699,6 +9707,10 @@
           "url": {
             "type": "string",
             "title": "Url"
+          },
+          "page_url": {
+            "type": "string",
+            "title": "Page Url"
           }
         },
         "additionalProperties": false,
@@ -9706,10 +9718,11 @@
         "required": [
           "version_number",
           "eid",
-          "url"
+          "url",
+          "page_url"
         ],
         "title": "FinlexLink",
-        "description": "The newest consolidated version showing the wording, in Finlex's open data API."
+        "description": "The newest consolidated version showing the wording: `url` in Finlex's open data API (the\nstored source), `page_url` the statute's page on finlex.fi, which shows today's text."
       },
       "FreeChange": {
         "properties": {
@@ -10084,6 +10097,11 @@
           },
           "onboarding": {
             "$ref": "#/components/schemas/OnboardingState"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
           }
         },
         "additionalProperties": false,
@@ -10092,7 +10110,8 @@
           "locale",
           "plain_language",
           "email_reminders",
-          "onboarding"
+          "onboarding",
+          "today"
         ],
         "title": "MeView"
       },
@@ -13349,6 +13368,17 @@
             "type": "string",
             "title": "Url"
           },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
           "published": {
             "type": "string",
             "format": "date",
@@ -13366,6 +13396,7 @@
           "kind",
           "title",
           "url",
+          "page_url",
           "published",
           "read_on"
         ],

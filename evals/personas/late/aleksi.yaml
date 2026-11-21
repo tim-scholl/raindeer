@@ -1,0 +1,99 @@
+# TEST persona, synthetic data only (AGENTS.md rule 5).
+# Aleksi's case file after months of use: the demo's third stage, seeded for eero.testi
+# (task 9.8, docs/showcase.md). The same documents and onboarding as ../aleksi.yaml, but each
+# document reviewed when it arrived, his deadlines handled, September's income mismatch accepted
+# and reported, two What if scenarios saved and three drafts: the change report on his income
+# and the appeal of the revised housing allowance decision, both submitted, and a data request
+# to Kela, still being drafted. Every value a model would write (an explanation, a letter's
+# drafted text) is left out.
+test: true
+persona: aleksi
+# The demo's script is in English; the letters stay in Finnish (the specs' first language).
+locale: en
+seeded_on: 2026-10-04
+onboarding:
+  - {key: household.adults, value: {type: integer, value: 1}}
+  - {key: household.children, value: {type: integer, value: 0}}
+  - {key: housing.type, value: {type: code, value: rental}}
+  - {key: housing.rent_monthly, value: {type: money, value: {cents: 78000, currency: EUR}}}
+  - {key: housing.utilities_monthly, value: {type: money, value: {cents: 2500, currency: EUR}}}
+  - {key: housing.municipality, value: {type: code, value: "837"}}
+  - {key: situation.main, value: {type: code, value: unemployed}}
+  - {key: situation.since, value: {type: date, value: 2026-05-01}}
+  - {key: benefits.receives_yleistuki, value: {type: boolean, value: true}}
+  - {key: benefits.receives_housing_allowance, value: {type: boolean, value: true}}
+  - {key: benefits.receives_toimeentulotuki, value: {type: boolean, value: false}}
+documents:
+  - aleksi-rental-agreement
+  - aleksi-yleistuki
+  - aleksi-payslip-2026-08
+  - aleksi-payslip-2026-09
+  - aleksi-housing-allowance-revised
+  - aleksi-dental-invoice
+  - aleksi-employment-services-letter
+  - aleksi-incomes-register
+  - aleksi-grocery-receipt
+untracked_deadlines: []
+# A document not listed is reviewed on the day it arrived.
+reviewed:
+  aleksi-rental-agreement: 2026-04-21
+  aleksi-yleistuki: 2026-05-13
+  aleksi-payslip-2026-08: 2026-08-15
+  aleksi-housing-allowance-revised: 2026-09-18
+# Each Kela letter's found deadline: tracked, done or dismissed on these days.
+deadlines:
+  # He agreed with the yleistuki decision, so he dropped its appeal deadline.
+  aleksi-yleistuki: {dismissed: 2026-05-13}
+  aleksi-housing-allowance-revised: {tracked: 2026-09-18, done: 2026-09-30}
+# The income mismatch the revised decision's review raises: he accepts it and reports the change.
+# The Incomes Register extract confirms September's income from other facts, so the cross-check
+# raises it again on 2 October; he has reported it already and accepts it again.
+findings:
+  - {kind: income_mismatch, accepted: 2026-09-18}
+  - {kind: income_mismatch, accepted: 2026-10-02}
+scenarios:
+  - saved_on: 2026-09-26
+    type: take_job
+    inputs:
+      gross_monthly_pay: {cents: 160000, currency: EUR}
+      work_time: full_time
+      start_month: 2026-11-01
+      duration: three_months
+      replaces_current_job: false
+  - saved_on: 2026-10-03
+    type: move_or_rent_change
+    inputs:
+      moves: true
+      from_month: 2026-12-01
+      rent: {cents: 65000, currency: EUR}
+      utilities: {cents: 2500, currency: EUR}
+      municipality: "837"
+drafts:
+  # The appeal of the September row, as the story drafts it (docs/showcase.md, steps 12 to 15).
+  - source: aleksi-housing-allowance-revised
+    period_start: 2026-09-01
+    created_on: 2026-09-22
+    fields:
+      own_words: TEST Tulot on arvioitu liian suuriksi.
+    statuses:
+      - {status: ready, day: 2026-09-30}
+      - {status: submitted, day: 2026-09-30}
+  - type: change_report
+    source: aleksi-housing-allowance-revised
+    period_start: 2026-09-01
+    created_on: 2026-09-18
+    statuses:
+      - {status: ready, day: 2026-09-19}
+      - {status: submitted, day: 2026-09-19}
+    fields:
+      change_kind: income
+      change_date: 1.9.2026
+      change_description: >-
+        TEST Tuloni syyskuussa olivat pienemmät kuin päätöksessä arvioidut kuukausitulot.
+  # A data request has no drafted field, so its letter is whole without a model.
+  - type: data_request
+    created_on: 2026-10-03
+    fields:
+      recipient: kela
+      reply_format: electronic
+      own_words: TEST Pyydän tiedot, joiden perusteella tuloni arvioitiin asumistukipäätöksessä.

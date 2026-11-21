@@ -22,6 +22,8 @@ from raindeer.corpus.finlex import (
     FinlexResponseError,
     FinlexUnavailableError,
     ListedVersion,
+    page_url,
+    page_url_of,
 )
 from raindeer.domain.corpus import Language
 
@@ -193,6 +195,52 @@ async def test_fetch_asks_for_one_version(
 
     assert body == XML
     assert str(script.requests[0].url) == f"{CONSOLIDATED}/{path}"
+
+
+@pytest.mark.parametrize(
+    ("statute_id", "language", "url"),
+    [
+        (
+            "938/2014",
+            Language.FIN,
+            "https://www.finlex.fi/fi/lainsaadanto/2014/938#chp_2__sec_10",
+        ),
+        ("48/2026", Language.SWE, "https://www.finlex.fi/sv/lagstiftning/2026/48#chp_2__sec_10"),
+    ],
+)
+def test_the_page_is_the_statutes_page_on_finlex_fi_at_the_section(
+    statute_id: str, language: Language, url: str
+) -> None:
+    assert page_url(statute_id, language, "chp_2__sec_10") == url
+
+
+@pytest.mark.parametrize(
+    ("api_url", "url"),
+    [
+        (
+            f"{FINLEX_BASE_URL}/akn/fi/act/statute-consolidated/2002/1290/fin@20260629",
+            "https://www.finlex.fi/fi/lainsaadanto/2002/1290",
+        ),
+        (
+            f"{FINLEX_BASE_URL}/akn/fi/act/statute-consolidated/2026/48/swe@",
+            "https://www.finlex.fi/sv/lagstiftning/2026/48",
+        ),
+    ],
+)
+def test_an_open_data_address_has_the_statutes_page_on_finlex_fi(api_url: str, url: str) -> None:
+    assert page_url_of(api_url) == url
+
+
+@pytest.mark.parametrize(
+    "api_url",
+    [
+        "https://www.kela.fi/asumismenojen-ylarajat",
+        f"{FINLEX_BASE_URL}/akn/fi/act/statute-consolidated/2002/1290/fin@20260629/extra",
+        "https://example.test/opendata.finlex.fi/akn/fi/act/statute-consolidated/2002/1290/fin@",
+    ],
+)
+def test_any_other_address_has_no_finlex_page(api_url: str) -> None:
+    assert page_url_of(api_url) is None
 
 
 async def test_a_gzip_answer_is_decoded() -> None:

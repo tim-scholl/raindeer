@@ -15,6 +15,7 @@
   },
   "decisionOf": "Beslut <date></date>",
   "decisionOpen": "Öppna beslutet",
+  "cardTrace": "Vår beräkning för {month}, utifrån dina uppgifter",
   "perDay": "{amount} per dag",
   "missing": {
     "title": "Det som ännu behövs för att räkna ut detta"
@@ -29,7 +30,7 @@
     "differs": "Vår beräkning utifrån beslutets egna grunder ger ett annat belopp. Det är beslutet som gäller; vår beräkning bygger på reglerna och uppgifterna i din akt.",
     "noResult": "Vi kunde inte räkna om beslutet med uppgifterna i din akt.",
     "open": "Öppna beslutet",
-    "trace": "Hur vår beräkning gjordes",
+    "trace": "Beslutet omräknat för {month}",
     "chip": {
       "matches": "Stämmer",
       "differs": "Skiljer sig",

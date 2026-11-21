@@ -23,6 +23,7 @@ from uuid import UUID
 import structlog
 from pydantic import AwareDatetime, Field, ValidationError
 
+from raindeer.corpus.finlex import page_url_of
 from raindeer.db.repositories import BenefitRepository, DecisionRepository
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.corpus import (
@@ -90,7 +91,10 @@ class TraceExternalSource(ViewModel):
 
     kind: Literal[ParameterSourceKind.EXTERNAL]
     title: str
+    # `url` is the stored source; `page_url` the statute's page on finlex.fi when `url` is
+    # Finlex's open data API, which a browser shows as XML (task 9.6).
     url: str
+    page_url: str | None
     # The date the source states, and the day it was read.
     published: date
     read_on: date
@@ -288,6 +292,7 @@ def _external(source: ExternalParameterSource) -> TraceExternalSource:
         kind=source.kind,
         title=source.title,
         url=source.url,
+        page_url=page_url_of(source.url),
         published=source.published,
         read_on=source.read_on,
     )

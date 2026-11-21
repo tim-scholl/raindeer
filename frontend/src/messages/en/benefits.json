@@ -15,6 +15,7 @@
   },
   "decisionOf": "Decision of <date></date>",
   "decisionOpen": "Open the decision",
+  "cardTrace": "Our calculation for {month}, from your file",
   "perDay": "{amount} a day",
   "missing": {
     "title": "Still needed to work this out"
@@ -29,7 +30,7 @@
     "differs": "Our calculation, from the decision's own basis, gives a different amount. The decision is what applies; our calculation is based on the rules and your file.",
     "noResult": "We couldn't recompute this decision from what is in your file.",
     "open": "Open the decision",
-    "trace": "How our calculation was made",
+    "trace": "The decision recomputed for {month}",
     "chip": {
       "matches": "Matches",
       "differs": "Differs",

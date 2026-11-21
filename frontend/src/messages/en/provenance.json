@@ -113,6 +113,7 @@
     "repealed": "Repealed",
     "uncertain": "Validity not confirmed",
     "superseded": "A newer version exists",
-    "finlex": "Open in Finlex"
+    "finlex": "Open in Finlex",
+    "finlexToday": "Finlex shows the law as in force today."
   }
 }

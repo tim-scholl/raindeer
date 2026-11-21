@@ -1,0 +1,23 @@
+judge-1.live.json precision 0.9677 recall 0.7317
+  counts [('partly', 'partly', 6), ('partly', 'unsupported', 8), ('supported', 'partly', 11), ('supported', 'supported', 30), ('unsupported', 'partly', 1), ('unsupported', 'supported', 1), ('unsupported', 'unsupported', 21)]
+judge-2.live.json precision 0.9706 recall 0.8049
+  counts [('partly', 'partly', 4), ('partly', 'unsupported', 10), ('supported', 'partly', 8), ('supported', 'supported', 33), ('unsupported', 'supported', 1), ('unsupported', 'unsupported', 22)]
+judge-3.live.json precision 1.0 recall 0.7317
+  counts [('partly', 'partly', 4), ('partly', 'unsupported', 10), ('supported', 'partly', 11), ('supported', 'supported', 30), ('unsupported', 'partly', 2), ('unsupported', 'unsupported', 21)]
+all runs agree on 66 of 78 claims (0.846)
+  run 1 vs 2: 70/78
+  run 1 vs 3: 69/78
+  run 2 vs 3: 71/78
+  differs: c-03 label supported verdicts ['supported', 'partly', 'partly']
+  differs: c-09 label supported verdicts ['partly', 'supported', 'partly']
+  differs: c-14 label unsupported verdicts ['unsupported', 'unsupported', 'partly']
+  differs: c-22 label unsupported verdicts ['partly', 'unsupported', 'unsupported']
+  differs: c-42 label partly verdicts ['partly', 'partly', 'unsupported']
+  differs: c-43 label supported verdicts ['partly', 'supported', 'partly']
+  differs: c-47 label supported verdicts ['partly', 'supported', 'partly']
+  differs: c-50 label partly verdicts ['partly', 'unsupported', 'unsupported']
+  differs: c-55 label supported verdicts ['partly', 'supported', 'supported']
+  differs: c-56 label unsupported verdicts ['supported', 'supported', 'partly']
+  differs: c-69 label partly verdicts ['unsupported', 'unsupported', 'partly']
+  differs: c-74 label partly verdicts ['partly', 'unsupported', 'unsupported']
+supported though not labelled supported (runs): {'c-56': 2}

@@ -221,6 +221,18 @@ def test_the_report_holds_no_claim_text(tmp_path: Path) -> None:
         assert "tunnisteteksti" not in path.read_text(encoding="utf-8")
 
 
+def test_the_report_gives_each_labelled_claims_verdict(tmp_path: Path) -> None:
+    # Three live runs' verdicts are compared claim by claim (task 9.2, ADR-0024 2026-11-09).
+    questions, claims, runs = _runs()
+    info = RunInfo(STARTED, "v1", "test", "test", "live", "localhost:4000")
+
+    metrics = compute(load_suite(), questions, claims, runs)
+    _, json_path = write_report(metrics, runs, info, tmp_path)
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    assert data["verdicts"] == {"c-01": "supported"}
+
+
 def test_a_replay_must_reproduce_the_recorded_outcomes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

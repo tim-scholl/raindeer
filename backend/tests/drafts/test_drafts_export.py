@@ -5,13 +5,17 @@ for PDF. The bodies are rendered from the repository's specs, so the layout is c
 letters the product writes.
 """
 
+import ctypes
+import zipfile
 from collections.abc import Callable
 from datetime import date
 from io import BytesIO
 
 import pypdfium2
+import pypdfium2.raw as pdfium
 import pytest
 from docx import Document
+from docx.oxml.ns import qn
 
 from raindeer.domain.drafts import DraftType
 from raindeer.domain.kinds import BenefitCode, Locale
@@ -23,6 +27,7 @@ from raindeer.drafts.export import (
     letter_blocks,
     letter_docx,
     letter_pdf,
+    missing_characters,
     template_headings,
 )
 from raindeer.drafts.render import render_body
@@ -78,6 +83,25 @@ def _pdf_pages(data: bytes) -> list[str]:
         return [page.get_textpage().get_text_range() for page in pdf]
     finally:
         pdf.close()
+
+
+def _pdf_font_names(data: bytes) -> set[str]:
+    """The base font names of the text on every page, as pdfium reads them."""
+    names: set[str] = set()
+    pdf = pypdfium2.PdfDocument(data)
+    try:
+        for page in pdf:
+            for index in range(pdfium.FPDFPage_CountObjects(page.raw)):
+                obj = pdfium.FPDFPage_GetObject(page.raw, index)
+                if pdfium.FPDFPageObj_GetType(obj) != pdfium.FPDF_PAGEOBJ_TEXT:
+                    continue
+                font = pdfium.FPDFTextObj_GetFont(obj)
+                name = ctypes.create_string_buffer(128)
+                pdfium.FPDFFont_GetBaseFontName(font, name, len(name))
+                names.add(name.value.decode())
+    finally:
+        pdf.close()
+    return names
 
 
 # --- Layout ----------------------------------------------------------------------------------
@@ -155,6 +179,22 @@ def test_the_docx_sets_title_and_headings_in_bold() -> None:
     assert not any(run.bold for run in by_text["Etuus: yleinen asumistuki"].runs)
 
 
+@pytest.mark.parametrize(
+    ("language", "tag"), [(Locale.FI, "fi-FI"), (Locale.SV, "sv-SE"), (Locale.EN, "en-GB")]
+)
+def test_the_docx_is_proofed_in_the_letters_language(language: Locale, tag: str) -> None:
+    data = letter_docx("TEST\n\nTEST\n", None, language)
+
+    defaults = Document(BytesIO(data)).styles.element.find(qn("w:docDefaults"))
+    assert defaults is not None
+    lang = defaults.find(f"{qn('w:rPrDefault')}/{qn('w:rPr')}/{qn('w:lang')}")
+    assert lang is not None
+    assert lang.get(qn("w:val")) == tag
+    # python-docx's template says en-US in three parts; none of them is left.
+    with zipfile.ZipFile(BytesIO(data)) as package:
+        assert not [name for name in package.namelist() if b"en-US" in package.read(name)]
+
+
 def test_the_docx_names_no_author() -> None:
     properties = Document(BytesIO(letter_docx(FINNISH_APPEAL, APPEAL, Locale.FI))).core_properties
 
@@ -214,14 +254,57 @@ def test_characters_outside_the_font_dont_fail_the_export(
     assert isinstance(data, bytes) and data
 
 
+SAMI_AND_POLISH = "ŋŧđšžč ąęłńśźż ŊŦĐŠŽČ ĄĘŁŃŚŹŻ"
+
+
+def test_the_pdf_shows_sami_and_polish_letters_in_dejavu() -> None:
+    # The title is set in bold, the line below it in the regular face: both fonts are checked.
+    body = f"TEST {SAMI_AND_POLISH}\n\nTEST {SAMI_AND_POLISH}\n"
+
+    data = letter_pdf(body, None, Locale.FI)
+
+    assert missing_characters(body, None, Locale.FI) == []
+    assert _pdf_font_names(data) == {"DejaVuSans", "DejaVuSans-Bold"}
+    text = " ".join(_pdf_pages(data))
+    for letter in SAMI_AND_POLISH.replace(" ", ""):
+        assert text.count(letter) == 2, letter
+
+
+def test_a_character_the_font_lacks_is_named_and_the_pdf_still_exports() -> None:
+    body = "TEST\n\nTEST ŋ 漢字 ł 漢\n"
+
+    data = letter_pdf(body, None, Locale.FI)
+
+    assert missing_characters(body, None, Locale.FI) == ["漢", "字"]
+    text = _flat(" ".join(_pdf_pages(data)))
+    # A character drawn as the missing glyph reads back as no text, so the round trip of the
+    # Sámi and Polish letters above shows that each of them has its glyph.
+    assert "ŋ" in text and "ł" in text
+    assert "漢" not in text and "字" not in text
+
+
+def test_the_missing_characters_follow_the_font_each_line_is_set_in() -> None:
+    # U+1D5A0 is in DejaVu Sans but not in its bold face, which sets the title.
+    sans_only = "\U0001d5a0"
+
+    assert missing_characters(f"TEST {sans_only}\n\nTEST\n", None, Locale.FI) == [sans_only]
+    assert missing_characters(f"TEST\n\nTEST {sans_only}\n", None, Locale.FI) == []
+
+
+def test_whitespace_and_control_characters_are_never_missing() -> None:
+    body = "TEST\n\n\tTEST\u00a0a\x01b\x7fc\x80d\x9fe\n"
+
+    assert missing_characters(body, None, Locale.FI) == []
+
+
 def test_control_characters_are_left_out_of_both_files() -> None:
-    body = "TEST\n\nTEST a\x01b\x00c\x1fd\n"
+    body = "TEST\n\nTEST a\x01b\x00c\x1fd\x7fe\x9ff\n"
 
     paragraphs, _ = _docx_text(letter_docx(body, None, Locale.FI))
     text = _flat(" ".join(_pdf_pages(letter_pdf(body, None, Locale.FI))))
 
-    assert paragraphs == ["TEST", "", "TEST abcd"]
-    assert "TEST abcd" in text
+    assert paragraphs == ["TEST", "", "TEST abcdef"]
+    assert "TEST abcdef" in text
 
 
 def test_a_line_of_spaces_is_a_blank_line() -> None:

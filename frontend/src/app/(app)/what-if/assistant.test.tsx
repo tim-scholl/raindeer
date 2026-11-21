@@ -17,7 +17,7 @@ import {
 import type { components } from "@/lib/api/schema";
 import { messages, renderIn, violations } from "@/test-utils";
 
-import { catalog, file, specs } from "./fixtures";
+import { catalog, file, me, specs } from "./fixtures";
 import { WhatIf } from "./what-if";
 
 type S = components["schemas"];
@@ -125,6 +125,7 @@ function serve({
       return Response.json(history);
     if (url.pathname === "/api/v1/catalog") return Response.json(caseCatalog);
     if (url.pathname === "/api/v1/file") return Response.json(caseFile);
+    if (url.pathname === "/api/v1/me") return Response.json(me);
     if (url.pathname === "/api/v1/scenarios")
       return Response.json({ scenarios: [] });
     if (url.pathname === "/api/v1/scenarios/preview") {
@@ -584,9 +585,10 @@ describe("the assistant's panel and its cards pass axe", () => {
 describe("the form a simulation opens", () => {
   beforeEach(() => {
     fetchMock.mockReset();
-    // Only the date: the form offers the months from the current one (Helsinki time).
+    // The browser's clock is months off the server's today (`me`, 11 Nov 2026): the form offers
+    // its months from the server's.
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-11T12:00:00Z"));
+    vi.setSystemTime(new Date("2027-03-01T12:00:00Z"));
   });
   afterEach(() => vi.useRealTimers());
 

@@ -94,7 +94,8 @@
   "export": {
     "title": "Ladda ner",
     "docx": "Word (DOCX)",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "missingCharacters": "PDF-filen kan inte visa {count, plural, one {det här tecknet} other {de här tecknen}} i brevet: {characters}. Ladda i stället ner Word-filen (DOCX), som visar alla tecken."
   },
   "discard": {
     "action": "Ta bort utkastet",

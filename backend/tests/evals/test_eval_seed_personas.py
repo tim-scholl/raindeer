@@ -5,10 +5,17 @@ from pathlib import Path
 
 import pytest
 
-from raindeer.domain.kinds import DocumentType
+from raindeer.domain.kinds import DocumentType, Locale
 from raindeer.evals.documents.golden import load_golden
 from raindeer.evals.documents.paths import GOLDEN_DIR
-from raindeer.evals.seed import PERSONAS, PERSONAS_DIR, PersonaError, load_persona
+from raindeer.evals.seed import (
+    PERSONAS,
+    PERSONAS_DIR,
+    PersonaError,
+    load_late_stage,
+    load_persona,
+    persona_for,
+)
 
 GOLDEN = load_golden(GOLDEN_DIR)
 
@@ -94,3 +101,12 @@ def test_a_broken_persona_file_is_refused(
 def test_the_valid_sample_loads(tmp_path: Path) -> None:
     _write(tmp_path, _VALID)
     assert load_persona("aleksi", tmp_path).documents[-1] == "aleksi-housing-allowance-revised"
+
+
+def test_a_persona_can_be_seeded_in_another_language() -> None:
+    jari = load_persona("jari")
+    english = persona_for("jari", locale=Locale.EN)
+    assert english.locale is Locale.EN
+    assert english.model_copy(update={"locale": jari.locale}) == jari
+    assert persona_for("jari") == jari
+    assert persona_for("aleksi", late=True) == load_late_stage("aleksi")

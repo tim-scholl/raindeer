@@ -89,12 +89,15 @@ export function ScenarioForm({
   type,
   spec,
   facts,
+  today,
   taken,
   onSaved,
 }: {
   type: S["ScenarioType"];
   spec: S["ScenarioSpecView"];
   facts: S["FactItem"][];
+  /** The server's today in Helsinki (`GET /v1/me`), where the API reckons its current month. */
+  today: string;
   /** Answers taken from a question to the assistant (D7): the form starts from these alone, no file defaults, and says so. */
   taken?: Drafts;
   onSaved: (id: string) => void;
@@ -102,9 +105,8 @@ export function ScenarioForm({
   const t = useTranslations("whatIf");
   const tErrors = useTranslations("errors");
   const heading = useId();
-  const [now] = useState(() => new Date());
   const [defaults] = useState<Drafts>(() =>
-    initialDrafts(spec.inputs, facts, now, taken),
+    initialDrafts(spec.inputs, facts, today, taken),
   );
   const [drafts, setDrafts] = useState<Drafts>(defaults);
   // A taken answer counts as touched: one the form rejects shows its error from the start.
@@ -119,8 +121,8 @@ export function ScenarioForm({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const request = useMemo(
-    () => requestOf(spec.inputs, drafts, now),
-    [spec.inputs, drafts, now],
+    () => requestOf(spec.inputs, drafts, today),
+    [spec.inputs, drafts, today],
   );
   const key = request ? JSON.stringify(request) : null;
   const settled = useDebounced(key, DEBOUNCE_MS);
@@ -215,12 +217,12 @@ export function ScenarioForm({
                     : "file"
                   : null
               }
-              now={now}
+              today={today}
               problem={
                 refused.has(input.name)
                   ? "refused"
                   : touched[input.name]
-                    ? checkInput(input, drafts[input.name] ?? "", now).error
+                    ? checkInput(input, drafts[input.name] ?? "", today).error
                     : null
               }
               onChange={(value) =>
@@ -271,7 +273,7 @@ function Field({
   input,
   draft,
   origin,
-  now,
+  today,
   problem,
   onChange,
 }: {
@@ -279,7 +281,7 @@ function Field({
   draft: string;
   /** Where the untouched answer came from: the case file or the question to the assistant. */
   origin: "file" | "question" | null;
-  now: Date;
+  today: string;
   problem: InputError | "refused" | null;
   onChange: (value: string) => void;
 }) {
@@ -329,7 +331,7 @@ function Field({
         <MonthSelect
           input={input}
           draft={draft}
-          now={now}
+          today={today}
           labelledBy={`${id}-legend`}
           describedBy={describedBy}
           invalid={message !== null}
@@ -370,7 +372,7 @@ function Field({
 function MonthSelect({
   input,
   draft,
-  now,
+  today,
   labelledBy,
   describedBy,
   invalid,
@@ -378,7 +380,7 @@ function MonthSelect({
 }: {
   input: Input;
   draft: string;
-  now: Date;
+  today: string;
   labelledBy: string;
   describedBy: string;
   invalid: boolean;
@@ -396,7 +398,7 @@ function MonthSelect({
       className={cn(field, "self-start")}
     >
       <option value="">{t("choose")}</option>
-      {monthChoices(input, now).map((month) => (
+      {monthChoices(input, today).map((month) => (
         <option key={month} value={month}>
           {format.month(month)}
         </option>

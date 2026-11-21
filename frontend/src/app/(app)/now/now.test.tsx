@@ -81,6 +81,7 @@ const me = (missing: string[] = []): S["MeView"] => ({
   plain_language: false,
   email_reminders: false,
   onboarding: { catalog_version: 1, missing_required: missing },
+  today: "2026-10-05",
 });
 
 function documentItem(
@@ -528,7 +529,7 @@ describe("Now: the dashboard", () => {
     renderIn("en", <Now />);
     const tile = (await screen.findByText("Open deadlines")).closest("dl")!;
     expect(within(tile).getByText("1")).toBeTruthy();
-    expect(tile.textContent).toContain("Next: Reconsideration request");
+    expect(tile.textContent).toContain("Next: Appeal");
     expect(within(tile).getByText("October 23, 2026")).toBeTruthy();
     expect(tile.textContent).toContain("in 18 days");
     within(tile).getByRole("button", { name: /Calculated/ });
@@ -562,12 +563,12 @@ describe("Now: the dashboard", () => {
       ).toBeNull(),
     );
     const entry = within(region("Coming up")).getByRole("article");
-    within(entry).getByRole("heading", { name: "Reconsideration request" });
+    within(entry).getByRole("heading", { name: "Appeal" });
     // The entry's actions stay on Now.
     within(entry).getByRole("button", { name: "Mark done" });
     expect(
       (await screen.findByText("Open deadlines")).closest("dl")!.textContent,
-    ).toContain("Next: Reconsideration request");
+    ).toContain("Next: Appeal");
   });
 
   it("shows a latest document of a type that isn't read as stored, not as a failure", async () => {

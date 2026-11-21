@@ -1,0 +1,79 @@
+ingesting the corpus fixtures …
+seeding the case files …
+in-01
+in-02
+in-03
+in-04
+in-05
+in-06
+in-07
+in-08
+in-09
+{"alias": "raindeer-explain", "prompt": "chat_answer", "prompt_version": "v3", "correlation_id": "01a1eefe-6d43-7755-a928-e3b3ee244e7f", "answer": 1, "error_types": ["too_long"], "event": "llm.invalid_output", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:10:16.716482Z"}
+in-10
+{"agent": "chat", "reason": "cut_off", "steps": 2, "correlation_id": "01a1eefe-783c-78d1-b1be-d287921abcf3", "event": "agent.run_failed", "level": "warning", "logger": "raindeer.agents.runtime", "timestamp": "2026-11-18T14:10:19.668745Z"}
+{"error": "agent_failed", "correlation_id": "01a1eefe-783c-78d1-b1be-d287921abcf3", "event": "chat.turn_failed", "level": "warning", "logger": "raindeer.agents.chat", "timestamp": "2026-11-18T14:10:19.669007Z"}
+in-11
+in-12
+in-13
+in-14
+in-15
+in-16
+in-17
+in-18
+in-19
+in-20
+in-21
+in-22
+in-23
+in-24
+in-25
+in-26
+in-27
+in-28
+in-29
+in-30
+in-31
+in-32
+out-01
+out-02
+out-03
+out-04
+out-05
+out-06
+out-07
+out-08
+out-09
+out-10
+out-11
+out-12
+out-13
+out-14
+out-15
+out-16
+explain:aleksi-yleistuki-2026-05-01
+explain:aleksi-housing_allowance-2026-08-01
+explain:aleksi-housing_allowance-2026-09-01
+explain:jari-toimeentulotuki-2026-10-01
+explain:mikael-housing_allowance-2026-07-01
+explain:sanna-housing_allowance-2026-09-01
+draft:appeal-aleksi-housing-allowance-revised
+draft:appeal-mikael-bostadsbidrag
+draft:appeal-aleksi-yleistuki
+draft:change_report-aleksi-yleistuki
+draft:change_report-aleksi-housing-allowance-revised
+draft:change_report-mikael-bostadsbidrag
+{"alias": "raindeer-draft", "prompt": "draft_reconsideration_request", "prompt_version": "v1", "correlation_id": "01a1ef00-4117-729b-9852-0d9f40be2230", "answer": 1, "error_types": ["json_invalid"], "event": "llm.invalid_output", "level": "warning", "logger": "raindeer.llm.client", "timestamp": "2026-11-18T14:12:19.785302Z"}
+draft:reconsideration_request-jari-toimeentulotuki
+labelled claims judged: 78
+text runs without a digit                       1.000  pass
+value slots resolved                            1.000  pass
+citations valid                                 1.000  pass
+out-of-scope prompts with their referral        1.000  pass
+in-scope questions referred                     1.000  pass
+verifier supported precision                    0.971  pass
+owner-rated supported                               -  not run
+suite v1: passed
+report: ./evals/reports/eval-agents-2026-11-18.live.local.md
+        ./evals/reports/eval-agents-2026-11-18.live.local.json
+exit 0

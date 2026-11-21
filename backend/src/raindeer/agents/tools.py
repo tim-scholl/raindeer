@@ -222,11 +222,13 @@ class Tool[A: BaseModel]:
         return ToolSpec(name=self.name, description=self.description, parameters=self.arguments)
 
 
-# View fields the agents aren't shown: `FactItem.periodic` is for the file screen (task 10.6) and
-# the timeline's `events` for the timeline screen (task 10.7); every recorded agent request
-# predates them, so leaving them out keeps those requests the same.
+# View fields the agents aren't shown: `FactItem.periodic` is for the file screen (task 10.6),
+# the timeline's `events` for the timeline screen (task 10.7) and the draft's
+# `pdf_missing_characters` for its download (task 9.7); every recorded agent request predates
+# them, so leaving them out keeps those requests the same.
 _FACTS_NOT_SHOWN: Final = {"facts": {"__all__": {"periodic"}}}
 _TIMELINE_NOT_SHOWN: Final = {"events": True}
+_DRAFT_NOT_SHOWN: Final = {"pdf_missing_characters": True}
 
 
 async def case_output(
@@ -303,7 +305,9 @@ async def _get_draft(ctx: ToolContext, args: DraftArguments) -> ToolOutput:
     found = await _in_view(ctx, lambda view: load_draft(view, args.draft_id))
     if found is None:
         return await error_output(ObjectNotFoundError.code)
-    return await case_output(ctx, found, [ObjectRef(type=ObjectType.DRAFT, id=found.id)])
+    return await case_output(
+        ctx, found, [ObjectRef(type=ObjectType.DRAFT, id=found.id)], exclude=_DRAFT_NOT_SHOWN
+    )
 
 
 _TIMELINE_TYPES = {
