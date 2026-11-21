@@ -19,6 +19,7 @@ PURE_MODULES = [
     "raindeer.corpus.references",
     "raindeer.corpus.chunking",
     "raindeer.corpus.search",
+    "raindeer.corpus.diff",
 ]
 
 # An allowlist, not a blocklist: a new import has to be added here on purpose. No `time`,
@@ -28,6 +29,7 @@ ALLOWED_ROOTS = {
     "collections",
     "dataclasses",
     "datetime",
+    "difflib",  # the law diff (13.2)
     "enum",
     "functools",
     "hashlib",  # content hashes (5.4)

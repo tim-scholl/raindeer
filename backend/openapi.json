@@ -3028,6 +3028,117 @@
         }
       }
     },
+    "/v1/corpus/section-versions/{section_version_id}/versions": {
+      "get": {
+        "tags": [
+          "corpus"
+        ],
+        "summary": "List Section Versions",
+        "operationId": "list_section_versions",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "section_version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionVersions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "No such section version"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/corpus/section-versions/{section_version_id}/diff": {
+      "get": {
+        "tags": [
+          "corpus"
+        ],
+        "summary": "Get Section Version Diff",
+        "operationId": "get_section_version_diff",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "section_version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Version Id"
+            }
+          },
+          {
+            "name": "against",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Against"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionVersionDiff"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "No such section version"
+          },
+          "422": {
+            "description": "The other version is of another section or another language"
+          }
+        }
+      }
+    },
     "/v1/uploads": {
       "post": {
         "tags": [
@@ -6309,6 +6420,33 @@
           "value"
         ],
         "title": "DeliveryMethodCorrection"
+      },
+      "DiffKind": {
+        "type": "string",
+        "enum": [
+          "equal",
+          "insert",
+          "delete"
+        ],
+        "title": "DiffKind"
+      },
+      "DiffRun": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DiffKind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "DiffRun"
       },
       "DiscardDraft": {
         "properties": {
@@ -13412,6 +13550,164 @@
         ],
         "title": "SectionVersionDetail"
       },
+      "SectionVersionDiff": {
+        "properties": {
+          "heading": {
+            "items": {
+              "$ref": "#/components/schemas/DiffRun"
+            },
+            "type": "array",
+            "title": "Heading"
+          },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/SubsectionDiff"
+            },
+            "type": "array",
+            "title": "Subsections"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed"
+          },
+          "statute_id": {
+            "type": "string",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "older": {
+            "$ref": "#/components/schemas/SectionVersionSummary"
+          },
+          "newer": {
+            "$ref": "#/components/schemas/SectionVersionSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "heading",
+          "subsections",
+          "changed",
+          "statute_id",
+          "section_key",
+          "label",
+          "language",
+          "older",
+          "newer"
+        ],
+        "title": "SectionVersionDiff",
+        "description": "The word-level difference from the older of two wordings of a section to the newer, by\n`valid_from`: `delete` is what the newer one no longer says, `insert` what it adds."
+      },
+      "SectionVersionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "temporary": {
+            "type": "boolean",
+            "title": "Temporary"
+          },
+          "repealed": {
+            "type": "boolean",
+            "title": "Repealed"
+          },
+          "validity_uncertain": {
+            "type": "boolean",
+            "title": "Validity Uncertain"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "valid_from",
+          "valid_to",
+          "temporary",
+          "repealed",
+          "validity_uncertain",
+          "superseded_at"
+        ],
+        "title": "SectionVersionSummary",
+        "description": "One wording of a section: when it applies and how sure the corpus is."
+      },
+      "SectionVersions": {
+        "properties": {
+          "statute_id": {
+            "type": "string",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/SectionVersionSummary"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statute_id",
+          "section_key",
+          "label",
+          "language",
+          "versions"
+        ],
+        "title": "SectionVersions",
+        "description": "Every wording of one section in one language, oldest first (task 13.2)."
+      },
       "SentDateCorrection": {
         "properties": {
           "field": {
@@ -14114,6 +14410,42 @@
         ],
         "title": "StudyAidViewReason",
         "description": "Why the view has no limit: the card doesn't apply, or the engine's reason."
+      },
+      "SubsectionChange": {
+        "type": "string",
+        "enum": [
+          "unchanged",
+          "changed",
+          "added",
+          "removed"
+        ],
+        "title": "SubsectionChange"
+      },
+      "SubsectionDiff": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "change": {
+            "$ref": "#/components/schemas/SubsectionChange"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/DiffRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "change",
+          "runs"
+        ],
+        "title": "SubsectionDiff"
       },
       "TextRun": {
         "properties": {

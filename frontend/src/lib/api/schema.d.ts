@@ -884,6 +884,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/corpus/section-versions/{section_version_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Section Versions */
+        get: operations["list_section_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/corpus/section-versions/{section_version_id}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Section Version Diff */
+        get: operations["get_section_version_diff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/uploads": {
         parameters: {
             query?: never;
@@ -2175,6 +2209,17 @@ export interface components {
              */
             field: "delivery_method";
             value: components["schemas"]["DeliveryMethod"] | null;
+        };
+        /**
+         * DiffKind
+         * @enum {string}
+         */
+        DiffKind: "equal" | "insert" | "delete";
+        /** DiffRun */
+        DiffRun: {
+            kind: components["schemas"]["DiffKind"];
+            /** Text */
+            text: string;
         };
         /** DiscardDraft */
         DiscardDraft: {
@@ -4817,6 +4862,69 @@ export interface components {
             superseded_at: string | null;
             finlex: components["schemas"]["FinlexLink"] | null;
         };
+        /**
+         * SectionVersionDiff
+         * @description The word-level difference from the older of two wordings of a section to the newer, by
+         *     `valid_from`: `delete` is what the newer one no longer says, `insert` what it adds.
+         */
+        SectionVersionDiff: {
+            /** Heading */
+            heading: components["schemas"]["DiffRun"][];
+            /** Subsections */
+            subsections: components["schemas"]["SubsectionDiff"][];
+            /** Changed */
+            changed: boolean;
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Label */
+            label: string;
+            language: components["schemas"]["Language"];
+            older: components["schemas"]["SectionVersionSummary"];
+            newer: components["schemas"]["SectionVersionSummary"];
+        };
+        /**
+         * SectionVersionSummary
+         * @description One wording of a section: when it applies and how sure the corpus is.
+         */
+        SectionVersionSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Temporary */
+            temporary: boolean;
+            /** Repealed */
+            repealed: boolean;
+            /** Validity Uncertain */
+            validity_uncertain: boolean;
+            /** Superseded At */
+            superseded_at: string | null;
+        };
+        /**
+         * SectionVersions
+         * @description Every wording of one section in one language, oldest first (task 13.2).
+         */
+        SectionVersions: {
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Label */
+            label: string;
+            language: components["schemas"]["Language"];
+            /** Versions */
+            versions: components["schemas"]["SectionVersionSummary"][];
+        };
         /** SentDateCorrection */
         SentDateCorrection: {
             /**
@@ -5090,6 +5198,19 @@ export interface components {
          * @enum {string}
          */
         StudyAidViewReason: "not_a_student" | "no_aid_months" | "missing_parameter";
+        /**
+         * SubsectionChange
+         * @enum {string}
+         */
+        SubsectionChange: "unchanged" | "changed" | "added" | "removed";
+        /** SubsectionDiff */
+        SubsectionDiff: {
+            /** Number */
+            number: number;
+            change: components["schemas"]["SubsectionChange"];
+            /** Runs */
+            runs: components["schemas"]["DiffRun"][];
+        };
         /** TextRun */
         TextRun: {
             /**
@@ -8028,6 +8149,96 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_section_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionVersions"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such section version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_section_version_diff: {
+        parameters: {
+            query: {
+                against: string;
+            };
+            header?: never;
+            path: {
+                section_version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionVersionDiff"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such section version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The other version is of another section or another language */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

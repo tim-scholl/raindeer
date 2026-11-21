@@ -143,7 +143,7 @@ Notes:
 - Texts to sign off (`now.attention.dismiss`): en "Dismiss", fi "Ohita", sv "Avfärda".
 
 ## 13.2 The law's versions and their diff (backend)
-Status: todo
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: backend/src/raindeer/corpus/diff.py (new), backend/src/raindeer/db/repositories/corpus.py
   (a section's versions), backend/src/raindeer/api/corpus.py, backend/openapi.json,
@@ -163,11 +163,15 @@ Checks: `uv run pytest tests/corpus/test_corpus_diff.py tests/queries/test_queri
   `SectionVersionDetail` stays as it is.
 
 Done when:
-- [ ] Diff tests: an unchanged section, a changed word, an added and a removed subsection, a
+- [x] Diff tests: an unchanged section, a changed word, an added and a removed subsection, a
   changed heading, the 1412/1997 §9 pair
-- [ ] API tests: the version list's order and language, the diff, the 422s and a 404
+- [x] API tests: the version list's order and language, the diff, the 422s and a 404
 
 Notes:
+- Evidence: diff 11 tests (incl. 1412/1997 fin §9, consolidated 20250774 against 20260026), API 9 new tests; task checks 59 passed; Ruff clean; typecheck clean; openapi and schema diffs additive.
+- Shapes: the version list `{statute_id, section_key, label, language, versions[]}` (superseded wordings included and flagged); `SectionVersionDiff` with `older`, `newer`, `heading` runs, `subsections[]` (`unchanged|changed|added|removed`), `changed`.
+- The diff always runs older to newer by (`valid_from`, id), whichever id is `against` (decision log).
+- Outside Owns: `tests/corpus/test_corpus_pure.py` lists `raindeer.corpus.diff` as pure and allows `difflib`.
 
 ## 13.3 The lineage of a benefit's amount (backend)
 Status: todo
@@ -308,6 +312,12 @@ the run's merge commit to `HEAD`) against the phase criteria and `AGENTS.md`; th
 
 (filled during the run: date, task, question, options, choice, reason, reversible, owner to
 confirm)
+
+- 2026-11-21, 13.2 — Which way does the diff run when `against` is the newer wording? Options:
+  path id to `against` as given / always older to newer. Choice: always older to newer by
+  (`valid_from`, id); `older` and `newer` name which is which. Reason: `delete` always means text
+  the later wording dropped, so the frontend never has to flip it. Reversible: yes. Owner to
+  confirm: no.
 
 ## Run summary
 

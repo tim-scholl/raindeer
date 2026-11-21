@@ -352,6 +352,21 @@ class CorpusRepository:
         )
         return [SectionVersion.model_validate(row) for row in await self._all(statement)]
 
+    async def versions_of_section(
+        self, section_id: UUID, language: Language
+    ) -> list[SectionVersion]:
+        """Every stored wording of one section in one language, superseded ones included, by
+        `valid_from` (then id, so the order is stable)."""
+        statement = (
+            select(_section_versions)
+            .where(
+                _section_versions.c.section_id == section_id,
+                _section_versions.c.language == language.value,
+            )
+            .order_by(_section_versions.c.valid_from, _section_versions.c.id)
+        )
+        return [SectionVersion.model_validate(row) for row in await self._all(statement)]
+
     async def section_version_in_force(
         self, statute_id: StatuteId, section_key: str, language: Language, as_of: date
     ) -> SectionVersion | None:

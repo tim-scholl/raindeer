@@ -1,5 +1,6 @@
 """GET /v1/corpus/section-versions/{id} (task 5.10, ADR-0021): one section version's text,
-validity and Finlex link, for any signed-in user. Public data: no case file is read."""
+validity and Finlex link, for any signed-in user. Public data: no case file is read. Task 13.2
+adds `/versions` (every wording of the section in the language) and `/diff?against=`."""
 
 from collections.abc import Callable
 from datetime import date
@@ -131,3 +132,232 @@ async def test_a_request_without_a_principal_is_401(
     app.dependency_overrides.pop(get_principal, None)
     response = await client.get(f"/v1/corpus/section-versions/{new_id()}")
     assert response.status_code == 401
+
+
+# --- the law's versions and their diff (task 13.2) --------------------------------------------
+
+
+async def seed_wordings(
+    services: CommandServices,
+) -> tuple[SectionVersion, SectionVersion, SectionVersion]:
+    """938/2014 § 38 in Finnish in three wordings, stored out of date order; the middle one is a
+    temporary one."""
+    async with services.session_factory() as session, session.begin():
+        newest = await seed_section_version(
+            session,
+            subsections=("TEST summa on 12 euroa.", "TEST toinen momentti."),
+            valid_from=date(2026, 2, 1),
+        )
+        oldest = await seed_section_version(
+            session,
+            subsections=("TEST summa on 10 euroa.",),
+            valid_from=date(2015, 1, 1),
+            valid_to=date(2024, 1, 1),
+        )
+        temporary = await seed_section_version(
+            session,
+            subsections=("TEST summa on 11 euroa.",),
+            valid_from=date(2024, 1, 1),
+            valid_to=date(2026, 2, 1),
+            temporary=True,
+        )
+    return oldest, temporary, newest
+
+
+async def test_the_versions_of_a_section_in_its_language_by_valid_from(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, temporary, newest = await seed_wordings(services)
+    async with services.session_factory() as session, session.begin():
+        # Other languages and other sections are not part of the list.
+        await seed_section_version(session, language=Language.SWE, subsections=("TEST svenska.",))
+        await seed_section_version(session, key="39", subsections=("TEST annan paragraf.",))
+
+    response = await client.get(f"/v1/corpus/section-versions/{temporary.id}/versions")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["statute_id"], body["section_key"], body["label"], body["language"]) == (
+        "938/2014",
+        "38",
+        "38 §",
+        "fin",
+    )
+    assert [v["id"] for v in body["versions"]] == [
+        str(oldest.id),
+        str(temporary.id),
+        str(newest.id),
+    ]
+    assert body["versions"][1] == {
+        "id": str(temporary.id),
+        "valid_from": "2024-01-01",
+        "valid_to": "2026-02-01",
+        "temporary": True,
+        "repealed": False,
+        "validity_uncertain": False,
+        "superseded_at": None,
+    }
+    assert body["versions"][2]["valid_to"] is None
+
+
+async def test_the_versions_include_a_superseded_wording_with_its_flag(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, _, _ = await seed_wordings(services)
+    async with services.session_factory() as session, session.begin():
+        await CorpusRepository(session).update_section_version(
+            oldest.evolve(superseded_at=SEEDED_AT)
+        )
+
+    response = await client.get(f"/v1/corpus/section-versions/{oldest.id}/versions")
+
+    first = response.json()["versions"][0]
+    assert first["id"] == str(oldest.id)
+    assert first["superseded_at"] == SEEDED_AT.isoformat().replace("+00:00", "Z")
+
+
+async def test_the_diff_runs_from_the_older_wording_to_the_newer_whichever_is_asked_for(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, _, newest = await seed_wordings(services)
+    expected = {
+        "older": {
+            "id": str(oldest.id),
+            "valid_from": "2015-01-01",
+            "valid_to": "2024-01-01",
+            "temporary": False,
+            "repealed": False,
+            "validity_uncertain": False,
+            "superseded_at": None,
+        },
+        "newer": {
+            "id": str(newest.id),
+            "valid_from": "2026-02-01",
+            "valid_to": None,
+            "temporary": False,
+            "repealed": False,
+            "validity_uncertain": False,
+            "superseded_at": None,
+        },
+        "statute_id": "938/2014",
+        "section_key": "38",
+        "label": "38 §",
+        "language": "fin",
+        "changed": True,
+        "heading": [{"kind": "equal", "text": "TEST otsikko"}],
+        "subsections": [
+            {
+                "number": 1,
+                "change": "changed",
+                "runs": [
+                    {"kind": "equal", "text": "TEST summa on "},
+                    {"kind": "delete", "text": "10 "},
+                    {"kind": "insert", "text": "12 "},
+                    {"kind": "equal", "text": "euroa."},
+                ],
+            },
+            {
+                "number": 2,
+                "change": "added",
+                "runs": [{"kind": "insert", "text": "TEST toinen momentti."}],
+            },
+        ],
+    }
+
+    forward = await client.get(
+        f"/v1/corpus/section-versions/{newest.id}/diff", params={"against": str(oldest.id)}
+    )
+    backward = await client.get(
+        f"/v1/corpus/section-versions/{oldest.id}/diff", params={"against": str(newest.id)}
+    )
+
+    assert forward.status_code == 200
+    assert forward.json() == expected
+    assert backward.json() == expected
+
+
+async def test_a_wording_against_itself_is_unchanged(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, _, _ = await seed_wordings(services)
+
+    response = await client.get(
+        f"/v1/corpus/section-versions/{oldest.id}/diff", params={"against": str(oldest.id)}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["changed"] is False
+
+
+async def test_a_diff_against_another_section_is_422(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, _, _ = await seed_wordings(services)
+    async with services.session_factory() as session, session.begin():
+        other = await seed_section_version(session, key="39", subsections=("TEST annan.",))
+
+    response = await client.get(
+        f"/v1/corpus/section-versions/{oldest.id}/diff", params={"against": str(other.id)}
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "different_section"}
+
+
+async def test_a_diff_against_another_language_is_422(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, _, _ = await seed_wordings(services)
+    async with services.session_factory() as session, session.begin():
+        swedish = await seed_section_version(
+            session, language=Language.SWE, subsections=("TEST svenska.",)
+        )
+
+    response = await client.get(
+        f"/v1/corpus/section-versions/{oldest.id}/diff", params={"against": str(swedish.id)}
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "different_language"}
+
+
+async def test_a_diff_or_version_list_of_an_unknown_id_is_404(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    oldest, _, _ = await seed_wordings(services)
+
+    unknown_list = await client.get(f"/v1/corpus/section-versions/{new_id()}/versions")
+    unknown_base = await client.get(
+        f"/v1/corpus/section-versions/{new_id()}/diff", params={"against": str(oldest.id)}
+    )
+    unknown_other = await client.get(
+        f"/v1/corpus/section-versions/{oldest.id}/diff", params={"against": str(new_id())}
+    )
+
+    for response in (unknown_list, unknown_base, unknown_other):
+        assert response.status_code == 404
+        assert response.json() == {"detail": "not_found"}
+
+
+async def test_a_diff_without_against_is_422(
+    sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    sign_in(new_id())
+    response = await client.get(f"/v1/corpus/section-versions/{new_id()}/diff")
+    assert response.status_code == 422
+
+
+async def test_the_new_routes_need_a_principal(app: FastAPI, client: httpx.AsyncClient) -> None:
+    app.dependency_overrides.pop(get_principal, None)
+    versions = await client.get(f"/v1/corpus/section-versions/{new_id()}/versions")
+    diff = await client.get(
+        f"/v1/corpus/section-versions/{new_id()}/diff", params={"against": str(new_id())}
+    )
+    assert (versions.status_code, diff.status_code) == (401, 401)
