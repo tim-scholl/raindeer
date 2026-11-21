@@ -99,3 +99,7 @@ when a page from before this change sends no `?throws=` (the reset stays strict)
 message names the board the player was saved to, a failed list refresh no longer reads as
 "Not saved", and Cmd/Ctrl/Alt+3 no longer switch the board. Left: rows from an earlier
 `--throws` run with another count are invisible (the live database has none).
+Follow-up (owner, 2026-11-21): on a laptop the scorekeeper shows the form on the left and the
+whole board on the right, which scrolls on its own with a sticky header, so every player stays
+in view; a saved row is highlighted and scrolled to. It stacks as before below 900 px
+(screenshots with 40 players at 1512×860, 1280×760 and in a 390 px frame).

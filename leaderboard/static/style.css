@@ -97,9 +97,9 @@ button, input { font: inherit; color: inherit; }
 }
 .keeper input:focus-visible, .keeper button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.throws { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.6rem; margin-top: 0.4rem; }
+.throws { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 0.6rem; margin-top: 0.4rem; }
 .throw {
-  padding: 1rem 0.5rem; border-radius: 10px; cursor: pointer; text-align: center;
+  padding: 1rem 0.25rem; border-radius: 10px; cursor: pointer; text-align: center; white-space: nowrap;
   background: var(--bg); border: 2px solid var(--card-border); line-height: 1.4;
 }
 .throw[aria-pressed="true"] { background: var(--highlight); border-color: var(--accent); }
@@ -139,3 +139,21 @@ a { color: var(--eyebrow); }
 .board .side { display: flex; flex-direction: column; align-items: flex-end; gap: 1em; }
 .keeper .seg { font-size: 1.05rem; }
 .keeper .seg button { padding: 0.7rem 1.4rem; }
+
+/* ---------- Scorekeeper on a laptop: the form left, the whole board right, scrolling on its own ---------- */
+.keeper .list { display: flex; flex-direction: column; min-height: 0; }
+.keeper .list .table-wrap { overflow: auto; margin-top: 0.5rem; }
+.keeper thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
+tr.fresh td { animation: rowfresh 5s ease-out; }
+@keyframes rowfresh { 0%, 30% { background: var(--highlight); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { tr.fresh td { animation: none; background: var(--highlight); } }
+@media (min-width: 900px) {
+  .keeper {
+    max-width: 1440px; height: 100vh; padding-bottom: 1.5rem;
+    grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .keeper header { grid-column: 1 / -1; }
+  .keeper form { align-self: start; max-height: 100%; overflow: auto; }
+  .keeper .list .table-wrap { flex: 1; min-height: 0; }
+}

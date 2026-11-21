@@ -35,7 +35,7 @@
       <p class="msg" id="msg" role="status"></p>
     </form>
 
-    <section class="card">
+    <section class="card list" aria-label="The whole board">
       <div class="actions" style="margin-top:0">
         <h2 style="margin:0;font-size:1.2rem" id="list-title">Players</h2>
         <div class="tools">
@@ -61,6 +61,7 @@
     let boards = [3, 5];
     let throws = 5; // the board picked for the current player
     let hits = [];
+    let lastSaved = null; // the row to highlight and scroll to after a save
     let taken = new Set(); // nicknames already on this board; the server has the final say
     const key = (name) => name.trim().split(/\s+/).join(" ").toLocaleLowerCase();
 
@@ -114,7 +115,7 @@
       const list = $("list");
       list.replaceChildren();
       players.forEach((p) => {
-        const tr = el("tr");
+        const tr = el("tr", p.id === lastSaved ? "fresh" : "");
         const del = el("button", "btn ghost del", "Delete");
         del.type = "button";
         del.onclick = async () => {
@@ -133,6 +134,8 @@
         );
         list.append(tr);
       });
+      list.querySelector("tr.fresh")?.scrollIntoView({ block: "nearest" });
+      lastSaved = null;
       checkName();
     }
 
@@ -151,6 +154,7 @@
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.error || "Saving failed");
+        lastSaved = body.id;
         saved = `Saved on the ${n}-throw board: ${body.name}, ${body.score} points, place #${body.rank}.`;
         resetForm();
       } catch (err) {
