@@ -1,0 +1,273 @@
+# Phase 12 — Student pack: the study grant's income limit
+
+Execution: orchestrated
+Branch: phase-12/student-pack
+Run mode: fast
+
+Goal: a student sees how much more they can earn this year before Kela recovers study grant,
+what Kela would recover if they go on as now, and the fewest months to cancel or return to avoid
+it, with the 30 April return date to track. Every amount comes from a new pure engine on Kela's
+published rules; the What if result shows a job's effect on the limit. Demoable on a fifth demo
+account, `iida.testi`, seeded with Iida's file. No model call, no recorded request changed.
+Spec: ADR-0034 (this phase's decision); `docs/product-concept.md` → "One life situation for the
+MVP" (the student pack as the second vertical); Kela's pages as snapshots in
+`evals/fixtures/reference/kela/opintotuki-*.txt` (read 2026-11-21).
+Decisions: ADR-0011, ADR-0018, ADR-0021 (amendment 2026-11-10), ADR-0026, ADR-0027, ADR-0028,
+ADR-0031, ADR-0032, and the new ADR-0034.
+Branch: `phase-12/student-pack`, from `phase-9/showcase-readiness` at `e1f3836` (owner,
+2026-11-21), so the diff to `main` is phase 12's alone once phase 9's pull request merges. If
+phase 9 gets more commits before it merges, rebase onto its new tip.
+
+Phase done when:
+- [ ] The engine reproduces Kela's figures: the 2025–2026 limit table (1 to 12 aid months), the
+  recovery table's edges (374,00 → 0 months, 374,01 → 1, 2 237,00 → 1, 2 237,01 → 2, 24 607,01
+  → 12) and Kela's two worked examples (12.1's cases)
+- [ ] On Iida's seeded file at the demo clock (2026-10-05), `GET /v1/study-aid` gives the numbers
+  in 12.5's integration test, `GET /v1/now` has one `income_limit_at_risk` finding, the proposed
+  deadline is due 2027-04-30, and tracking it works (`test_phase12_flow.py`)
+- [ ] The Benefits card, the Now card and the What if block render in fi, sv and en, with no
+  serious axe violation at 1280 and 360 px in both themes (Vitest; `student.spec.ts` written,
+  run by the owner after the run)
+- [ ] No recorded request changed: `git diff --stat e1f3836 -- evals/fixtures/llm` is empty, and
+  the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`)
+- [ ] `just lint test` green on the final branch; the reviewer's phase pass has no blocking
+  finding
+
+## Rules for the run
+
+- R1 No model call, no recording, no prompt change. The extraction schema, `BenefitCode`,
+  `ScenarioType`, the scenario engine and every agent tool stay as they are (ADR-0034, 1). A
+  task that makes a cassette miss is wrong: restructure, don't re-record.
+- R2 Iida's persona file (`evals/personas/iida.yaml`) and what `seed_persona` writes for it stay
+  byte for byte: the agents' eval seeds her file. The study-aid months are seeded by a separate
+  step that only the demo and the integration test call (as `seed_late_stage` does for Eero).
+- R3 Legal values only from the up-front decisions and the two Kela snapshots; each goes under
+  "Needs owner review" in `STATUS.md` with its quote.
+- R4 Texts drafted in en, fi and sv, listed in the task's Notes for the owner's sign-off.
+- R5 No migration: nothing new is stored but facts, findings and deadlines, whose tables take new
+  keys and kinds as they are (`findings.kind` has no check, migration 0011).
+
+## Up-front decisions
+
+All answered by the owner in the planning sessions of 2026-11-20 and 2026-11-21, D8 to D14 as
+recommended; ADR-0034 accepted 2026-11-21. Ready for `/run-phase 12`.
+
+- [x] D1 Scope and split — one phase / the student pack, then the zero-model quick wins as phase
+  13 — **phase 12 is the student pack; phase 13 (calendar export, a data-request pack, the
+  lineage graph, the law-change diff, the monthly money flow) is planned after it if time allows**
+  (owner, 2026-11-21)
+- [x] D2 How the run checks — per task / at checkpoints — **`Run mode: fast`**: each task runs its
+  own `Checks:`; the full suite and the review run at the two checkpoints and the phase end
+  (`.claude/skills/run-phase/SKILL.md`, "Fast mode") (owner, 2026-11-21)
+- [x] D3 Models — **Opus high for the engine (12.1), Sonnet high for the rest** (owner,
+  2026-11-21)
+- [x] D4 Branch — **from `phase-9/showcase-readiness` at `e1f3836`** (owner, 2026-11-21)
+- [x] D5 The corpus — opintotukilaki ingested / Kela's pages only — **Kela's pages only**;
+  parameters and citations from the snapshots, the act left for later (owner, 2026-11-21)
+- [x] D6 The What if assistant — **unchanged**; teaching it the limit means prompts, an eval and
+  recordings (later) (owner, 2026-11-21)
+- [x] D7 Reference copies — **fetched in the planning session**: `opintotuki-tulot-korkeakoulu.txt`
+  and `opintotuki-palautus-korkeakoulu.txt` (owner, 2026-11-21)
+- [x] D8 The legal values (ADR-0034, 1 and 6): 1 118 EUR a month with aid, 3 355 EUR a month
+  without, the 374 EUR tolerance, one month recovered per started 2 237 EUR of excess from the
+  last aid month backwards, a 7,5 % surcharge rounded to the cent (half up), valid
+  2025-01-01 to 2027-01-01; the 348 EUR on the same page is the 2023–2024 figure (Kela checks the
+  year before last) — **as listed** (owner, 2026-11-21)
+- [x] D9 The aid (ADR-0034, 2) — the student's entry / extracted — **the student's entry**: a
+  periodic fact `benefits.study_aid_monthly` (study grant and housing supplement together, EUR a
+  month) written by a new user command `record_study_aid` for one year's months; a month up to
+  the current one is paid, a later one planned; no onboarding question (the card shows when
+  `situation.main` is `student`) (owner, 2026-11-21)
+- [x] D10 Income counted (ADR-0034, 3) — **per payment month: confirmed earned income plus
+  `income.other_monthly` less that month's recorded aid, not below zero**; a past month without an
+  earned-income fact counts as zero; the current and later months without one are estimated at
+  the latest confirmed month's earned income, labelled, changeable in the preview (owner, 2026-11-21)
+- [x] D11 Months to give up — **the fewest months that bring the excess to the tolerance or
+  below; the smallest months first, and among equal ones planned months first (cancel), then the
+  latest paid (return)**, after Kela's palautus page ("ensin niiltä kuukausilta, joilta olet
+  saanut tukea vähiten") (owner, 2026-11-21)
+- [x] D12 The finding and the deadline (ADR-0034, 4 and 5) — **one `income_limit_at_risk`
+  finding per year while the projected excess is above the tolerance, settled by
+  `recompute_benefits`; it proposes the deadline `study_aid.voluntary_return` (kind `other`, due
+  30 April of the following year, not rolled; `LegalSource` on Kela's page) and carries its Track
+  and Dismiss actions, as `deadline_found` does**; the deadline table's version becomes
+  `2026-11-21` (owner, 2026-11-21)
+- [x] D13 The demo account — **`iida.testi@example.com`, Iida's file in English** (as
+  `anna.testi`), with aid 575,38 EUR in January–April and September–December 2026 (the extract's
+  279,38 + 296,00), seeded by `just demo` and `just demo-reset` (owner, 2026-11-21)
+- [x] D14 ADR-0034 — **accepted as written** (owner, 2026-11-21)
+
+Owner prerequisites (`docs/owner-checklist.md`, phase 12): D8–D14 answered and ADR-0034 accepted
+before `/run-phase 12`; `iida.testi` added to the running realm before the run's end (12.5's
+e2e needs it, the run itself doesn't). After the run: `just demo`, then `just e2e student`; sign
+off the texts, the legal values and the logged decisions.
+
+## 12.1 The study aid engine and its parameters
+Status: not started
+Model: opus high
+Review: own
+Owns: backend/src/raindeer/engines/rules/study_aid.py, backend/src/raindeer/domain/fact_keys.py
+  (the new key), backend/src/raindeer/corpus/parameters.yaml (four rows),
+  backend/tests/engines/rules/test_study_aid.py, backend/tests/engines/rules/cases/study_aid.yaml,
+  backend/tests/corpus/test_corpus_parameters.py (the count, D12 table and SNAPSHOTS)
+Depends on: —
+Checks: `uv run pytest tests/engines/rules/test_study_aid.py tests/corpus/test_corpus_parameters.py tests/domain -q`;
+  `uv run ruff check` and `uv run ruff format --check` on the touched files; `uv run mypy src`
+
+- Fact key `benefits.study_aid_monthly`: money, EUR a month, periodic (D9).
+- Parameters, external, from `kela/opintotuki-tulot-korkeakoulu.txt`, valid 2025-01-01 to
+  2027-01-01: `study_aid.aid_month_limit` 1118 and `study_aid.other_month_limit` 3355 (the
+  formula line), `study_aid.limit_tolerance` 374 (the "enintään 374 eurolla" line),
+  `study_aid.recovery_surcharge` 7.5 percent (the "7,5 %:n korotus" line); reviewed_by `owner`
+  once D8 is answered.
+- `engines/rules/study_aid.py`, pure: from the year, the clock's month, the year's facts and the
+  served parameters, the per-month table (counted income, its provenance, aid, paid or planned),
+  the limit, income so far, the projection (D10), the headroom (limit + tolerance − counted so
+  far), the excess, the months Kela would recover and their amount with the surcharge, the
+  months to give up (D11) with the limit after, and `TraceStep`s citing the two snapshots as
+  external sources. An optional override: expected earned income for the estimated months, and
+  months given up, for the preview. A missing parameter or no aid month gives a reason, not an
+  exception.
+
+Done when:
+- [ ] The twelve limits of the 2025–2026 table come out of the two parameters (table-driven)
+- [ ] The recovery edges of the phase criteria, and a cap at the number of aid months
+- [ ] Kela's worked example: aid 279 EUR in January–May and September–December 2025 and housing
+  supplement 248 EUR in September–December, income 23 500 EUR, the clock in February 2026 → limit
+  20 127, excess 3 373, two months recovered (December, November) = 1 054,00 + 7,5 % = 1 133,05;
+  giving up two months costs 558,00 and lifts the limit to 24 601
+- [ ] Kela's second example: the same aid, income 23 000 → two months to give up, the limit
+  24 601 ("Leevi", palautus page)
+- [ ] Iida's case (the inputs of D13, her confirmed incomes, the clock 2026-10-05): counted so far
+  18 400,00, estimated October–December 3 × 3 000,00, total 27 400,00, limit 22 364, headroom
+  4 338,00, excess 5 036,00, three months recovered = 1 726,14 + 129,46 = 1 855,60, give up
+  December and November (cancel) and October (return), limit after 29 075. The reviewer
+  recomputes these by hand
+- [ ] Every trace step cites one of the two snapshots; every parameter quote passes
+  `test_every_external_quote_is_in_its_snapshot`
+
+## 12.2 The command, the views, the finding and the deadline
+Status: not started
+Model: sonnet high
+Owns: backend/src/raindeer/commands/record_study_aid.py, backend/src/raindeer/commands/__init__.py,
+  backend/src/raindeer/commands/recompute_benefits.py, backend/src/raindeer/commands/_benefits.py,
+  backend/src/raindeer/commands/_deadlines.py, backend/src/raindeer/domain/findings.py,
+  backend/src/raindeer/engines/deadlines/rules.py, backend/src/raindeer/engines/deadlines/sources.py,
+  backend/src/raindeer/queries/study_aid.py, backend/src/raindeer/api/queries.py,
+  backend/openapi.json, frontend/src/lib/api/schema.d.ts, and their tests under
+  backend/tests/commands/, backend/tests/queries/, backend/tests/engines/deadlines/
+Depends on: 12.1
+Checks: the new and touched test files (`uv run pytest <files> -q`), `tests/test_openapi.py`,
+  `tests/engines/deadlines`; Ruff and mypy as in 12.1; `pnpm gen:api` and `pnpm typecheck` in
+  `frontend/`
+
+- `record_study_aid` (user): a year and up to twelve months with an amount (zero removes a month);
+  writes confirmed `user`-provenance facts, superseding a month's earlier one; then recomputes as
+  the other fact commands do. Tests first.
+- `GET /v1/study-aid` (`applies: false` unless `situation.main` is `student`) and
+  `POST /v1/study-aid/preview` (expected pay for the estimated months, months given up), both
+  without a write or an event, both serving the engine's result and its trace.
+- `income_limit_at_risk`: payload year, counted total, limit, excess, months recovered,
+  recovery total, months to give up, the return date and the deadline; settled in
+  `recompute_benefits` (D12) with the proposed deadline; resolved when the excess falls to the
+  tolerance.
+- The deadline table: the `study_aid.voluntary_return` rule with its Kela source; `TABLE_VERSION`
+  `2026-11-21`; the provenance sheet shows its source.
+
+Done when:
+- [ ] Each command refusal (a month outside the year, a negative amount, more than twelve months)
+  has a test; the facts supersede per month
+- [ ] On a file at risk, one finding and one proposed deadline due on 30 April of the following
+  year; recompute twice gives no duplicate; tracking the deadline goes through `track_deadline`
+- [ ] A non-student and a student without aid months get no finding; the views say why
+- [ ] `backend/openapi.json` and `schema.d.ts` regenerated; no cassette file changed
+
+Checkpoint A (after 12.2): the full `just lint test`; the reviewer on 12.1 and 12.2's diff.
+`STATUS.md` updated.
+
+## 12.3 The Benefits card
+Status: not started
+Model: sonnet high
+Owns: frontend/src/app/(app)/benefits/study-aid/ (new), frontend/src/app/(app)/benefits/benefits.tsx
+  (mounts the card), frontend/src/components/ui/slider.tsx (new, on the `radix-ui` package
+  already in `package.json`), frontend/src/messages/{en,fi,sv}/benefits.json and file.json (the
+  fact's label)
+Depends on: 12.2
+Checks: `pnpm exec vitest run src/app/(app)/benefits src/messages`, `pnpm typecheck`, `pnpm lint`
+
+- A card for students on Benefits: income so far against the limit (a bar, not colour alone),
+  the headroom, the per-month table with each value's provenance (the existing badges), the
+  estimate's label, and `TraceDisclosure` over the engine's steps.
+- The aid months: a twelve-month editor (a checkbox and an amount per month, one amount to copy
+  to all) that runs `record_study_aid`.
+- What-if controls over `POST /v1/study-aid/preview`, debounced as the What if form's preview is:
+  expected monthly pay for the estimated months (a slider) and months to give up; the result
+  says what Kela would recover, or that nothing is recovered, and which months to cancel or
+  return by the return date.
+
+Done when:
+- [ ] Vitest: the card's states (no aid months, within the limit, at risk, the preview's answer),
+  the editor's command call, the slider's keyboard use; every new key in fi, sv and en
+- [ ] Amounts and dates only from the API; no amount computed in the frontend
+
+## 12.4 The Now card and the What if block
+Status: not started
+Model: sonnet high
+Owns: frontend/src/components/objects/finding-card.tsx, frontend/src/components/objects/fixtures.ts,
+  frontend/src/app/(app)/what-if/result.tsx (a student block), frontend/src/messages/{en,fi,sv}/objects.json
+  and whatIf.json, and their tests
+Depends on: 12.2
+Checks: `pnpm exec vitest run src/components/objects src/app/(app)/what-if src/messages`,
+  `pnpm typecheck`, `pnpm lint`
+
+- `income_limit_at_risk` on Now: icon, title and body from the payload (the excess, what Kela
+  would recover, the months to give up, the return date), its Track and Dismiss actions, a link to
+  the Benefits card.
+- In a What if result for a student, a block: the scenario's wages put into
+  `POST /v1/study-aid/preview` as the months' expected pay, and what that does to the limit. The
+  scenario engine and its result stay as they are (R1).
+
+Done when:
+- [ ] Vitest for the finding card and the What if block (at risk / not / not a student)
+- [ ] Every new key in fi, sv and en
+
+Parallel: 12.3 and 12.4 own disjoint files; run them one after the other in this checkout (a
+worktree's setup costs more than these tasks save).
+
+## 12.5 Iida on the demo, the flow test, the e2e spec and the runbook
+Status: not started
+Model: sonnet high
+Owns: backend/src/raindeer/evals/seed.py (a `seed_study_aid` step), backend/src/raindeer/evals/demo.py
+  (`SEEDED_USERS`), evals/personas/study_aid/iida.yaml (new: the months of D13),
+  infra/keycloak/realm-raindeer.json (the user, for a fresh import),
+  backend/tests/integration/test_phase12_flow.py, frontend/e2e/student.spec.ts,
+  docs/showcase.md (a student section), docs/owner-checklist.md
+Depends on: 12.3, 12.4
+Checks: `uv run pytest tests/integration/test_phase12_flow.py tests/integration/test_seed.py -q`;
+  `pnpm exec playwright test --list e2e/student.spec.ts` (it compiles; it runs after the run)
+
+- `SEEDED_USERS` gains Iida as `iida.testi@example.com`, locale English; her file is
+  `seed_persona`'s, then the study-aid months through `record_study_aid`, then the benefits
+  recomputed (R2).
+- The flow test seeds her in the test database at the demo clock and checks 12.1's Iida numbers
+  through `GET /v1/study-aid`, the finding on `GET /v1/now`, the deadline 2027-04-30 and its
+  tracking, a preview with lower autumn pay, and that a non-student's file is untouched.
+- `student.spec.ts`, read-only like `late-stage.spec.ts`: the Now card, the Benefits card, the
+  preview, the What if block; `checkScreen` at 1280 and 360 px in both themes.
+- The runbook's student section; the owner checklist's phase 12 items.
+
+Done when:
+- [ ] The flow test passes; `test_seed.py` still passes for every persona
+- [ ] `student.spec.ts` compiles; marked not verified until the owner runs it on `just demo`
+
+Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff
+(`e1f3836...HEAD`) against the phase criteria and `AGENTS.md`; the run summary; `STATUS.md`.
+
+## Decision log
+
+(filled during the run: date, task, question, options, choice, reason, reversible, owner to
+confirm)
+
+## Run summary
+
+(filled at the end of the run)

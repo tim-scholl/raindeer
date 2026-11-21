@@ -59,6 +59,11 @@ Parallel: A                 # tasks of one group with disjoint Owns may run in w
 Checks: just eval rules     # beyond just lint test
 ```
 
+A phase may add `Run mode: fast` under `Branch:` (owner, 2026-11-21): each task runs only its
+own `Checks:`, the full `just lint test` and the review run at the `Checkpoint:` lines the file
+places between tasks and at the phase end, a task marked `Review: own` is reviewed on its own, and
+`STATUS.md` is updated at checkpoints (`.claude/skills/run-phase/SKILL.md`, "Fast mode").
+
 A task is still one session's worth of work; the run is many of them in a row. Every decision
 the owner would otherwise take between tasks is asked in the planning session; what comes up
 during the run is decided by the orchestrator's recommendation and logged for the owner's review.
