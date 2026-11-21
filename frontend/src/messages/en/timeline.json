@@ -26,5 +26,9 @@
     "superseded": "Replaced by a newer decision"
   },
   "received": "Received {date}",
-  "openDocument": "Open the document"
+  "openDocument": "Open the document",
+  "calendar": {
+    "download": "Download calendar (.ics)",
+    "empty": "Nothing to put in a calendar yet: no tracked deadline, active obligation or awaited reply."
+  }
 }

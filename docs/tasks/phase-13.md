@@ -277,7 +277,7 @@ Notes:
 - Texts to sign off, `benefits.lineage.*` (en; fi and sv in the message files): "How we know this", the intro, "Back to Benefits", the loading and graph labels, the six column names, the eleven node kinds, the six source names, "From: {names}", "Used by: {names}", the three relation qualifiers, "This is the decision's amount. Our calculation is shown for comparison only.", "No amount", "Period: {period}", "See it on Benefits", "Show the finding", "This finding is no longer open on Now.", and the `no_trace` and `not_computed` reasons.
 
 ## 13.6 The calendar file
-Status: todo
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: frontend/src/app/(app)/timeline/calendar.ts (new), frontend/src/app/(app)/timeline/calendar.test.ts
   (new), frontend/src/app/(app)/timeline/timeline.tsx (the button), timeline.test.tsx,
@@ -295,11 +295,14 @@ Checks: `pnpm exec vitest run "src/app/(app)/timeline" src/messages`, `pnpm type
   export saves its file; with nothing to export it says so instead.
 
 Done when:
-- [ ] Vitest: which entries go in (each status of D7), the escaping and folding, the stable UID,
+- [x] Vitest: which entries go in (each status of D7), the escaping and folding, the stable UID,
   a title in each language, the empty case, the button's download; axe at 1280 and 360 px in both
   themes; every new key in fi, sv and en
 
 Notes:
+- Evidence: `calendar.test.ts` 34 tests (every deadline and draft status of D7, escaping, folding at 75 octets with ä/ö/å at the fold, stable UID, DTEND over month, year and leap day), `timeline.test.tsx` 7 new (the download, titles in fi and sv, the empty cases, axe at 1280/360 in both themes in en, fi, sv); 65 passed; typecheck, lint, format clean. Import into Apple, Google or Outlook not tried.
+- Decisions: `calendarFile(view, title, now)` takes the title function and the time; SUMMARY only, `PRODID:-//rAIndeer//Timeline//EN`, UIDs `{type}-{id}@raindeer`; every served obligation goes in (the timeline serves active ones only, `queries/timeline.py:46`); with items but none qualifying a line replaces the button.
+- Texts to sign off, `timeline.calendar.*`: download "Download calendar (.ics)" / "Lataa kalenteri (.ics)" / "Ladda ner kalender (.ics)"; empty "Nothing to put in a calendar yet: no tracked deadline, active obligation or awaited reply." / "Kalenteriin ei ole vielä mitään vietävää: ei seurattavaa määräaikaa, voimassa olevaa velvoitetta eikä odotettua vastausta." / "Inget att lägga i en kalender ännu: ingen följd tidsfrist, ingen aktiv skyldighet och inget väntat svar."
 
 ## 13.7 The flow test, the e2e spec and the runbook
 Status: todo

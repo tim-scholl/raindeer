@@ -1,11 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type Ref } from "react";
 
-import { TimelineEntryCard } from "@/components/objects/entry-cards";
+import {
+  TimelineEntryCard,
+  useEntryTitle,
+} from "@/components/objects/entry-cards";
 import { useValueFormat } from "@/components/objects/format";
 import { DateValue } from "@/components/objects/values";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
@@ -20,6 +23,7 @@ import type { components } from "@/lib/api/schema";
 import { errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
+import { calendarEntries, calendarFile } from "./calendar";
 import { DecisionEventRow, DocumentEventRow, useItemTitle } from "./event-rows";
 import {
   LANE_DOT,
@@ -55,6 +59,11 @@ export function Timeline() {
         }
         title={t("title")}
         description={t("intro")}
+        actions={
+          view && view.entries.length + view.events.length > 0 ? (
+            <CalendarDownload view={view} />
+          ) : undefined
+        }
       />
       {!view ? (
         query.isError ? (
@@ -73,6 +82,39 @@ export function Timeline() {
         <Overview view={view} />
       )}
     </div>
+  );
+}
+
+/**
+ * The one-off download of the confirmed dates as a calendar file, built here from the view the
+ * page shows. Without such a date the button gives way to a line saying so.
+ */
+function CalendarDownload({
+  view,
+}: {
+  view: components["schemas"]["TimelineView"];
+}) {
+  const t = useTranslations("timeline.calendar");
+  const title = useEntryTitle();
+  if (calendarEntries(view).length === 0)
+    return <p className="text-sm text-muted-foreground">{t("empty")}</p>;
+  const download = () => {
+    const blob = new Blob([calendarFile(view, title, new Date())], {
+      type: "text/calendar;charset=utf-8",
+    });
+    // The same way the draft export saves its file.
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "raindeer-calendar.ics";
+    link.click();
+    // Revoked in the same task, Firefox and Safari can drop the download.
+    setTimeout(() => URL.revokeObjectURL(link.href), 0);
+  };
+  return (
+    <Button variant="outline" onClick={download}>
+      <Download aria-hidden />
+      {t("download")}
+    </Button>
   );
 }
 
