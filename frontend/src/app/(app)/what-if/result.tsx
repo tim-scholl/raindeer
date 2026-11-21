@@ -479,21 +479,29 @@ type Pay =
 /**
  * The monthly pay the scenario sets in `year`, as the result states it: the wages of the months
  * where they differ from the baseline's. One figure for all of them, or none (the change doesn't
- * touch wages), or several (a pay that changes mid-year can't go in as one figure). Nothing is
- * computed: the amounts are the result's own.
+ * touch wages), or several (a pay that changes mid-year can't go in as one figure). The preview
+ * puts one pay into every estimated month of the study aid view, so a single figure also needs
+ * the scenario to change each of those months; a month it leaves at the baseline's pay would be
+ * counted wrongly. Nothing is computed: the amounts are the result's own.
  */
-function scenarioPay(result: Result, year: number): Pay {
+function scenarioPay(
+  result: Result,
+  year: number,
+  estimated: ReadonlySet<string>,
+): Pay {
   const changed = result.months.flatMap((m) =>
     m.month.startsWith(`${year}-`) &&
     m.scenario_wages &&
     m.baseline_wages?.value.cents !== m.scenario_wages.value.cents
-      ? [m.scenario_wages.value]
+      ? [{ month: m.month, pay: m.scenario_wages.value }]
       : [],
   );
-  const distinct = new Set(changed.map((pay) => pay.cents));
+  const distinct = new Set(changed.map((c) => c.pay.cents));
   if (distinct.size === 0) return { kind: "none" };
-  return distinct.size === 1
-    ? { kind: "one", pay: changed[0] }
+  const months = new Set(changed.map((c) => c.month));
+  const covers = [...estimated].every((month) => months.has(month));
+  return distinct.size === 1 && covers
+    ? { kind: "one", pay: changed[0].pay }
     : { kind: "varies" };
 }
 
@@ -515,7 +523,13 @@ function StudentBlock({ result }: { result: Result }) {
     view.data?.applies && view.data.reason === null ? view.data : null;
   const sameMonth =
     now?.result?.month.slice(0, 7) === result.current_month.slice(0, 7);
-  const pay = now && sameMonth ? scenarioPay(result, now.year) : null;
+  const estimated = new Set(
+    (now?.result?.months ?? [])
+      .filter((m) => m.earned_basis === "estimated")
+      .map((m) => m.month),
+  );
+  const pay =
+    now && sameMonth ? scenarioPay(result, now.year, estimated) : null;
   const cents = pay?.kind === "one" ? pay.pay.cents : null;
   const preview = useQuery({
     queryKey: ["study-aid-preview", cents],

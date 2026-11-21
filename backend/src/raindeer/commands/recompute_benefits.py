@@ -23,9 +23,14 @@ by the system stays answered.
 
 The study aid's finding is one per calendar year (the year is its key), so its payload is brought
 up to date in place and keeps its deadline; the year is looked at this year and, until its return
-date (30 April), last year. Withdrawn when the excess falls to the tolerance, when the year is
-no longer looked at or the user stops being a student: a deadline still proposed is dismissed
-with it, a tracked one stays. A year the user answered (track or dismiss) isn't raised again.
+date (30 April), last year. This year's needs a student (the confirmed main situation); last
+year's needs only the aid months recorded in it, so a student who graduates in January still gets
+the finding and its deadline. Withdrawn when the excess falls to the tolerance, when the year is
+no longer looked at or this year's student stops being one: a deadline still proposed is
+dismissed with it, a tracked one stays. Only a year the user answered (track or dismiss) isn't
+raised again: a year the system withdrew itself is raised afresh, with a new deadline, when the
+projected excess is above the tolerance again (D12), told apart by the actor of the events
+that touched the finding.
 """
 
 from collections.abc import Hashable, Sequence
@@ -52,6 +57,7 @@ from raindeer.commands._findings import finding_ref, resolve_finding
 from raindeer.commands._framework import CommandContext, CommandInput, command
 from raindeer.db.repositories import DeadlineRepository, FindingRepository
 from raindeer.db.repositories.corpus import CorpusRepository
+from raindeer.db.repositories.users import EventRepository
 from raindeer.domain.actors import ActorKind
 from raindeer.domain.corpus import ServedParameter
 from raindeer.domain.findings import (
@@ -212,11 +218,15 @@ def _finding(ctx: CommandContext, raised: _Raised) -> Finding:
 def _years_at_risk(
     case: CaseFile, parameters: list[ServedParameter], today: date
 ) -> dict[int, study_aid.StudyAidResult]:
-    """The years a student's projected income is above the limit and the tolerance, with the
-    engine's result; none for anyone else, a year without aid months or without parameters."""
-    if not is_student(case, today):
-        return {}
-    results = (study_aid_result(case, parameters, today, y) for y in study_aid_years(today))
+    """The years the projected income is above the limit and the tolerance, with the engine's
+    result. This year needs a student; last year needs only its aid months, which the engine
+    refuses a year without (as it does without parameters)."""
+    student = is_student(case, today)
+    results = (
+        study_aid_result(case, parameters, today, y)
+        for y in study_aid_years(today)
+        if student or y < today.year
+    )
     return {
         r.year: r
         for r in results
@@ -250,6 +260,7 @@ def _at_risk_payload(
         return_by=fixed_due_date(STUDY_AID_RETURN, result.year),
         deadline=deadline,
         rules_version=study_aid.VERSION,
+        provenance=result.provenance,
     )
 
 
@@ -278,11 +289,7 @@ async def _settle_income_limit(
             updated = finding.evolve(payload=current, updated_at=touched_at(ctx, finding))
             await findings.update(updated)
             refs.append(finding_ref(updated))
-    answered = {
-        f.payload.year
-        for f in await findings.list_of_kind(kind)
-        if f.status is not FindingStatus.NEW and isinstance(f.payload, IncomeLimitAtRiskPayload)
-    }
+    answered = await _answered_years(ctx, findings)
     for year, result in risks.items():
         if year in kept or year in answered:
             continue
@@ -304,6 +311,22 @@ async def _settle_income_limit(
         await findings.add(added)
         refs += [deadline_ref(deadline), finding_ref(added)]
     return refs
+
+
+async def _answered_years(ctx: CommandContext, findings: FindingRepository) -> set[int]:
+    """The years whose finding the user resolved. A finding the system withdrew itself (the
+    excess fell) is no answer: its year is raised again when the excess rises."""
+    events = EventRepository(ctx.session, ctx.user_id)
+    years: set[int] = set()
+    for finding in await findings.list_of_kind(FindingKind.INCOME_LIMIT_AT_RISK):
+        if finding.status is FindingStatus.NEW or not isinstance(
+            finding.payload, IncomeLimitAtRiskPayload
+        ):
+            continue
+        about = await events.list_about(ObjectType.FINDING, finding.id)
+        if any(e.actor_kind is ActorKind.USER for e in about):
+            years.add(finding.payload.year)
+    return years
 
 
 async def _withdraw(

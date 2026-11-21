@@ -129,7 +129,8 @@
     },
     "income_limit_at_risk": {
       "title": "Ansiosi voivat ylittää opintotuen tulorajan vuonna {year}",
-      "body": "Vuoden {year} huomioon otettavien tulojesi arvioidaan olevan {counted}, mikä on {excess} yli tulorajan ({limit}). Kela perisi takaisin {recovery} {count, plural, one {yhdeltä kuukaudelta} other {# kuukaudelta}}. Tämä on arvio.",
+      "body": "Vuoden {year} huomioon otettavien tulojesi arvioidaan olevan {counted}, mikä on {excess} yli tulorajan ({limit}). Kela perisi takaisin {recovery} {count, plural, one {yhdeltä kuukaudelta} other {# kuukaudelta}}.",
+      "estimate": "Tämä on arvio.",
       "month": "{month} ({action, select, cancel {peruuta} other {palauta}})",
       "giveUp": "{count, plural, one {Luovu yhdestä kuukaudesta} other {Luovu # kuukaudesta}}, jotta pysyt rajan sisällä: {months}.",
       "returnBy": "Palautuksen määräpäivä: {date}",

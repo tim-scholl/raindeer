@@ -13,6 +13,7 @@ from typing import Annotated, Literal, Self, get_args
 from pydantic import BaseModel, Field, JsonValue, StringConstraints, model_validator
 
 from raindeer.domain.base import DomainModel
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import BenefitCode, DeadlineAssumption, DocumentType
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.values import DatePeriod, Money
@@ -174,6 +175,9 @@ class IncomeLimitAtRiskPayload(DomainModel):
     return_by: date
     deadline: ObjectRef
     rules_version: str
+    # The engine's: `estimated` while a month is estimated or a parameter assumed. A finding
+    # stored before the field existed reads as an estimate, the cautious way.
+    provenance: ProvenanceKind = ProvenanceKind.ESTIMATED
 
     @model_validator(mode="after")
     def _months(self) -> Self:

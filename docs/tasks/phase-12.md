@@ -196,6 +196,7 @@ Notes:
 
 Checkpoint A (after 12.2): the full `just lint test`; the reviewer on 12.1 and 12.2's diff.
 `STATUS.md` updated.
+Done 2026-11-21, after 12.4 (log): `just lint test` exit 0 (backend 9152 passed, 4 skipped; frontend 721; lint, mypy, tsc clean), `evals/fixtures/llm` unchanged since `e1f3836`; the reviewer on 12.1, 12.2 and 12.4: nothing blocking, four should-fix items applied (a withdrawn year raised again, last year's finding for a former student, the finding's `provenance` so the estimate badge and sentence show only for an estimate, the What if block's single pay only when the job covers every estimated month) with tests, plus boundary tests (374,00; 30 April / 1 May) and the deadline source's section "Sivu päivitetty 29.9.2026"; the touched sets re-run (backend 1157, Vitest 160). New key `objects.json` `finding.income_limit_at_risk.estimate`; `body` shortened. Left: `queries/study_aid.py` imports `_step_view` from `queries.benefits`; a 422 `no_estimated_month` hides the What if block without saying why.
 
 ## 12.3 The Benefits card
 Status: not started
@@ -290,10 +291,11 @@ confirm)
 - 2026-11-21, 12.1 — Equal months to give up: earliest / latest first — **latest first** among planned, then among paid (D11's "latest paid"). Kela's Leevi returns January and February; the engine gives May and April, same 558,00 and limit. Reversible: yes. Owner to confirm: yes.
 - 2026-11-21, 12.1 — Parameters for a year after 2026 (valid to 2027-01-01): none / carried forward — **carried forward, marked estimated** in the trace. Reversible: yes. Owner to confirm: yes.
 - 2026-11-21, 12.1 — The estimate for current and later months: the latest confirmed earned income up to the clock's month, 0 if none; giving up a month doesn't change counted income; if every aid month isn't enough, all are given up. Reversible: yes. Owner to confirm: no.
-- 2026-11-21, 12.2 — The finding: severity ATTENTION (as `deadline_found`); keyed by year, payload updated in place; a year the user answered or the system withdrew isn't raised again; a still-proposed deadline is dismissed with the finding, a tracked one stays; recompute looks at this year and, until 30 April, last year. Reversible: yes. Owner to confirm: yes.
+- 2026-11-21, 12.2 — The finding: severity ATTENTION (as `deadline_found`); keyed by year, payload updated in place; a year the user answered (any user event on its finding) isn't raised again, a year the system withdrew is raised again when the excess rises (Checkpoint A); a still-proposed deadline is dismissed with the finding, a tracked one stays; recompute looks at this year and, until 30 April, last year; last year needs only its recorded aid months, not today's student status (Checkpoint A). Reversible: yes. Owner to confirm: yes.
 - 2026-11-21, 12.2 — "Student": confirmed `situation.main` = student today; the views answer `applies: false`, `not_a_student` otherwise. Reversible: yes. Owner to confirm: no.
 - 2026-11-21, 12.2 — An `expected_earned` preview with no estimated month: ignore / reject — **reject, 422 `no_estimated_month`**. Reversible: yes. Owner to confirm: no.
 - 2026-11-21, run — The new finding kind turns the frontend typecheck red until 12.4 (exhaustive records in 12.4's files): stub them in 12.2 / run 12.4 before Checkpoint A — **12.4 before Checkpoint A**, so the checkpoint covers 12.1, 12.2 and 12.4, and 12.3 follows it; no stub, no change to the split. Reversible: yes. Owner to confirm: no.
+- 2026-11-21, Checkpoint A — Previous-year finding for a former student: check student status in that year / recorded aid months suffice — **aid months suffice** (aid implies a student that year); the views still ask for today's status. `provenance` on the payload defaults to `estimated` for a finding stored before it. Reversible: yes. Owner to confirm: yes.
 
 ## Run summary
 

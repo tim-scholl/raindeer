@@ -128,6 +128,7 @@ export const findings = {
       return_by: "2027-04-30",
       deadline: { type: "deadline", id: ids.deadline },
       rules_version: "2026-11-21",
+      provenance: "estimated",
     },
     {
       actions: ["track_deadline", "dismiss_deadline"],

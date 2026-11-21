@@ -251,21 +251,28 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
         ),
         { type: "conjunction" },
       );
+      // The engine's provenance: an estimate while a month is estimated or a parameter assumed.
+      const estimated = payload.provenance === "estimated";
+      const body = t("finding.income_limit_at_risk.body", {
+        year,
+        counted: format.amount(payload.counted_total),
+        excess: format.amount(payload.excess),
+        limit: format.amount(payload.limit),
+        recovery: format.amount(payload.recovery_total),
+        count: payload.recovered_months.length,
+      });
       return {
         title: t("finding.income_limit_at_risk.title", { year }),
-        body: t("finding.income_limit_at_risk.body", {
-          year,
-          counted: format.amount(payload.counted_total),
-          excess: format.amount(payload.excess),
-          limit: format.amount(payload.limit),
-          recovery: format.amount(payload.recovery_total),
-          count: payload.recovered_months.length,
-        }),
+        body: estimated
+          ? `${body} ${t("finding.income_limit_at_risk.estimate")}`
+          : body,
         more: (
           <>
-            <span>
-              <ProvenanceBadge kind="estimated" />
-            </span>
+            {estimated && (
+              <span>
+                <ProvenanceBadge kind="estimated" />
+              </span>
+            )}
             {count > 0 && (
               <p className="text-sm leading-normal text-secondary-foreground">
                 {t("finding.income_limit_at_risk.giveUp", { count, months })}

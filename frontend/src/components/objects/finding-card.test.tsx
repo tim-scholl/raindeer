@@ -175,6 +175,23 @@ describe("FindingCard", () => {
     );
   });
 
+  it("shows the estimate badge and the estimate sentence for an estimated finding", () => {
+    renderIn("en", <FindingCard finding={findings.income_limit_at_risk} />);
+    const article = screen.getByRole("article");
+    expect(body(article)).toMatch(/ This is an estimate\.$/);
+    expect(within(article).getByText("Estimate")).toBeTruthy();
+  });
+
+  it("shows neither for a finding whose figures are all calculated", () => {
+    const base = findings.income_limit_at_risk;
+    if (base.payload.kind !== "income_limit_at_risk") throw new Error("kind");
+    const payload = { ...base.payload, provenance: "calculated" as const };
+    renderIn("en", <FindingCard finding={{ ...base, payload }} />);
+    const article = screen.getByRole("article");
+    expect(body(article)).not.toContain("This is an estimate");
+    expect(within(article).queryByText("Estimate")).toBeNull();
+  });
+
   it("states both amounts of a daily decision as daily", () => {
     const base = findings.calculation_differs;
     const payload = { ...base.payload, per_day: true };

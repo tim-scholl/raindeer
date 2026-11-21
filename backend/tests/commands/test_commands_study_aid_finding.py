@@ -18,6 +18,7 @@ from command_support import (
 from corpus_support import seed_rule_parameters
 from raindeer.commands._benefits import RECOMPUTE_JOB
 from raindeer.commands._framework import Actor, CommandServices, dispatch
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import (
     FindingKind,
     IncomeLimitAtRiskPayload,
@@ -132,6 +133,7 @@ def _expected(deadline: ObjectRef, **changes: Any) -> IncomeLimitAtRiskPayload:
         "return_by": date(2027, 4, 30),
         "deadline": deadline,
         "rules_version": study_aid.VERSION,
+        "provenance": ProvenanceKind.ESTIMATED,
     }
     return IncomeLimitAtRiskPayload.model_validate({**fields, **changes})
 
@@ -334,3 +336,196 @@ async def test_last_years_finding_stays_until_its_return_date(services: CommandS
     assert gone.status is FindingStatus.DISMISSED
     (deadline,) = await read_deadlines(services, user_id)
     assert deadline.status is DeadlineStatus.DISMISSED
+
+
+async def test_the_finding_carries_the_engines_provenance(services: CommandServices) -> None:
+    user_id = await _student_at_risk(services)
+
+    await _recompute(services, user_id)
+
+    (finding,) = await _at_risk(services, user_id)
+    # September to December are estimated at August's pay.
+    assert _payload(finding).provenance is ProvenanceKind.ESTIMATED
+
+
+async def test_a_year_withdrawn_by_the_system_is_raised_again_when_the_excess_rises(
+    services: CommandServices,
+) -> None:
+    user_id = await _student_at_risk(services)
+    await _recompute(services, user_id)
+    (first_deadline,) = await read_deadlines(services, user_id)
+    # September's pay is 400: 12 000 + 4 x 400 = 13 600, excess 184 <= 374, so it is withdrawn.
+    await _months(services, user_id, EARNED, 2026, range(9, 10), 400)
+    _at(services, datetime(2026, 9, 30, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+    (withdrawn,) = await _at_risk(services, user_id)
+    assert withdrawn.status is FindingStatus.DISMISSED
+
+    # October's pay is 3 000: 12 400 + 3 x 3 000 = 21 400, above the limit and the tolerance again.
+    await _months(services, user_id, EARNED, 2026, range(10, 11), 3000)
+    _at(services, datetime(2026, 10, 15, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+
+    findings = await _at_risk(services, user_id)
+    (again,) = [f for f in findings if f.status is FindingStatus.NEW]
+    assert len(findings) == 2
+    deadlines = {d.id: d for d in await read_deadlines(services, user_id)}
+    assert deadlines[first_deadline.id].status is DeadlineStatus.DISMISSED
+    assert _payload(again).deadline.id != first_deadline.id
+    assert deadlines[_payload(again).deadline.id].status is DeadlineStatus.PROPOSED
+
+
+async def test_a_year_the_user_dismissed_stays_answered_when_the_excess_dips_and_rises(
+    services: CommandServices,
+) -> None:
+    user_id = await _student_at_risk(services)
+    await _recompute(services, user_id)
+    (deadline,) = await read_deadlines(services, user_id)
+    await _user(services, user_id, "dismiss_deadline", {"deadline_id": str(deadline.id)})
+    await _months(services, user_id, EARNED, 2026, range(9, 10), 400)
+    _at(services, datetime(2026, 9, 30, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+    await _months(services, user_id, EARNED, 2026, range(10, 11), 3000)
+    _at(services, datetime(2026, 10, 15, 9, tzinfo=UTC))
+
+    await _recompute(services, user_id)
+
+    (finding,) = await _at_risk(services, user_id)
+    assert finding.status is FindingStatus.DISMISSED
+    assert len(await read_deadlines(services, user_id)) == 1
+
+
+async def _september_pay(services: CommandServices, user_id: UUID, cents: int) -> None:
+    first, last = month_bounds(date(2026, 9, 1))
+    await seed_fact(
+        services,
+        user_id,
+        FactStatus.CONFIRMED,
+        key=EARNED,
+        value=MoneyValue(value=Money(cents=cents)),
+        valid_from=first,
+        valid_to=last,
+    )
+    _at(services, datetime(2026, 9, 30, 9, tzinfo=UTC))
+
+
+# Jan-Aug 12 000, September's pay P and October to December estimated at it: 12 000 + 4 P; the
+# limit is 13 416 and the tolerance 374, so the excess is 374,00 at P = 447,50.
+async def test_an_excess_of_exactly_the_tolerance_withdraws_the_finding(
+    services: CommandServices,
+) -> None:
+    user_id = await _student_at_risk(services)
+    await _recompute(services, user_id)
+
+    await _september_pay(services, user_id, 44_750)
+    await _recompute(services, user_id)
+
+    (finding,) = await _at_risk(services, user_id)
+    assert finding.status is FindingStatus.DISMISSED
+
+
+async def test_an_excess_of_exactly_the_tolerance_raises_no_finding(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _situation(services, user_id)
+    await _months(services, user_id, study_aid.AID, 2026, range(1, 13), 100)
+    await _months(services, user_id, EARNED, 2026, range(1, 9), 1500)
+    await _september_pay(services, user_id, 44_750)
+
+    await _recompute(services, user_id)
+
+    assert await _at_risk(services, user_id) == []
+
+
+async def test_an_excess_a_cent_over_the_tolerance_raises_the_finding(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _situation(services, user_id)
+    await _months(services, user_id, study_aid.AID, 2026, range(1, 13), 100)
+    await _months(services, user_id, EARNED, 2026, range(1, 9), 1500)
+    await _september_pay(services, user_id, 44_751)
+
+    await _recompute(services, user_id)
+
+    (finding,) = await _at_risk(services, user_id)
+    assert _payload(finding).excess == Money(cents=37_404)
+
+
+async def test_a_former_student_keeps_last_years_finding_until_its_return_date(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _situation(services, user_id)
+    await _months(services, user_id, study_aid.AID, 2026, range(1, 13), 100)
+    await _months(services, user_id, EARNED, 2026, range(1, 13), 1500)
+    _at(services, datetime(2026, 12, 20, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+    (finding,) = await _at_risk(services, user_id)
+
+    # Graduated: from January 2027 the situation is work, but 2026's aid is still to be returned.
+    first, _ = month_bounds(date(2027, 1, 1))
+    await seed_fact(
+        services,
+        user_id,
+        FactStatus.CONFIRMED,
+        key="situation.main",
+        value=CodeValue(value="full_time_work"),
+        valid_from=first,
+    )
+    _at(services, datetime(2027, 2, 10, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+
+    (still,) = await _at_risk(services, user_id)
+    assert (still.id, still.status) == (finding.id, FindingStatus.NEW)
+
+
+async def test_a_former_student_gets_last_years_finding_and_deadline(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _months(services, user_id, study_aid.AID, 2026, range(1, 13), 100)
+    await _months(services, user_id, EARNED, 2026, range(1, 13), 1500)
+    await _situation(services, user_id, CodeValue(value="full_time_work"))
+    _at(services, datetime(2027, 2, 10, 9, tzinfo=UTC))
+
+    await _recompute(services, user_id)
+
+    (finding,) = await _at_risk(services, user_id)
+    assert _payload(finding).year == 2026
+    (deadline,) = await read_deadlines(services, user_id)
+    assert (deadline.due_date, deadline.status) == (date(2027, 4, 30), DeadlineStatus.PROPOSED)
+
+
+async def test_this_years_finding_still_needs_a_student(services: CommandServices) -> None:
+    user_id = await register(services)
+    await _situation(services, user_id, CodeValue(value="full_time_work"))
+    await _months(services, user_id, study_aid.AID, 2027, range(1, 13), 100)
+    await _months(services, user_id, EARNED, 2027, range(1, 13), 3000)
+    _at(services, datetime(2027, 2, 10, 9, tzinfo=UTC))
+
+    await _recompute(services, user_id)
+
+    assert await _at_risk(services, user_id) == []
+
+
+async def test_last_years_finding_stays_through_30_april_and_goes_on_1_may(
+    services: CommandServices,
+) -> None:
+    user_id = await register(services)
+    await _situation(services, user_id)
+    await _months(services, user_id, study_aid.AID, 2026, range(1, 13), 100)
+    await _months(services, user_id, EARNED, 2026, range(1, 13), 1500)
+    _at(services, datetime(2026, 12, 20, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+
+    _at(services, datetime(2027, 4, 30, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+    (on_the_day,) = await _at_risk(services, user_id)
+    assert on_the_day.status is FindingStatus.NEW
+
+    _at(services, datetime(2027, 5, 1, 9, tzinfo=UTC))
+    await _recompute(services, user_id)
+    (next_day,) = await _at_risk(services, user_id)
+    assert next_day.status is FindingStatus.DISMISSED

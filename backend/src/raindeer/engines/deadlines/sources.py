@@ -302,10 +302,11 @@ EU_PUBLIC_HOLIDAYS = LegalSource(
 
 # A published instruction of Kela, read 2026-11-21 (snapshot
 # `evals/fixtures/reference/kela/opintotuki-palautus-korkeakoulu.txt`); the quote is verbatim.
+# The page has no section headings, so `section` is the page's version as it shows it.
 KELA_STUDY_AID_RETURN = LegalSource(
     statute="Kela: Opintotuen peruminen ja palauttaminen korkeakoulussa",
     statute_id="kela.fi",
-    section="Palauttamisen määräaika",
+    section="Sivu päivitetty 29.9.2026",
     url="https://www.kela.fi/opintotuen-peruminen-ja-palauttaminen-korkeakoulussa",
     checked_on=date(2026, 11, 21),
     text="Edelliseltä vuodelta saatu opintotuki täytyy palauttaa viimeistään huhtikuun 30. päivä.",

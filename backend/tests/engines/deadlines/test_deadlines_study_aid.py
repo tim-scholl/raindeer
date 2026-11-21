@@ -50,6 +50,8 @@ def test_the_source_quote_is_in_kelas_snapshot_and_names_the_date() -> None:
     lines = read_snapshot(REFERENCE_DIR, study_aid.KELA_RETURN_PAGE.snapshot)
     assert any(source.text in line for line in lines)
     assert "huhtikuun 30. päivä" in source.text
+    # The page has no headings: the section names what the snapshot shows, the page's version.
+    assert source.section in " ".join(lines)
 
 
 def test_the_provenance_sheet_lists_kelas_page_and_no_counting_rule() -> None:

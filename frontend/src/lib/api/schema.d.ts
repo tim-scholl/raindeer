@@ -3660,6 +3660,8 @@ export interface components {
             deadline: components["schemas"]["ObjectRef"];
             /** Rules Version */
             rules_version: string;
+            /** @default estimated */
+            provenance: components["schemas"]["ProvenanceKind"];
         };
         /** IncomeMismatchPayload */
         IncomeMismatchPayload: {

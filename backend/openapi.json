@@ -10189,6 +10189,10 @@
           "rules_version": {
             "type": "string",
             "title": "Rules Version"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind",
+            "default": "estimated"
           }
         },
         "additionalProperties": false,
@@ -10204,7 +10208,8 @@
           "give_up",
           "return_by",
           "deadline",
-          "rules_version"
+          "rules_version",
+          "provenance"
         ],
         "title": "IncomeLimitAtRiskPayload",
         "description": "The projected income of a calendar year is above the study grant's limit and the\ntolerance: what Kela would recover and the fewest months to cancel or return (ADR-0034,\nphase 12 D12). The amounts are the study aid engine's at the time of the finding; the\nBenefits card shows the live ones. The proposed deadline is the return date."

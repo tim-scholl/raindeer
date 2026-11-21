@@ -129,7 +129,8 @@
     },
     "income_limit_at_risk": {
       "title": "Dina inkomster kan överskrida studiestödets inkomstgräns för {year}",
-      "body": "Den inkomst som räknas för {year} beräknas bli {counted}, vilket är {excess} över gränsen på {limit}. FPA skulle återkräva {recovery} för {count, plural, one {en månad} other {# månader}}. Det är en uppskattning.",
+      "body": "Den inkomst som räknas för {year} beräknas bli {counted}, vilket är {excess} över gränsen på {limit}. FPA skulle återkräva {recovery} för {count, plural, one {en månad} other {# månader}}.",
+      "estimate": "Det är en uppskattning.",
       "month": "{month} ({action, select, cancel {avbryt} other {återbetala}})",
       "giveUp": "{count, plural, one {Avstå från en månad} other {Avstå från # månader}} för att hålla dig under gränsen: {months}.",
       "returnBy": "Återbetalningsdag: {date}",

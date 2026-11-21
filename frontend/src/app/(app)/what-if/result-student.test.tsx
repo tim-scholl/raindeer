@@ -37,6 +37,21 @@ const sourced = (
   provenance: S["ProvenanceKind"] = "calculated",
 ): S["SourcedMoney"] => ({ value: eur(cents), provenance });
 
+/** A month of the study aid view whose earned income is an estimate. */
+const estimatedMonth = (month: string): S["StudyAidMonthView"] => ({
+  month,
+  earned: sourced(81250, "estimated"),
+  earned_basis: "estimated",
+  earned_fact: null,
+  other: sourced(0),
+  other_fact: null,
+  aid: sourced(57538),
+  aid_fact: null,
+  aid_status: "planned",
+  given_up: false,
+  counted: sourced(81250, "estimated"),
+});
+
 /** The year's figures at 2026-10-01; `excessCents` over the limit of 22 364,00. */
 function figures(
   excessCents: number,
@@ -264,6 +279,45 @@ describe("the study grant block of a What if result", () => {
       ),
     };
     renderIn("en", <ResultView result={varying} spec={null} />);
+    const region = await block("en");
+    expect(region.textContent).toContain(
+      "The pay in this change differs from month to month",
+    );
+    expect(within(region).queryByRole("table")).toBeNull();
+    expect(previews).toEqual([]);
+  });
+
+  it("puts the pay into the preview when the change covers every estimated month", async () => {
+    // November and December are the months still estimated; the change sets both.
+    const estimatedFrom = (months: string[]) =>
+      view({ ...figures(0, []), months: months.map(estimatedMonth) });
+    const previews = serve(estimatedFrom(["2026-11-01", "2026-12-01"]));
+    renderIn("en", <ResultView result={scenario} spec={null} />);
+    const region = await block("en");
+    await within(region).findByText(/Kela would recover €1,855\.60/);
+    expect(previews).toEqual([
+      { expected_earned: { cents: 160000, currency: "EUR" } },
+    ]);
+  });
+
+  it("points to the Benefits page, with no preview, when the change leaves an estimated month out", async () => {
+    // A job starting in December, the clock in October: October and November are estimated
+    // too, at a pay the change doesn't set.
+    const previews = serve(
+      view({
+        ...figures(0, []),
+        months: ["2026-10-01", "2026-11-01", "2026-12-01"].map(estimatedMonth),
+      }),
+    );
+    const fromDecember: S["ScenarioResultView"] = {
+      ...scenario,
+      months: scenario.months.map((m) =>
+        m.month === "2026-11-01"
+          ? { ...m, scenario_wages: m.baseline_wages }
+          : m,
+      ),
+    };
+    renderIn("en", <ResultView result={fromDecember} spec={null} />);
     const region = await block("en");
     expect(region.textContent).toContain(
       "The pay in this change differs from month to month",
