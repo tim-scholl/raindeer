@@ -209,6 +209,15 @@ Notes:
 Checkpoint A (after 13.3): the full `just lint test`; the reviewer on 13.1 to 13.3's diff
 (from the run's merge commit). `STATUS.md` updated.
 
+Checkpoint A done (2026-11-21): first run red on two view tests (the new field and routes not
+listed in `test_queries_api.py`); fixed with the review's two should-fix items (the diff compared
+words with their trailing whitespace; step ids assumed unique codes) and one nit (the step value
+match by type) in `34c080b`; rerun green, backend 9248 passed, Vitest 774. Review nits left: the
+lineage runs the whole `load_benefits` and one `load_provenance` per basis ref (bounded);
+`dismiss_document` reads every dismissed id to test one; subsections match by position, so one
+inserted mid-section shows later ones as changed; several "Dismiss" buttons share a name (each in
+its labelled row).
+
 ## 13.4 The law's changes in the section sheet
 Status: todo
 Model: sonnet high
