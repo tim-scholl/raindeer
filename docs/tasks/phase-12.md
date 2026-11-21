@@ -99,7 +99,7 @@ recommended; ADR-0034 accepted 2026-11-21. Ready for `/run-phase 12`.
 
 Owner prerequisites (`docs/owner-checklist.md`, phase 12): D8–D14 answered and ADR-0034 accepted
 before `/run-phase 12`; `iida.testi` added to the running realm before the run's end (12.5's
-e2e needs it, the run itself doesn't). After the run: `just demo`, then `just e2e student`; sign
+e2e needs it, the run itself doesn't). After the run: `just demo`, then `RAINDEER_E2E_REUSE_SERVER=1 just e2e student --project=default`; sign
 off the texts, the legal values and the logged decisions.
 
 ## 12.1 The study aid engine and its parameters
@@ -319,5 +319,5 @@ Run 2026-11-21, one session, fast mode, Opus 5.5 orchestrating. Baseline green (
 - Reviews: 12.1's own review and both checkpoint reviews found nothing blocking; seven should-fix items applied with tests; left: `queries/study_aid.py` imports the private `_step_view`, a 422 `no_estimated_month` hides the What if block silently, `useDebounced` copied into the card's folder, a former student's year link shows no card (the views use today's status).
 - Decisions to confirm (Decision log): D10's reading (aid off the Kela rows only), the tie-break against Kela's Leevi (May and April for January and February), parameters carried into 2027 as estimates, the finding's lifecycle (a user-answered year stays answered, a withdrawn one returns; last year until 30 April on its aid months alone), severity ATTENTION.
 - Owner review: the four Kela values and the 30 April rule with their quotes (`STATUS.md`, "Needs owner review"); the texts listed in 12.3's and 12.4's Notes and the Cancel key (about 121 keys per locale); the runbook's student section.
-- Owner actions: add `iida.testi` to the running realm (`docs/owner-checklist.md`); `just demo` from the main checkout, then `just e2e student`; push and the pull request.
+- Owner actions: add `iida.testi` to the running realm (`docs/owner-checklist.md`); `just demo` from the main checkout, then `RAINDEER_E2E_REUSE_SERVER=1 just e2e student --project=default`; push and the pull request.
 - Not verified: `student.spec.ts` against a running demo (likely weak points in 12.5's Notes); the screens in a browser (axe ran in jsdom, no colour contrast); the seeded demo itself.
