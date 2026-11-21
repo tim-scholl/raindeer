@@ -199,7 +199,7 @@ Checkpoint A (after 12.2): the full `just lint test`; the reviewer on 12.1 and 1
 Done 2026-11-21, after 12.4 (log): `just lint test` exit 0 (backend 9152 passed, 4 skipped; frontend 721; lint, mypy, tsc clean), `evals/fixtures/llm` unchanged since `e1f3836`; the reviewer on 12.1, 12.2 and 12.4: nothing blocking, four should-fix items applied (a withdrawn year raised again, last year's finding for a former student, the finding's `provenance` so the estimate badge and sentence show only for an estimate, the What if block's single pay only when the job covers every estimated month) with tests, plus boundary tests (374,00; 30 April / 1 May) and the deadline source's section "Sivu päivitetty 29.9.2026"; the touched sets re-run (backend 1157, Vitest 160). New key `objects.json` `finding.income_limit_at_risk.estimate`; `body` shortened. Left: `queries/study_aid.py` imports `_step_view` from `queries.benefits`; a 422 `no_estimated_month` hides the What if block without saying why.
 
 ## 12.3 The Benefits card
-Status: not started
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: frontend/src/app/(app)/benefits/study-aid/ (new), frontend/src/app/(app)/benefits/benefits.tsx
   (mounts the card), frontend/src/components/ui/slider.tsx (new, on the `radix-ui` package
@@ -219,9 +219,15 @@ Checks: `pnpm exec vitest run src/app/(app)/benefits src/messages`, `pnpm typech
   return by the return date.
 
 Done when:
-- [ ] Vitest: the card's states (no aid months, within the limit, at risk, the preview's answer),
-  the editor's command call, the slider's keyboard use; every new key in fi, sv and en
-- [ ] Amounts and dates only from the API; no amount computed in the frontend
+- [x] Vitest: the card's states (no aid months, within the limit, at risk, the preview's answer),
+  the editor's command call, the slider's keyboard use; every new key in fi, sv and en (`study-aid.test.tsx`, 19 tests, axe at 1280/360 px in both themes in en, fi, sv; `messages.test.ts`; 33 passed)
+- [x] Amounts and dates only from the API; no amount computed in the frontend (the frontend computes only bar ratios and the slider's own value in cents; the return date from the API's new `return_by`)
+
+Notes:
+- Checks: the task's Vitest set 33 passed (trace, objects, what-if, ui 206), `pnpm typecheck` and `pnpm lint` clean; backend view and openapi tests 34 passed, Ruff and mypy clean. Not seen in a browser (axe in jsdom has no colour contrast).
+- Outside Owns: `StudyAidView.return_by` from the deadline rule (`queries/study_aid.py`, a test, `openapi.json`, `schema.d.ts`); `components/trace/trace.tsx` (`TraceLike`, so the trace components take the study aid trace) and `labels.ts` (month inputs); `result-student.test.tsx`'s helper.
+- Texts for sign-off (R4), 100 keys per locale: `benefits.json` `benefits.studyAid.*` (65) and `benefits.trace.*` (34, the engine's steps, inputs, parameters, assumptions, `no_aid_months`), `file.json` `factKey.benefits.study_aid_monthly`; includes the cancel/return wording and the line on what isn't modelled (ADR-0034).
+- Current year only; the editor sends all twelve months (zero for an unchecked one); the slider 0–6 000 € in 50 € steps from the estimate; a preview 422 shows a general "can't be calculated" line. `useDebounced` copied from the What if form (not exported there).
 
 ## 12.4 The Now card and the What if block
 Status: done (2026-11-21)

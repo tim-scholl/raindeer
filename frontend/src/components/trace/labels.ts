@@ -20,6 +20,9 @@ const flat = (name: string) => name.replaceAll(".", "_");
 const MAX_COSTS =
   /^housing_allowance\.max_costs\.(group_[123])\.(persons_([1-4])|additional_person)$/;
 
+// A study aid month's input: `aid.2026_09`, `counted.2026_09`.
+const MONTH_INPUT = /^(aid|counted)\.(\d{4})_(\d{2})$/;
+
 /**
  * Words for the engine's codes: steps, inputs, parameters, missing facts and the values a trace
  * holds. A code without a text shows as itself, so a new one is seen rather than hidden. Nothing
@@ -37,6 +40,11 @@ export function useTraceLabels() {
     return isKey(text.step, key) ? t(`step.${key}`) : code;
   };
   const input = (name: string) => {
+    const month = MONTH_INPUT.exec(name);
+    if (month)
+      return t(`input.${month[1] as "aid" | "counted"}_month`, {
+        month: format.month(`${month[2]}-${month[3]}-01`),
+      });
     const key = flat(name);
     return isKey(text.input, key) ? t(`input.${key}`) : name;
   };

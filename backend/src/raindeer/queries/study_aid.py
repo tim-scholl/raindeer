@@ -28,6 +28,7 @@ from raindeer.domain.refs import ObjectRef
 from raindeer.domain.statuses import FactStatus
 from raindeer.domain.values import Money
 from raindeer.engines.deadlines.calendar import FIRST_YEAR, LAST_YEAR
+from raindeer.engines.deadlines.rules import STUDY_AID_RETURN, fixed_due_date
 from raindeer.engines.rules import study_aid
 from raindeer.engines.rules.case_inputs import CaseFile
 from raindeer.engines.rules.inputs import InputValue
@@ -154,6 +155,9 @@ class StudyAidView(ViewModel):
     applies: bool
     # None when the figures are there.
     reason: StudyAidViewReason | None
+    # The date aid of `year` can still be returned by: the deadline table's
+    # `study_aid.voluntary_return`, 30 April of the next year.
+    return_by: date
     # None for someone the card doesn't apply to.
     result: StudyAidResultView | None
 
@@ -300,6 +304,7 @@ async def _study_aid(
             year=year,
             applies=False,
             reason=StudyAidViewReason.NOT_A_STUDENT,
+            return_by=fixed_due_date(STUDY_AID_RETURN, year),
             result=None,
         )
     served = await CorpusRepository(ctx.session).reviewed_parameter_periods()
@@ -316,6 +321,7 @@ async def _study_aid(
         year=year,
         applies=True,
         reason=None if result.reason is None else StudyAidViewReason(result.reason.value),
+        return_by=fixed_due_date(STUDY_AID_RETURN, year),
         result=result_view(result),
     )
 

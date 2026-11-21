@@ -51,7 +51,8 @@
     "benefits": {
       "receives_yleistuki": "Får allmänt stöd (yleistuki)",
       "receives_housing_allowance": "Får bostadsbidrag",
-      "receives_toimeentulotuki": "Får utkomststöd"
+      "receives_toimeentulotuki": "Får utkomststöd",
+      "study_aid_monthly": "Studiepenning och bostadstillägg"
     }
   }
 }

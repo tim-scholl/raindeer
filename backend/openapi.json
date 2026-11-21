@@ -13983,6 +13983,11 @@
               }
             ]
           },
+          "return_by": {
+            "type": "string",
+            "format": "date",
+            "title": "Return By"
+          },
           "result": {
             "anyOf": [
               {
@@ -14001,6 +14006,7 @@
           "year",
           "applies",
           "reason",
+          "return_by",
           "result"
         ],
         "title": "StudyAidView"

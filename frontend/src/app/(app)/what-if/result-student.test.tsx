@@ -108,6 +108,7 @@ const view = (
   year: 2026,
   applies: result !== null,
   reason: result === null ? "not_a_student" : null,
+  return_by: "2027-04-30",
   result,
   ...rest,
 });

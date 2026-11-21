@@ -5050,6 +5050,11 @@ export interface components {
             /** Applies */
             applies: boolean;
             reason: components["schemas"]["StudyAidViewReason"] | null;
+            /**
+             * Return By
+             * Format: date
+             */
+            return_by: string;
             result: components["schemas"]["StudyAidResultView"] | null;
         };
         /**

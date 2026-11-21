@@ -15,6 +15,12 @@ import { useTraceLabels } from "./labels";
 
 type S = components["schemas"];
 type Step = S["TraceStepView"];
+// What the trace components read: the benefit calculation's trace and the study aid's, which
+// differ in their assumption and reason codes (each has its texts under `benefits.trace`).
+type TraceLike = Pick<S["TraceView"], "month" | "steps"> & {
+  assumptions: (S["Assumption"] | S["StudyAidAssumption"])[];
+  reason: S["ReasonCode"] | S["StudyAidReason"] | null;
+};
 
 const linkClass =
   "w-fit text-left font-medium text-primary underline underline-offset-2";
@@ -29,7 +35,7 @@ export function TraceDisclosure({
   label,
   level,
 }: {
-  trace: S["TraceView"];
+  trace: TraceLike;
   label?: string;
   level?: 3 | 4;
 }) {
@@ -77,7 +83,7 @@ export function Trace({
   trace,
   level = 3,
 }: {
-  trace: S["TraceView"];
+  trace: TraceLike;
   level?: 3 | 4;
 }) {
   const t = useTranslations("benefits.trace");

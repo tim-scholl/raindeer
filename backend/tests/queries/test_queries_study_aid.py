@@ -162,6 +162,7 @@ async def test_a_non_student_is_told_the_card_doesnt_apply(
         "year": 2026,
         "applies": False,
         "reason": "not_a_student",
+        "return_by": "2027-04-30",
         "result": None,
     }
 
@@ -217,6 +218,23 @@ async def test_another_year_can_be_asked_for(
 
     assert body["result"]["aid_months"] == 4
     assert _money(body["result"]["limit"])[0] == 4 * 111_800 + 8 * 335_500
+
+
+async def test_the_view_carries_the_return_date_the_deadline_table_gives_for_its_year(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    await _student(services, sign_in)
+
+    this_year = (await client.get("/v1/study-aid")).json()
+    last_year = (await client.get("/v1/study-aid", params={"year": 2025})).json()
+    previewed = (
+        await client.post("/v1/study-aid/preview", json={"year": 2025, "given_up": []})
+    ).json()
+
+    # `study_aid.voluntary_return`: 30 April of the year after the one asked for.
+    assert this_year["return_by"] == "2027-04-30"
+    assert last_year["return_by"] == "2026-04-30"
+    assert previewed["return_by"] == "2026-04-30"
 
 
 @pytest.mark.parametrize("year", ["1900", "2100", "x"])
