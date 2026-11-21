@@ -396,9 +396,10 @@ Run 2026-11-21, one session, Opus 5.5 orchestrating in fast mode; ready for revi
 - Checkpoint B — full suite green at `50c71df` (backend 9250, Vitest 857); after the phase review's
   fixes `just lint` and Vitest green at `6f3c1bd` (865); no backend file changed after `50c71df`.
 - Decisions: six in the log; the owner confirms one: the calendar's `DTEND` under R6.
-- Owner review: the new texts in fi, sv and en in the Notes of 13.1 and 13.4 to 13.6 (R4); no
-  legal value, parameter or deadline rule was added.
-- Owner actions: check `just migrate` reports nothing to do; push and open the pull request.
+- Owner review: the new texts in fi, sv and en in the Notes of 13.1 and 13.4 to 13.6 (R4), signed
+  off by the owner as written, 2026-11-21; no legal value, parameter or deadline rule was added.
+- Owner actions: push and open the pull request. `just migrate` found nothing to do (owner,
+  2026-11-21).
 - `quick-wins.spec.ts` passed on the running demo (owner, 2026-11-21, 2 passed).
 - Not verified: no calendar client import tried; the runbook's
   Dismiss row not checked in the demo; tests written after the code in 13.3 and part of 13.5.
