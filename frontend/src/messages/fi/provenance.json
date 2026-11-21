@@ -114,6 +114,37 @@
     "uncertain": "Voimassaoloa ei ole varmistettu",
     "superseded": "Uudempi versio on olemassa",
     "finlex": "Avaa Finlexissä",
-    "finlexToday": "Finlex näyttää lain nykyisessä muodossaan."
+    "finlexToday": "Finlex näyttää lain nykyisessä muodossaan.",
+    "versions": {
+      "title": "Pykälän versiot",
+      "current": "Näytetty yllä"
+    },
+    "compare": {
+      "title": "Sanamuodon muutokset",
+      "label": "Vertaa versioon",
+      "choose": "Valitse versio",
+      "previous": "edellinen versio",
+      "option": "{range} ({note})",
+      "newerLine": "Uudempi sanamuoto on voimassa {date} alkaen.",
+      "newerAction": "Katso, mikä muuttui"
+    },
+    "diff": {
+      "title": "Muutokset {older} alkaen voimassa olleesta versiosta {newer} alkaen voimassa olevaan versioon",
+      "unchanged": "Sanamuoto on sama molemmissa versioissa.",
+      "legend": "Lisätty teksti on alleviivattu. Poistettu teksti on yliviivattu.",
+      "byPosition": "Momentteja verrataan niiden järjestyksen mukaan pykälässä.",
+      "subsection": "{number}. momentti",
+      "change": {
+        "unchanged": "Ennallaan",
+        "changed": "Muuttunut",
+        "added": "Lisätty",
+        "removed": "Poistettu"
+      },
+      "insertedStart": "Lisätty teksti:",
+      "insertedEnd": "Lisätyn tekstin loppu.",
+      "deletedStart": "Poistettu teksti:",
+      "deletedEnd": "Poistetun tekstin loppu.",
+      "error": "Vertailua ei voitu ladata. Yritä myöhemmin uudelleen."
+    }
   }
 }

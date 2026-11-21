@@ -256,7 +256,10 @@ describe("Claims", () => {
     );
     await screen.findByRole("dialog", { name: "Where this comes from" });
     await vi.waitFor(() =>
-      expect(path(1)).toBe(`/api/v1/provenance/decision/${ids.decision}`),
+      // The section's other versions are fetched too, so the decision isn't the second call.
+      expect(fetchMock.mock.calls.map((_, call) => path(call))).toContain(
+        `/api/v1/provenance/decision/${ids.decision}`,
+      ),
     );
     await user.keyboard("{Escape}");
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

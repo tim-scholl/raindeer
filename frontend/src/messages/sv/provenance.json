@@ -114,6 +114,37 @@
     "uncertain": "Giltigheten är inte bekräftad",
     "superseded": "Det finns en nyare version",
     "finlex": "Öppna i Finlex",
-    "finlexToday": "Finlex visar lagen i dess nuvarande lydelse."
+    "finlexToday": "Finlex visar lagen i dess nuvarande lydelse.",
+    "versions": {
+      "title": "Paragrafens versioner",
+      "current": "Visas ovan"
+    },
+    "compare": {
+      "title": "Ändringar i lydelsen",
+      "label": "Jämför med",
+      "choose": "Välj en version",
+      "previous": "föregående version",
+      "option": "{range} ({note})",
+      "newerLine": "En nyare lydelse gäller från {date}.",
+      "newerAction": "Se vad som ändrats"
+    },
+    "diff": {
+      "title": "Ändringar från versionen som gäller från {older} till versionen som gäller från {newer}",
+      "unchanged": "Lydelsen är densamma i båda versionerna.",
+      "legend": "Tillagd text är understruken. Borttagen text är överstruken.",
+      "byPosition": "Moment jämförs efter sin ordning i paragrafen.",
+      "subsection": "Moment {number}",
+      "change": {
+        "unchanged": "Oförändrat",
+        "changed": "Ändrat",
+        "added": "Tillagt",
+        "removed": "Borttaget"
+      },
+      "insertedStart": "Tillagd text:",
+      "insertedEnd": "Slut på tillagd text.",
+      "deletedStart": "Borttagen text:",
+      "deletedEnd": "Slut på borttagen text.",
+      "error": "Jämförelsen gick inte att ladda. Försök igen senare."
+    }
   }
 }

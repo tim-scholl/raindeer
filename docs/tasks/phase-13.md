@@ -219,7 +219,7 @@ inserted mid-section shows later ones as changed; several "Dismiss" buttons shar
 its labelled row).
 
 ## 13.4 The law's changes in the section sheet
-Status: todo
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: frontend/src/components/provenance/section-version-sheet.tsx, a new
   frontend/src/components/provenance/section-diff.tsx, their tests,
@@ -236,11 +236,15 @@ Checks: `pnpm exec vitest run src/components/provenance src/messages`, `pnpm typ
   (D10). Without `asOf`, the version in force today stands in for it.
 
 Done when:
-- [ ] Vitest: one version only (no compare), the default comparison, the picker, the newer
+- [x] Vitest: one version only (no compare), the default comparison, the picker, the newer
   wording's line, a diff error; axe at 1280 and 360 px in both themes; every new key in fi, sv
   and en
 
 Notes:
+- Evidence: 18 sheet tests (one version, the default skipping a superseded wording, the picker, the newer wording's line, a 422 alert, axe with the diff at 1280/360 in both themes in en, fi and sv); provenance and messages 37 passed; affected folders 252 passed; typecheck, lint, format clean. jsdom checks no contrast (the `bg-success`/`bg-danger` pairs are left to `quick-wins.spec.ts`).
+- Decisions: history only with two or more versions; "previous" = the latest non-superseded version with an earlier `valid_from`; "newer wording" = the first non-superseded version after both the reference day (`asOf`, else `GET /v1/me` `today`) and the shown version; dates compared as ISO text; the picker a native `<select>`.
+- Outside Owns: `claims.test.tsx` (fetch order assertion) and `what-if.test.tsx` (its mock answers `/versions`), since the sheet makes two more requests.
+- Texts to sign off, `provenance.section.*` (en; fi and sv in the message files): "Versions of this section", "Shown above", "Changes in the wording", "Compare with", "Choose a version", "previous version", "A newer wording applies from {date}.", "See what changed", "Changes from the version in force from {older} to the version in force from {newer}", "The wording is the same in both versions.", "Added text is underlined. Removed text is struck through.", "Subsections are compared by their position in the section.", "Subsection {number}", "Unchanged/Changed/Added/Removed", "Added text:"/"End of added text.", "Removed text:"/"End of removed text.", "The comparison couldn't be loaded. Try again later."
 
 ## 13.5 How we know this: the lineage graph
 Status: todo
