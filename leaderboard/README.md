@@ -26,7 +26,8 @@ To start over by hand, stop the server and delete the `data` folder.
 
 Every player gets 5 throws (or `--throws N`), each from one step further back. A hit from step k
 scores k points, so 15 points at most with 5 throws. Ties go to the furthest hit, then to whoever
-got there first. Pick the number of throws before the first player: restarting with another
+got there first. Each nickname can be on the board once (case and spacing don't count), so a
+returning player picks a new one. Pick the number of throws before the first player: restarting with another
 `--throws` keeps the earlier scores, which were scored on a different scale.
 
 ## Privacy

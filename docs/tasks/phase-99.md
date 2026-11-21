@@ -6,7 +6,7 @@ started locally with one command, its scores kept across restarts.
 Spec: the team's chat of 2026-11-21 (each player gets 3 or 5 throws, each one further away,
 ranked on a leaderboard; runs on one of our laptops). Look: the FAQ deck (dark navy, quiet cards,
 one violet accent, Inter, the wordmark with a violet "AI").
-Decisions (owner, 2026-11-21): English UI with the Finnish tagline; the scoring below; no ADR, as
+Decisions (owner, 2026-11-21): English UI (the tagline too, as in the deck: "Know what you’re entitled to."); unique nicknames; the scoring below; no ADR, as
 it isn't a product service and adds no dependency; as light as possible.
 Branch: `phase-99/tossing-leaderboard`, from `main` at `a25d8c1`.
 
@@ -40,6 +40,9 @@ Done when:
   phone (headless Chrome screenshots, checked by eye)
 - [x] Names reach the page as text only (`textContent`), and the CSV export prefixes a name
   starting with `=`, `+`, `-` or `@` so a spreadsheet doesn't read it as a formula
+- [x] A nickname can be on the board only once, regardless of case and spacing: the server
+  refuses a clash with 409 and the scorekeeper warns while typing (smoke run with curl: "reindeer
+  rita", "  REINDEER   Rita " and "äijä" refused after "Reindeer Rita" and "Äijä")
 - [x] Ruff, the Ruff format check and `mypy --strict` pass on `leaderboard/` with the backend's
   config
 

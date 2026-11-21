@@ -46,6 +46,11 @@ def init_db() -> None:
         )
 
 
+def nickname_key(name: str) -> str:
+    """Nicknames are unique regardless of case and spacing: "Rita", "rita" and " RITA " clash."""
+    return " ".join(name.split()).casefold()
+
+
 def ranked() -> list[dict[str, object]]:
     """Best score first; ties go to the furthest hit, then to whoever got there first."""
     with closing(connect()) as conn:
@@ -132,18 +137,28 @@ class Handler(SimpleHTTPRequestHandler):
         if not isinstance(raw_name, str) or not isinstance(hits, list):
             self.send_json(400, {"error": "bad request"})
             return
-        name = raw_name.strip()[:MAX_NAME]
+        name = " ".join(raw_name.split())[:MAX_NAME].strip()
         if not name or len(hits) != THROWS or not all(isinstance(h, bool) for h in hits):
             self.send_json(400, {"error": f"a name and {THROWS} throws are needed"})
             return
         score = sum(k for k, hit in enumerate(hits, start=1) if hit)
         furthest = max((k for k, hit in enumerate(hits, start=1) if hit), default=0)
         with closing(connect()) as conn, conn:
-            cur = conn.execute(
-                "INSERT INTO players (name, hits, score, furthest, created_at)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (name, "".join("1" if h else "0" for h in hits), score, furthest, time.time()),
+            # One save at a time, so the same nickname can't slip in twice.
+            conn.execute("BEGIN IMMEDIATE")
+            taken = {nickname_key(r[0]) for r in conn.execute("SELECT name FROM players")}
+            cur = None
+            if nickname_key(name) not in taken:
+                cur = conn.execute(
+                    "INSERT INTO players (name, hits, score, furthest, created_at)"
+                    " VALUES (?, ?, ?, ?, ?)",
+                    (name, "".join("1" if h else "0" for h in hits), score, furthest, time.time()),
+                )
+        if cur is None:
+            self.send_json(
+                409, {"error": f"“{name}” is already on the board, pick another nickname"}
             )
+            return
         entry = next((p for p in ranked() if p["id"] == cur.lastrowid), {"name": name})
         self.send_json(201, entry)
 

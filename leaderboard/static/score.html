@@ -57,6 +57,16 @@
     const $ = (id) => document.getElementById(id);
     let throws = 5;
     let hits = [];
+    let taken = new Set(); // nicknames already on the board; the server has the final say
+    const key = (name) => name.trim().split(/\s+/).join(" ").toLocaleLowerCase();
+
+    function checkName() {
+      const name = $("name").value;
+      const clash = name.trim() !== "" && taken.has(key(name));
+      $("save").disabled = clash;
+      $("name").setAttribute("aria-invalid", String(clash));
+      $("msg").textContent = clash ? `“${name.trim()}” is already on the board. Pick another nickname.` : "";
+    }
 
     function renderThrows() {
       const box = $("throws");
@@ -82,6 +92,7 @@
 
     async function refreshList() {
       const players = await (await fetch("/api/scores", { cache: "no-store" })).json();
+      taken = new Set(players.map((p) => key(p.name)));
       const list = $("list");
       list.replaceChildren();
       players.forEach((p) => {
@@ -104,6 +115,7 @@
         );
         list.append(tr);
       });
+      if ($("name").value) checkName();
     }
 
     $("form").onsubmit = async (e) => {
@@ -142,8 +154,10 @@
       $("msg").textContent = "Can't reach the leaderboard server. Is it still running?";
     });
 
+    $("name").oninput = checkName;
+
     (async () => {
-      throws =(await (await fetch("/api/config")).json()).throws;
+      throws = (await (await fetch("/api/config")).json()).throws;
       resetForm();
       refreshList();
     })();
