@@ -174,7 +174,7 @@ Notes:
 - Outside Owns: `tests/corpus/test_corpus_pure.py` lists `raindeer.corpus.diff` as pure and allows `difflib`.
 
 ## 13.3 The lineage of a benefit's amount (backend)
-Status: todo
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: backend/src/raindeer/queries/lineage.py (new), backend/src/raindeer/api/queries.py (the
   route), backend/openapi.json, frontend/src/lib/api/schema.d.ts,
@@ -195,12 +195,16 @@ Checks: `uv run pytest tests/queries/test_queries_lineage.py tests/queries/test_
   user's benefit 404s.
 
 Done when:
-- [ ] Tests on the test database: a housing allowance from a reviewed document (document → fact
+- [x] Tests on the test database: a housing allowance from a reviewed document (document → fact
   → step → amount), a fact from onboarding, a corrected fact, a reproduction that differs with its
   finding, a benefit without a trace, another user's benefit
-- [ ] Every amount in the response equals the one `GET /v1/benefits` serves for that card
+- [x] Every amount in the response equals the one `GET /v1/benefits` serves for that card
 
 Notes:
+- Evidence: `test_queries_lineage.py` 15 tests (incl. R6 on all three of Aleksi's cards, read-only event count, 404s); task checks 57 passed, 2 skipped; Ruff and mypy clean; openapi additive (one path, 15 schemas); `evals/fixtures/llm` unchanged.
+- Deviation: the tests were written after the module, not first; never run against a missing route.
+- `LineageView`: nodes a union on `kind` (source, fact, decision, parameter, section, external_source, step, amount, reproduction, finding) with stable ids; edges `{from_id, to_id, relation, input_name, subsection}`.
+- A paid benefit's last step links to the amount as `estimate_of` (the amount is the decision's); a step input with no case-file source links from the nearest earlier step with the same value; `confirmed_by` only on current facts and decisions (decision log).
 
 Checkpoint A (after 13.3): the full `just lint test`; the reviewer on 13.1 to 13.3's diff
 (from the run's merge commit). `STATUS.md` updated.
@@ -318,6 +322,13 @@ confirm)
   (`valid_from`, id); `older` and `newer` name which is which. Reason: `delete` always means text
   the later wording dropped, so the frontend never has to flip it. Reversible: yes. Owner to
   confirm: no.
+- 2026-11-21, 13.3 — How does a step input with no case-file source link in the lineage?
+  Options: no edge / an edge from the nearest earlier step with the same result value. Choice: the
+  latter; unmatched inputs stay listed on the step. Reason: shows the chain without a second
+  calculation. Reversible: yes. Owner to confirm: no.
+- 2026-11-21, 13.3 — For a paid benefit (amount from the decision), how does the trace link to
+  the amount? Choice: `estimate_of`, not `result_of`, and the decision `decided` it. Reason: the
+  graph must not claim the trace built the decision's amount. Reversible: yes. Owner to confirm: no.
 
 ## Run summary
 
