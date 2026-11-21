@@ -47,6 +47,25 @@
   "findings": {
     "seeBenefit": "Avaa etuus"
   },
+  "studyAid": {
+    "title": "Opintotuen tulorajaa jäljellä vuonna {year}",
+    "label": "Voit vielä ansaita, sallittu pieni ylitys mukaan lukien",
+    "labelOver": "Tulorajaa jäljellä, sallittu pieni ylitys mukaan lukien",
+    "over": "Tähän mennessä huomioon otetut tulot ylittävät tulorajan myös Kelan sallima pieni ylitys huomioiden.",
+    "projected": "Odotetuilla tuloillasi vuoden {year} tulorajan ylitys olisi {amount}.",
+    "projectedTolerated": "Odotetuilla tuloillasi vuoden {year} tulorajan ylitys olisi {amount}, mutta se on Kelan sallimissa rajoissa, joten mitään ei perittäisi takaisin.",
+    "projectedWithin": "Odotetuilla tuloillasi pysyisit tulorajan sisällä vuonna {year}.",
+    "link": "Katso laskenta Etuudet-sivulta",
+    "jobs": {
+      "title": "Töitä lähelläsi",
+      "intro": "Linkit avaavat kunkin palvelun oman työpaikkahaun (Työmarkkinatorilla osa-aikatyöt). rAIndeer vain avaa haun: haet työtä itse siellä, eikä rAIndeer hae työpaikkoja eikä lähetä mitään puolestasi.",
+      "tyomarkkinatori": "Työmarkkinatori: osa-aikatyöt, {place}",
+      "tyomarkkinatoriAnywhere": "Työmarkkinatori: osa-aikatyöt",
+      "linkedin": "LinkedIn: työpaikat, {place}",
+      "linkedinAnywhere": "LinkedIn: työpaikat Suomessa",
+      "newTab": "avautuu uuteen välilehteen"
+    }
+  },
   "comingUp": {
     "title": "Tulossa",
     "timeline": "Avaa aikajana"

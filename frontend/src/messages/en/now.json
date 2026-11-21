@@ -47,6 +47,25 @@
   "findings": {
     "seeBenefit": "See this benefit"
   },
+  "studyAid": {
+    "title": "Room left for your study grant in {year}",
+    "label": "You can still earn, tolerance included",
+    "labelOver": "Room left, tolerance included",
+    "over": "The income counted so far is over the limit, even with Kela's tolerance.",
+    "projected": "On your expected income you would end {year} {amount} over the limit.",
+    "projectedTolerated": "On your expected income you would end {year} {amount} over the limit, within Kela's tolerance, so nothing would be recovered.",
+    "projectedWithin": "On your expected income you would stay within the limit in {year}.",
+    "link": "See the calculation on Benefits",
+    "jobs": {
+      "title": "Jobs near you",
+      "intro": "These open each site's own job search (on Työmarkkinatori, part-time work). rAIndeer only opens the search: you apply there yourself, and rAIndeer applies for nothing and sends nothing.",
+      "tyomarkkinatori": "Työmarkkinatori: part-time jobs in {place}",
+      "tyomarkkinatoriAnywhere": "Työmarkkinatori: part-time jobs",
+      "linkedin": "LinkedIn: jobs in {place}",
+      "linkedinAnywhere": "LinkedIn: jobs in Finland",
+      "newTab": "opens in a new tab"
+    }
+  },
   "comingUp": {
     "title": "Coming up",
     "timeline": "Open timeline"

@@ -87,6 +87,45 @@ test("Iida's study grant: the Now card, the Benefits card and its preview", asyn
     await checkScreen(page, "Now with the income limit finding");
   });
 
+  await test.step("Now: the room left and the job searches", async () => {
+    const room = page.getByRole("region", {
+      name: "Room left for your study grant in 2026",
+    });
+    await expect(room).toBeVisible();
+    // The engine's headroom leads, the engine's excess is the projection beneath it.
+    await expect(room).toContainText("€4,338.00");
+    await expect(room).toContainText(
+      "On your expected income you would end 2026 €5,036.00 over the limit.",
+    );
+    await expect(
+      room.getByRole("link", { name: "See the calculation on Benefits" }),
+    ).toHaveAttribute("href", "/benefits#study-aid");
+    // Iida lives in Helsinki (091) and reads English; the links open the sites' own searches.
+    await expect(
+      room.getByRole("heading", { name: "Jobs near you" }),
+    ).toBeVisible();
+    await expect(room).toContainText("rAIndeer only opens the search");
+    const tyomarkkinatori = room.getByRole("link", {
+      name: /^Työmarkkinatori: part-time jobs in Helsinki/,
+    });
+    await expect(tyomarkkinatori).toHaveAttribute(
+      "href",
+      "https://tyomarkkinatori.fi/en/personal-customers/vacancies?m=091&wt=02",
+    );
+    const linkedin = room.getByRole("link", {
+      name: /^LinkedIn: jobs in Helsinki/,
+    });
+    await expect(linkedin).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/jobs/search/?location=Helsinki%2C%20Finland",
+    );
+    for (const link of [tyomarkkinatori, linkedin]) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    await checkScreen(page, "Now with the room left and the job searches");
+  });
+
   await test.step("Benefits: the study grant card", async () => {
     await open(page, "/benefits", "Your benefits");
     const card = page.locator("#study-aid");

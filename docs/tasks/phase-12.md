@@ -291,6 +291,71 @@ Notes:
 - `student.spec.ts` (read-only but the preview POSTs): likely weak points when first run: the What if block for "replaces current job" showing one pay (else the "varies" note), the Now card's list punctuation, the slider thumb's name.
 - No new i18n text; the runbook's "The student pack" section and the checklist's phase 12 items are for the owner to read.
 
+## 12.6 The room left on Now and "Jobs near you"
+Status: done (2026-11-21)
+Model: sonnet high
+Owns: frontend/src/app/(app)/now/ (a study-aid card, `now.tsx` mounts it, `now.test.tsx`),
+  frontend/src/messages/{en,fi,sv}/now.json, frontend/e2e/student.spec.ts; read-only use of
+  `frontend/src/app/(app)/onboarding/municipalities.json`
+Depends on: 12.3, 12.4
+Checks: `pnpm exec vitest run "src/app/(app)/now" src/messages`, `pnpm typecheck`, `pnpm lint`,
+  `pnpm format:check`; `RAINDEER_E2E_REUSE_SERVER=1 just e2e student --project=default` against
+  the running demo
+
+Added by the owner 2026-11-21, after the run (log). For a student with aid months, a card on Now
+with the room left to earn this year before Kela recovers study grant, and two links to search for
+jobs near her municipality herself. rAIndeer fetches nothing from either site and acts for no one.
+
+- The headline is the engine's `headroom` from `GET /v1/study-aid` (the limit with Kela's
+  tolerance, less income counted so far; negative when over, then worded as over the limit), with
+  the projection on one line beneath it (within the limit, or over it by the engine's `excess`) and
+  a link to the Benefits card (`/benefits#study-aid`). Reuses the `["study-aid"]` query. No amount
+  computed in the frontend. Shown only when the view `applies` and has no `reason`.
+- "Jobs near you": two external links, opened in a new tab (`rel="noopener noreferrer"`), each
+  saying which site it opens; the card says rAIndeer only opens the search and she applies there
+  herself.
+  - Työmarkkinatori, in the user's language, part-time work in her municipality by its code
+    (verified 2026-11-21 in the browser): fi `https://tyomarkkinatori.fi/henkiloasiakkaat/avoimet-tyopaikat?m=<code>&wt=02`,
+    en `https://tyomarkkinatori.fi/en/personal-customers/vacancies?m=<code>&wt=02`,
+    sv `https://tyomarkkinatori.fi/sv/personkunder/lediga-arbetsplatser?m=<code>&wt=02`
+    (`m` the municipality code, `wt=02` part-time).
+  - LinkedIn's public job search by location: `https://www.linkedin.com/jobs/search/?location=<name>%2C%20Finland`
+    with the municipality's Finnish name from `municipalities.json` (verified: "Helsinki, Finland"
+    gives LinkedIn's Helsinki jobs). No part-time filter: LinkedIn's guest page shows none, so
+    `f_JT=P` is unverified and left out. No scraping, no API: a link only.
+  - The municipality code from the file's confirmed `housing.municipality` through an existing
+    view if one serves it; otherwise `StudyAidView` gains `municipality` (the code) in
+    `queries/study_aid.py`, regenerated `openapi.json` and `schema.d.ts` (outside Owns, minimal).
+    Without a municipality: Työmarkkinatori without `m`, LinkedIn with `location=Finland`.
+- Texts in en, fi and sv (R4); WCAG 2.1 AA; `student.spec.ts` gains the card (headline, the
+  projection line, both links' `href`s) and `checkScreen` on Now still passes.
+
+Done when:
+- [x] Vitest: the card for a student within the limit, over the limit (negative headroom), a
+  non-student and a student without aid months (no card), the links' `href`s per locale with and
+  without a municipality; axe at 1280 and 360 px in both themes; every new key in fi, sv and en (`now.test.tsx`, 18 new cases; 43 passed; the full Vitest 768)
+- [x] Iida on the demo: €4,338.00 left, the projection over by €5,036.00, the Työmarkkinatori link
+  `?m=091&wt=02` and the LinkedIn link for Helsinki (`student.spec.ts` against `just demo`: 2 passed, three runs)
+
+Notes:
+- `study-aid-card.tsx` on Now after the tiles; the municipality from `GET /v1/file` (the confirmed `housing.municipality`), no backend change; a code not in `municipalities.json`, an unconfirmed one or a file error gives the national search. Headline the engine's `headroom` (labelled "Room left" when negative), the line from `excess` and `recovery.months`; nothing computed. Links in a new tab with `rel="noopener noreferrer"` and "(opens in a new tab)" in their names. Reviewed: nothing blocking; the negative label, the fi grammar and the sv title fixed; the heading on ADR-0032's scale (`type-item`).
+- Texts for sign-off (R4), `now.json` `studyAid.*`:
+  - `title`: en "Room left for your study grant in {year}" / fi "Opintotuen tulorajaa jäljellä vuonna {year}" / sv "Inkomstutrymme kvar för ditt studiestöd {year}"
+  - `label`: en "You can still earn, tolerance included" / fi "Voit vielä ansaita, sallittu pieni ylitys mukaan lukien" / sv "Du kan ännu tjäna, toleransen inräknad"
+  - `labelOver`: en "Room left, tolerance included" / fi "Tulorajaa jäljellä, sallittu pieni ylitys mukaan lukien" / sv "Utrymme kvar, toleransen inräknad"
+  - `over`: en "The income counted so far is over the limit, even with Kela's tolerance." / fi "Tähän mennessä huomioon otetut tulot ylittävät tulorajan myös Kelan sallima pieni ylitys huomioiden." / sv "Den inkomst som hittills räknas ligger över gränsen, även med FPA:s tolerans."
+  - `projected`: en "On your expected income you would end {year} {amount} over the limit." / fi "Odotetuilla tuloillasi vuoden {year} tulorajan ylitys olisi {amount}." / sv "Med din förväntade inkomst skulle du hamna {amount} över gränsen {year}."
+  - `projectedTolerated`: en "On your expected income you would end {year} {amount} over the limit, within Kela's tolerance, so nothing would be recovered." / fi "Odotetuilla tuloillasi vuoden {year} tulorajan ylitys olisi {amount}, mutta se on Kelan sallimissa rajoissa, joten mitään ei perittäisi takaisin." / sv "Med din förväntade inkomst skulle du hamna {amount} över gränsen {year}, men inom FPA:s tolerans, så inget skulle återkrävas."
+  - `projectedWithin`: en "On your expected income you would stay within the limit in {year}." / fi "Odotetuilla tuloillasi pysyisit tulorajan sisällä vuonna {year}." / sv "Med din förväntade inkomst skulle du hålla dig inom gränsen {year}."
+  - `link`: en "See the calculation on Benefits" / fi "Katso laskenta Etuudet-sivulta" / sv "Se beräkningen under Förmåner"
+  - `jobs.title`: en "Jobs near you" / fi "Töitä lähelläsi" / sv "Jobb nära dig"
+  - `jobs.intro`: en "These open each site's own job search (on Työmarkkinatori, part-time work). rAIndeer only opens the search: you apply there yourself, and rAIndeer applies for nothing and sends nothing." / fi "Linkit avaavat kunkin palvelun oman työpaikkahaun (Työmarkkinatorilla osa-aikatyöt). rAIndeer vain avaa haun: haet työtä itse siellä, eikä rAIndeer hae työpaikkoja eikä lähetä mitään puolestasi." / sv "Länkarna öppnar varje webbplats egen jobbsökning (på Työmarkkinatori deltidsjobb). rAIndeer öppnar bara sökningen: du söker själv där, och rAIndeer söker inget och skickar inget åt dig."
+  - `jobs.tyomarkkinatori`: en "Työmarkkinatori: part-time jobs in {place}" / fi "Työmarkkinatori: osa-aikatyöt, {place}" / sv "Työmarkkinatori: deltidsjobb i {place}"
+  - `jobs.tyomarkkinatoriAnywhere`: en "Työmarkkinatori: part-time jobs" / fi "Työmarkkinatori: osa-aikatyöt" / sv "Työmarkkinatori: deltidsjobb"
+  - `jobs.linkedin`: en "LinkedIn: jobs in {place}" / fi "LinkedIn: työpaikat, {place}" / sv "LinkedIn: jobb i {place}"
+  - `jobs.linkedinAnywhere`: en "LinkedIn: jobs in Finland" / fi "LinkedIn: työpaikat Suomessa" / sv "LinkedIn: jobb i Finland"
+  - `jobs.newTab`: en "opens in a new tab" / fi "avautuu uuteen välilehteen" / sv "öppnas i en ny flik"
+
 Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff
 (`e1f3836...HEAD`) against the phase criteria and `AGENTS.md`; the run summary; `STATUS.md`.
 Done 2026-11-21: the first full run failed one test (`test_an_empty_case_file[/v1/study-aid]`, 12.3's `return_by`); the reviewer's phase pass: nothing blocking, three should-fix items applied in `8439072` (the aid editor's focus and a Cancel button, the finding's link carries its year and the card fetches it, the Now card's axe at 1280/360 px in both themes) with the two comment nits; the targeted tests and the full Vitest (750) green; the final full run below (Run summary). New key `benefits.studyAid.editor.cancel` (en "Cancel", fi "Peruuta", sv "Avbryt").
@@ -309,6 +374,7 @@ confirm)
 - 2026-11-21, 12.2 — An `expected_earned` preview with no estimated month: ignore / reject — **reject, 422 `no_estimated_month`**. Reversible: yes. Owner to confirm: no.
 - 2026-11-21, run — The new finding kind turns the frontend typecheck red until 12.4 (exhaustive records in 12.4's files): stub them in 12.2 / run 12.4 before Checkpoint A — **12.4 before Checkpoint A**, so the checkpoint covers 12.1, 12.2 and 12.4, and 12.3 follows it; no stub, no change to the split. Reversible: yes. Owner to confirm: no.
 - 2026-11-21, Checkpoint A — Previous-year finding for a former student: check student status in that year / recorded aid months suffice — **aid months suffice** (aid implies a student that year); the views still ask for today's status. `provenance` on the payload defaults to `estimated` for a finding stored before it. Reversible: yes. Owner to confirm: yes.
+- 2026-11-21, after the run — Task 12.6 added by the owner before the pull request leaves draft: the room left on Now and "Jobs near you" as links to Työmarkkinatori and LinkedIn's own job searches (no crawling: LinkedIn's terms forbid scraping, its job API is partner-only, from my knowledge, not re-checked); the headline the engine's `headroom` with the projection beneath it (owner agreed). Reversible: yes. Owner to confirm: no.
 
 ## Run summary
 

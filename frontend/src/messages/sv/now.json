@@ -47,6 +47,25 @@
   "findings": {
     "seeBenefit": "Öppna förmånen"
   },
+  "studyAid": {
+    "title": "Inkomstutrymme kvar för ditt studiestöd {year}",
+    "label": "Du kan ännu tjäna, toleransen inräknad",
+    "labelOver": "Utrymme kvar, toleransen inräknad",
+    "over": "Den inkomst som hittills räknas ligger över gränsen, även med FPA:s tolerans.",
+    "projected": "Med din förväntade inkomst skulle du hamna {amount} över gränsen {year}.",
+    "projectedTolerated": "Med din förväntade inkomst skulle du hamna {amount} över gränsen {year}, men inom FPA:s tolerans, så inget skulle återkrävas.",
+    "projectedWithin": "Med din förväntade inkomst skulle du hålla dig inom gränsen {year}.",
+    "link": "Se beräkningen under Förmåner",
+    "jobs": {
+      "title": "Jobb nära dig",
+      "intro": "Länkarna öppnar varje webbplats egen jobbsökning (på Työmarkkinatori deltidsjobb). rAIndeer öppnar bara sökningen: du söker själv där, och rAIndeer söker inget och skickar inget åt dig.",
+      "tyomarkkinatori": "Työmarkkinatori: deltidsjobb i {place}",
+      "tyomarkkinatoriAnywhere": "Työmarkkinatori: deltidsjobb",
+      "linkedin": "LinkedIn: jobb i {place}",
+      "linkedinAnywhere": "LinkedIn: jobb i Finland",
+      "newTab": "öppnas i en ny flik"
+    }
+  },
   "comingUp": {
     "title": "På kommande",
     "timeline": "Öppna tidslinjen"
