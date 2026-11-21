@@ -28,9 +28,11 @@ The demo shows the app at three stages of use (task 9.8):
 
 The third stage is Aleksi again, as his file would look after half a year of use; the script
 doesn't change it. A fourth account, `anna.testi`, holds another TEST persona, Jari, for what
-Aleksi's documents can't show: social assistance paid (below). `just demo` seeds both before it
-starts and `just demo-reset` seeds them again (`evals/personas/late/aleksi.yaml` and
-`evals/personas/jari.yaml`, through the commands, no model call).
+Aleksi's documents can't show: social assistance paid (below). A fifth, `iida.testi`, holds Iida,
+a student whose study grant may be recovered (the student pack, below). `just demo` seeds all
+three before it starts and `just demo-reset` seeds them again (`evals/personas/late/aleksi.yaml`,
+`evals/personas/jari.yaml`, and `evals/personas/iida.yaml` with her study grant months in
+`evals/personas/study_aid/iida.yaml`, through the commands, no model call).
 
 ## Setup
 
@@ -38,8 +40,8 @@ Once, before the day:
 - The main checkout (not a worktree) on the branch with phase 9, with `infra/compose/.env` and
   the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
   data in `data/` beside the compose file, and a worktree's is empty.
-- The realm `raindeer` with the test users `aino.testi@example.com`, `eero.testi@example.com`
-  and `anna.testi@example.com` (`docs/owner-checklist.md`). Their password is `KEYCLOAK_TEST_USER_PASSWORD` in
+- The realm `raindeer` with the test users `aino.testi@example.com`, `eero.testi@example.com`,
+  `anna.testi@example.com` and `iida.testi@example.com` (`docs/owner-checklist.md`). Their password is `KEYCLOAK_TEST_USER_PASSWORD` in
   `infra/compose/.env`; keep it in the password manager for the sign-in.
 - Chrome or Chromium: the document's page shows the PDF in the browser's own viewer.
 - The two documents to upload, from `evals/fixtures/documents/`:
@@ -49,7 +51,7 @@ Before each showcase:
 1. Stop `just api` and `pnpm dev` (ports 8100 and 3100) and any `just worker`: a second worker
    would take the agents' jobs live. `just demo` refuses to start while a port is taken.
 2. `just demo` from the main checkout. It starts the services (`just up`), runs `just migrate`,
-   checks the realm, seeds `eero.testi`'s and `anna.testi`'s files, then starts the API, the
+   checks the realm, seeds `eero.testi`'s, `anna.testi`'s and `iida.testi`'s files, then starts the API, the
    worker and the frontend in replay. It prints
    `demo ready: http://localhost:3100` when the API, the worker and the frontend all answer.
    It keeps running in that terminal; Ctrl-C stops the demo's processes (the services stay up).
@@ -60,7 +62,10 @@ Before each showcase:
    The story runs once against the same frontend in about two minutes, so Next has compiled
    every page before the audience sees one. It ends by deleting the account. Then
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e late-stage --project=default` checks `eero.testi`'s and
-   `anna.testi`'s files in a few seconds; it only reads, so they stay as seeded.
+   `anna.testi`'s files in a few seconds, and
+   `RAINDEER_E2E_REUSE_SERVER=1 just e2e student --project=default` checks `iida.testi`'s (the
+   Now card, the Benefits card, the preview and the What if block); they only read, so the files
+   stay as seeded.
 4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
 
 From a stopped stack the setup takes about five minutes: `just demo` about 40 seconds to
@@ -169,11 +174,34 @@ shown in English:
 
 The same limits as the third stage: no agent answer was recorded on this file.
 
+## The student pack
+
+Sign in as `iida.testi@example.com` (another private window, or after signing out). Her file is
+Iida's, a TEST persona in Helsinki, a student, shown in English: nine documents from 2024 to
+28 September (five of them can't be read, on purpose) and eight months of study grant and
+housing supplement in 2026, 575.38 euros a month in January to April and September to December
+(task 12.5, phase 12; Kela's rules of the annual income limit, ADR-0034). The demo clock is
+5 October, so October is the current month and November and December are planned. Every figure is
+worked out by the rules engine from Kela's published limits; no model writes any of it, and no
+agent answer is needed.
+
+| Screen | What to show |
+| --- | --- |
+| Now | "Your earnings may pass the study grant limit for 2026": income counted for the year is projected at 27,400.00 euros, 5,036.00 over the limit of 22,364.00; Kela would recover 1,855.60 euros for 3 months of grant. The three months to give up (December and November to cancel, October to return) and the return date, April 30, 2027, with Track deadline and Dismiss. Track the deadline to show it under "Coming up" (it stays tracked until the next reset) |
+| Benefits | The "Study grant income limit" card: income counted so far 18,400.00, the limit for 8 months of aid, 4,338.00 left to earn with the tolerance, the bar and the month table with each value's badge; "How the limit for 2026 was calculated" shows the steps and Kela's pages as sources |
+| Benefits, What if | Move the pay slider for the months not yet recorded (arrow keys) from 3,000.00 down to 1,500.00: Kela would recover 618.53 euros for one month instead. "Try the suggested months" leaves nothing to recover |
+| What if | "I take a job" at 1,500 euros a month, full time, from October for three months, replacing her current job: the result shows the "Study grant income limit" block with the same 618.53 |
+| Edit the months | "Edit the months with study grant" changes the file and keeps the change until the next reset: leave it for the audience's questions, not the script |
+
+The limits as for the others: no agent answer was recorded on this file. The card does not
+model income from abroad, the special rules for the year studies start or end, or months with
+only a student loan (the card says so); the figures are Kela's rules, not a decision of Kela's.
+
 ## Reset between runs
 
 `just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's
-`delete_account` command, then seeds `eero.testi`'s and `anna.testi`'s files again, as
-`just demo` did. Close the
+`delete_account` command, then seeds `eero.testi`'s, `anna.testi`'s and `iida.testi`'s files
+again (hers with her study grant months), as `just demo` did. Close the
 private window and open a new one, so no session is left; the next run starts at the landing
 page with an empty file. Step 23 deletes the account too; the reset then finds nothing left,
 which is fine.
@@ -184,7 +212,7 @@ which is fine.
 | --- | --- |
 | `just demo` stops with `demo: this is a git worktree` or `Postgres runs on …` | It was started from another checkout than the stack's. Run it from the main checkout |
 | `demo: no token for aino.testi` | Keycloak isn't up or the realm or its user is missing (`docs/owner-checklist.md`) |
-| `demo: seeding eero.testi@example.com: …` or `demo: seeding anna.testi@example.com: …`, for example `Keycloak refused the token request` | The realm has no such user, or another password: that file can't be seeded (`docs/owner-checklist.md`) |
+| `demo: seeding eero.testi@example.com: …`, `anna.testi@example.com: …` or `iida.testi@example.com: …`, for example `Keycloak refused the token request` | The realm has no such user, or another password: that file can't be seeded (`docs/owner-checklist.md`) |
 | `demo: worker: 2 workers on the queue` | Another worker runs (`just worker`): stop it and start `just demo` again |
 | `demo: port 8100 is taken` (or 3100) | `just api`, `pnpm dev` or an earlier demo still runs: stop it |
 | `demo: api: …` or `frontend: …` after three minutes | Look at the terminal's log; the frontend's is the file `just demo` names when it starts (`raindeer-demo-next.log` in the temporary folder) |

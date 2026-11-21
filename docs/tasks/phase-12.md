@@ -260,7 +260,7 @@ Parallel: 12.3 and 12.4 own disjoint files; run them one after the other in this
 worktree's setup costs more than these tasks save).
 
 ## 12.5 Iida on the demo, the flow test, the e2e spec and the runbook
-Status: not started
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: backend/src/raindeer/evals/seed.py (a `seed_study_aid` step), backend/src/raindeer/evals/demo.py
   (`SEEDED_USERS`), evals/personas/study_aid/iida.yaml (new: the months of D13),
@@ -282,8 +282,14 @@ Checks: `uv run pytest tests/integration/test_phase12_flow.py tests/integration/
 - The runbook's student section; the owner checklist's phase 12 items.
 
 Done when:
-- [ ] The flow test passes; `test_seed.py` still passes for every persona
-- [ ] `student.spec.ts` compiles; marked not verified until the owner runs it on `just demo`
+- [x] The flow test passes; `test_seed.py` still passes for every persona (`test_phase12_flow.py` 2 passed, `test_seed.py` 7; with the seed and demo tests 84 passed)
+- [x] `student.spec.ts` compiles (`playwright test --list`: 2 tests); **not verified** until the owner runs it on `just demo`
+
+Notes:
+- Checks: the flow and seed tests above on the test database; Ruff, mypy, `pnpm typecheck`, `pnpm lint` clean; `evals/personas/iida.yaml` and `evals/fixtures/llm` unchanged (R2, R1).
+- `seed_study_aid` (`evals/personas/study_aid/iida.yaml`: `recorded_on` 2026-10-05, one amount, the months) runs `record_study_aid` and recomputes; `SEEDED_USERS` has `iida.testi` with it, so `just demo` and `just demo-reset` seed her months; `just seed --study-aid` added. Outside Owns: `tests/evals/test_demo.py`, the `justfile` comments.
+- `student.spec.ts` (read-only but the preview POSTs): likely weak points when first run: the What if block for "replaces current job" showing one pay (else the "varies" note), the Now card's list punctuation, the slider thumb's name.
+- No new i18n text; the runbook's "The student pack" section and the checklist's phase 12 items are for the owner to read.
 
 Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff
 (`e1f3836...HEAD`) against the phase criteria and `AGENTS.md`; the run summary; `STATUS.md`.

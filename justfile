@@ -90,13 +90,14 @@ _demo-data:
         fi
     done
 
-# Empty the demo user's case file through the API and seed the others again (eero.testi, anna.testi)
+# Empty the demo user's case file through the API and seed the others again (eero.testi, anna.testi, iida.testi)
 [working-directory('backend')]
 demo-reset:
     {{ uv_run }} python -m raindeer.evals.demo reset
 
 # The demo users beside aino.testi (task 9.8): eero.testi with Aleksi's file after months of use,
-# anna.testi with Jari's (social assistance), through the commands, with no model call
+# anna.testi with Jari's (social assistance), iida.testi with Iida's and her study grant (task 12.5),
+# through the commands, with no model call
 [working-directory('backend')]
 _demo-seed:
     {{ uv_run }} python -m raindeer.evals.demo seed
