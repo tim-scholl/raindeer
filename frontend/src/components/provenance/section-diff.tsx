@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { useValueFormat } from "@/components/objects/format";
@@ -83,6 +83,8 @@ function Subsection({
 
 function Runs({ runs }: { runs: S["DiffRun"][] }) {
   const t = useTranslations("provenance.section.diff");
+  // The labels are the interface's words inside the law's text (WCAG 3.1.2).
+  const locale = useLocale();
   return runs.map((run, index): ReactNode => {
     if (run.kind === "equal") return <span key={index}>{run.text}</span>;
     const inserted = run.kind === "insert";
@@ -97,11 +99,11 @@ function Runs({ runs }: { runs: S["DiffRun"][] }) {
             : "bg-danger text-danger-foreground line-through decoration-2",
         )}
       >
-        <span className="sr-only">
+        <span lang={locale} className="sr-only">
           {t(inserted ? "insertedStart" : "deletedStart")}{" "}
         </span>
         {run.text}
-        <span className="sr-only">
+        <span lang={locale} className="sr-only">
           {" "}
           {t(inserted ? "insertedEnd" : "deletedEnd")}{" "}
         </span>

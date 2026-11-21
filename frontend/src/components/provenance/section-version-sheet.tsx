@@ -348,14 +348,43 @@ function SectionHistory({ id, asOf }: { id: string; asOf?: string }) {
   );
 }
 
-/** The latest wording before `shown` that no correction replaced; versions run oldest first. */
+/**
+ * Of wordings that share a first day, the permanent one: a temporary wording that ties with it is
+ * a side branch, not the line of the law. `candidates` run in the API's order (first day, id).
+ */
+function permanentFirst(candidates: Summary[], end: "first" | "last") {
+  const edge = end === "first" ? candidates.at(0) : candidates.at(-1);
+  if (!edge) return undefined;
+  const tied = candidates.filter(
+    (version) => version.valid_from === edge.valid_from,
+  );
+  return tied.find((version) => !version.temporary) ?? edge;
+}
+
+/**
+ * The wording `shown` took over from, among those no correction replaced: the one that ended on
+ * `shown`'s first day, else one in force the day before, else the latest earlier one. A temporary
+ * wording that overlaps the permanent chain only wins when nothing permanent fits. ISO dates are
+ * compared as text.
+ */
 function previousOf(versions: Summary[], shown: Summary): Summary | undefined {
-  return versions
-    .filter(
+  const earlier = versions.filter(
+    (version) =>
+      version.superseded_at === null && version.valid_from < shown.valid_from,
+  );
+  const tiers = [
+    earlier.filter((version) => version.valid_to === shown.valid_from),
+    earlier.filter(
       (version) =>
-        version.superseded_at === null && version.valid_from < shown.valid_from,
-    )
-    .at(-1);
+        version.valid_to === null || version.valid_to >= shown.valid_from,
+    ),
+  ];
+  for (const tier of tiers) {
+    const pick =
+      tier.filter((version) => !version.temporary).at(-1) ?? tier.at(-1);
+    if (pick) return pick;
+  }
+  return permanentFirst(earlier, "last");
 }
 
 /** The first wording applying after `reference` and after `shown` itself, if there is one. */
@@ -364,10 +393,13 @@ function newerOf(
   shown: Summary,
   reference: string,
 ): Summary | undefined {
-  return versions.find(
-    (version) =>
-      version.superseded_at === null &&
-      version.valid_from > reference &&
-      version.valid_from > shown.valid_from,
+  return permanentFirst(
+    versions.filter(
+      (version) =>
+        version.superseded_at === null &&
+        version.valid_from > reference &&
+        version.valid_from > shown.valid_from,
+    ),
+    "first",
   );
 }

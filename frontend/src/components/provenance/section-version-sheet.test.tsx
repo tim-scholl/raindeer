@@ -296,6 +296,98 @@ describe("SectionVersionSheet", () => {
       expect(region.querySelector("[lang]")!.getAttribute("lang")).toBe("fi");
     });
 
+    // 1412/1997 section 9 in Finnish: a permanent chain and a temporary wording that ties with one link.
+    const p2020 = summary(1, "2020-01-01", "2023-01-01");
+    const p2023 = summary(2, "2023-01-01", "2026-02-01");
+    const t2023 = summary(3, "2023-01-01", "2024-01-01", { temporary: true });
+    const p2026 = summary(4, "2026-02-01", null);
+    const chain = versionsOf([p2020, p2023, t2023, p2026].sort(byOrder));
+
+    it("compares the latest wording with the permanent one it took over from, not a temporary one that expired", async () => {
+      const { dialog, diffs } = await open(
+        { versions: chain, diff: () => diffOf(p2023, p2026) },
+        { section: { ...sectionVersion, id: p2026.id } },
+      );
+      await within(dialog).findByText(/Changes from/);
+      expect(diffs).toEqual([p2023.id]);
+    });
+
+    it("compares a temporary wording with the permanent one before it", async () => {
+      const { dialog, diffs } = await open(
+        { versions: chain, diff: () => diffOf(p2020, t2023) },
+        { section: { ...sectionVersion, id: t2023.id } },
+      );
+      await within(dialog).findByText(/Changes from/);
+      expect(diffs).toEqual([p2020.id]);
+    });
+
+    it("falls back to one in force the day before when no wording ends on the shown one's first day", async () => {
+      // The temporary wording and the open one both cover 2022-12-31; the permanent one is chosen.
+      const gap = versionsOf(
+        [
+          summary(1, "2020-01-01", "2023-06-01", { temporary: true }),
+          summary(2, "2020-01-01", null),
+          summary(3, "2023-01-01", null),
+        ].sort(byOrder),
+      );
+      const { dialog, diffs } = await open(
+        { versions: gap, diff: () => diffOf(early) },
+        { section: { ...sectionVersion, id: vid(3) } },
+      );
+      await within(dialog).findByText(/Changes from/);
+      expect(diffs).toEqual([vid(2)]);
+    });
+
+    it("falls back to the latest earlier wording, a permanent one first, when none was in force the day before", async () => {
+      const apart = versionsOf([
+        summary(1, "2010-01-01", "2011-01-01"),
+        summary(5, "2012-01-01", "2013-01-01", { temporary: true }),
+        summary(6, "2012-01-01", "2013-01-01"),
+        summary(3, "2023-01-01", null),
+      ]);
+      const { dialog, diffs } = await open(
+        { versions: apart, diff: () => diffOf(early) },
+        { section: { ...sectionVersion, id: vid(3) } },
+      );
+      await within(dialog).findByText(/Changes from/);
+      expect(diffs).toEqual([vid(6)]);
+    });
+
+    it("names the permanent wording as the newer one when a temporary one starts the same day", async () => {
+      const wordings = versionsOf(
+        [
+          summary(1, "2020-01-01", "2023-01-01"),
+          summary(2, "2023-01-01", "2024-01-01", { temporary: true }),
+          summary(3, "2023-01-01", null),
+        ].sort(byOrder),
+      );
+      const { dialog, diffs } = await open(
+        {
+          versions: wordings,
+          diff: () => diffOf(early, summary(3, "2023-01-01", null)),
+        },
+        { section: { ...sectionVersion, id: vid(1) }, asOf: "2022-06-01" },
+      );
+      await within(dialog).findByText(
+        "A newer wording applies from January 1, 2023.",
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "See what changed" }),
+      );
+      expect(diffs.at(-1)).toBe(vid(3));
+    });
+
+    it("names the UI's language on the screen-reader labels inside the law's text", async () => {
+      const { dialog } = await open(
+        { versions: all, diff: () => diffOf(early) },
+        { locale: "sv" },
+      );
+      await within(dialog).findByRole("region");
+      const label = dialog.querySelector("ins .sr-only")!;
+      expect(label.getAttribute("lang")).toBe("sv");
+      expect(label.closest("p")!.getAttribute("lang")).toBe("fi");
+    });
+
     it("matches subsections by position and says so", async () => {
       const { dialog } = await open({
         versions: all,

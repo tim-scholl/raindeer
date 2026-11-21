@@ -322,6 +322,22 @@ describe("LineageGraph", () => {
     ]);
   });
 
+  it("says nothing of a link to a node that isn't in the graph, not even an empty From or Used by", () => {
+    const answer = lineage.nodes.find((n) => n.id === nodeIds.answer)!;
+    const view: S["LineageView"] = {
+      ...calculated,
+      nodes: [answer],
+      edges: [
+        { ...calculated.edges[0]!, from_id: "missing-1", to_id: answer.id },
+        { ...calculated.edges[0]!, from_id: answer.id, to_id: "missing-2" },
+      ],
+    };
+    renderIn("en", <LineageGraph view={view} />);
+    const item = document.querySelector(`[data-node="${answer.id}"]`)!;
+    expect(lines(item as HTMLElement)).toEqual([]);
+    expect(item.textContent).not.toMatch(/From:|Used by:/);
+  });
+
   it("draws the connectors from 768 px, hidden from screen readers, and none while no box has a size", async () => {
     screenOf(1280);
     const { container } = renderIn("en", <LineageGraph view={lineage} />);

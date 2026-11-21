@@ -296,6 +296,9 @@ function NodeCard({
       }),
       { type: "conjunction" },
     );
+  // Gated on the described text: a link to a node that isn't there describes nothing.
+  const fromNames = describe(from, "from");
+  const usedByNames = describe(usedBy, "usedBy");
   const estimated = from.some((link) => link.relation === "estimate_of");
   const lead = node.kind === "amount";
   const warn = node.kind === "finding";
@@ -330,14 +333,10 @@ function NodeCard({
       </h3>
       <NodeBody node={node} view={view} estimated={estimated} />
       {/* What the connectors show, in words: shown when the columns stack, read out always. */}
-      {(from.length > 0 || usedBy.length > 0) && (
+      {(fromNames || usedByNames) && (
         <div className="flex flex-col gap-0.5 border-t border-border pt-1.5 text-xs text-secondary-foreground md:sr-only">
-          {from.length > 0 && (
-            <p>{t("from", { names: describe(from, "from") })}</p>
-          )}
-          {usedBy.length > 0 && (
-            <p>{t("usedBy", { names: describe(usedBy, "usedBy") })}</p>
-          )}
+          {fromNames && <p>{t("from", { names: fromNames })}</p>}
+          {usedByNames && <p>{t("usedBy", { names: usedByNames })}</p>}
         </div>
       )}
     </li>
