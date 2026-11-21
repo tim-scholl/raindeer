@@ -126,6 +126,15 @@
       "title": "Vår beräkning skiljer sig från beslutet: {benefit}",
       "body": "För {month} ger beslutet {decision} {perDay, select, true {per dag} other {i månaden}}. Vår beräkning utifrån beslutets egna grunder ger {calculated} {perDay, select, true {per dag} other {i månaden}}. Det är beslutet som gäller; vår beräkning är en uppskattning.",
       "link": "Öppna beslutet"
+    },
+    "income_limit_at_risk": {
+      "title": "Dina inkomster kan överskrida studiestödets inkomstgräns för {year}",
+      "body": "Den inkomst som räknas för {year} beräknas bli {counted}, vilket är {excess} över gränsen på {limit}. FPA skulle återkräva {recovery} för {count, plural, one {en månad} other {# månader}}.",
+      "estimate": "Det är en uppskattning.",
+      "month": "{month} ({action, select, cancel {avbryt} other {återbetala}})",
+      "giveUp": "{count, plural, one {Avstå från en månad} other {Avstå från # månader}} för att hålla dig under gränsen: {months}.",
+      "returnBy": "Återbetalningsdag: {date}",
+      "link": "Se studiestödet under Förmåner"
     }
   },
   "entry": {

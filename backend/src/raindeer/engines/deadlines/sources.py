@@ -5,6 +5,9 @@ date it was checked and the wording it relies on. A Finlex source also has an an
 corpus (task 6.3): plain data, resolved to a section version by `get_section` where it is read,
 never here (the engine stays pure). The EU sources aren't in the corpus and stay text.
 Every source here is listed under "Needs owner review" in `STATUS.md` until signed off.
+
+One source is an authority's published instruction, not a statute (ADR-0034, 5): Kela's page on
+returning study aid, with no anchor into the corpus (the act isn't in it).
 """
 
 from datetime import date
@@ -36,7 +39,8 @@ class CorpusAnchor(DomainModel):
 class LegalSource(DomainModel):
     """A statute section a rule follows: `statute_id` as Finlex numbers it (`150/1930`) or the
     EU regulation's number (`2016/679`), the section (`5 §`, `12 artikla 3 kohta`), the text's
-    URL, when it was read, and the words relied on. `anchor` is None for an EU source."""
+    URL, when it was read, and the words relied on. `anchor` is None for an EU source and for an
+    authority's own page (`statute` is its title, `statute_id` its host)."""
 
     statute: str
     statute_id: str
@@ -294,4 +298,16 @@ EU_PUBLIC_HOLIDAYS = LegalSource(
         "jäsenvaltiossa tai yhteisön toimielimessä yleisiksi vapaapäiviksi määriteltyjä päiviä, "
         "jossa toimi on määrä suorittaa."
     ),
+)
+
+# A published instruction of Kela, read 2026-11-21 (snapshot
+# `evals/fixtures/reference/kela/opintotuki-palautus-korkeakoulu.txt`); the quote is verbatim.
+# The page has no section headings, so `section` is the page's version as it shows it.
+KELA_STUDY_AID_RETURN = LegalSource(
+    statute="Kela: Opintotuen peruminen ja palauttaminen korkeakoulussa",
+    statute_id="kela.fi",
+    section="Sivu päivitetty 29.9.2026",
+    url="https://www.kela.fi/opintotuen-peruminen-ja-palauttaminen-korkeakoulussa",
+    checked_on=date(2026, 11, 21),
+    text="Edelliseltä vuodelta saatu opintotuki täytyy palauttaa viimeistään huhtikuun 30. päivä.",
 )

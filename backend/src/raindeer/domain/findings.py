@@ -13,6 +13,7 @@ from typing import Annotated, Literal, Self, get_args
 from pydantic import BaseModel, Field, JsonValue, StringConstraints, model_validator
 
 from raindeer.domain.base import DomainModel
+from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.kinds import BenefitCode, DeadlineAssumption, DocumentType
 from raindeer.domain.refs import ObjectRef
 from raindeer.domain.values import DatePeriod, Money
@@ -27,6 +28,7 @@ class FindingKind(StrEnum):
     AGENT_PROPOSAL = "agent_proposal"
     DOCUMENT_REVIEW = "document_review"
     CALCULATION_DIFFERS = "calculation_differs"
+    INCOME_LIMIT_AT_RISK = "income_limit_at_risk"
 
 
 class Severity(StrEnum):
@@ -132,6 +134,61 @@ class CalculationDiffersPayload(DomainModel):
         return self
 
 
+class StudyAidGiveUpAction(StrEnum):
+    """A planned aid month is cancelled in advance; a paid one is returned by the return date
+    (mirrors the study aid engine's own action, which `domain` can't import)."""
+
+    CANCEL = "cancel"
+    RETURN = "return"
+
+
+class StudyAidGiveUpMonth(DomainModel):
+    month: date
+    aid: Money
+    action: StudyAidGiveUpAction
+
+    @model_validator(mode="after")
+    def _first_day(self) -> Self:
+        if self.month.day != 1:
+            raise ValueError("month is the first day of a month")
+        return self
+
+
+class IncomeLimitAtRiskPayload(DomainModel):
+    """The projected income of a calendar year is above the study grant's limit and the
+    tolerance: what Kela would recover and the fewest months to cancel or return (ADR-0034,
+    phase 12 D12). The amounts are the study aid engine's at the time of the finding; the
+    Benefits card shows the live ones. The proposed deadline is the return date."""
+
+    kind: Literal[FindingKind.INCOME_LIMIT_AT_RISK] = FindingKind.INCOME_LIMIT_AT_RISK
+    year: int
+    # The year's projected income counted (earned and other, less the aid) and the limit.
+    counted_total: Money
+    limit: Money
+    excess: Money
+    # The months Kela would recover (latest first) and their aid with the surcharge.
+    recovered_months: tuple[date, ...]
+    recovery_total: Money
+    # The fewest months to give up, in the order to pick them.
+    give_up: tuple[StudyAidGiveUpMonth, ...]
+    # 30 April of the following year.
+    return_by: date
+    deadline: ObjectRef
+    rules_version: str
+    # The engine's: `estimated` while a month is estimated or a parameter assumed. A finding
+    # stored before the field existed reads as an estimate, the cautious way.
+    provenance: ProvenanceKind = ProvenanceKind.ESTIMATED
+
+    @model_validator(mode="after")
+    def _months(self) -> Self:
+        if any(m.day != 1 for m in self.recovered_months):
+            raise ValueError("a recovered month is the first day of a month")
+        given = [m.month for m in self.give_up]
+        if len(set(given)) != len(given):
+            raise ValueError("a month is given up once")
+        return self
+
+
 _PAYLOAD_MODELS = (
     NewDecisionPayload
     | IncomeMismatchPayload
@@ -141,6 +198,7 @@ _PAYLOAD_MODELS = (
     | AgentProposalPayload
     | DocumentReviewPayload
     | CalculationDiffersPayload
+    | IncomeLimitAtRiskPayload
 )
 
 FindingPayload = Annotated[_PAYLOAD_MODELS, Field(discriminator="kind")]

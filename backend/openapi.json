@@ -1223,6 +1223,76 @@
         }
       }
     },
+    "/v1/commands/record_study_aid": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Record Study Aid",
+        "operationId": "record_study_aid",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordStudyAid"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/request_explanation": {
       "post": {
         "tags": [
@@ -2212,6 +2282,109 @@
         }
       }
     },
+    "/v1/study-aid": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Study Aid",
+        "description": "The study grant's income limit for a calendar year (this year by default): `applies` is\nfalse unless the user is a student (ADR-0034).",
+        "operationId": "get_study_aid",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2099,
+                  "minimum": 1992
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAidView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/study-aid/preview": {
+      "post": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Post Study Aid Preview",
+        "description": "The year as it would be with the expected pay for the estimated months and the months\ngiven up, stored nowhere and without an event (a read with a body, like the scenario\npreview).",
+        "operationId": "preview_study_aid",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyAidPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyAidView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "422": {
+            "description": "A month given up without aid, or pay no month would use, named in `loc`"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/drafts": {
       "get": {
         "tags": [
@@ -2997,6 +3170,15 @@
         "title": "AgentProposalView",
         "description": "An agent's proposal without the stored command input; the object it is about is in the\nfinding's `related_objects`."
       },
+      "AidStatus": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "planned"
+        ],
+        "title": "AidStatus",
+        "description": "An aid month up to the clock's is paid, a later one planned (D9)."
+      },
       "AmountCorrection": {
         "properties": {
           "field": {
@@ -3030,7 +3212,7 @@
               "$ref": "#/components/schemas/OnboardingAnswer"
             },
             "type": "array",
-            "maxItems": 16,
+            "maxItems": 17,
             "title": "Answers"
           }
         },
@@ -9470,6 +9652,9 @@
               },
               {
                 "$ref": "#/components/schemas/CalculationDiffersPayload"
+              },
+              {
+                "$ref": "#/components/schemas/IncomeLimitAtRiskPayload"
               }
             ],
             "title": "Payload",
@@ -9480,6 +9665,7 @@
                 "calculation_differs": "#/components/schemas/CalculationDiffersPayload",
                 "deadline_found": "#/components/schemas/DeadlineFoundPayload",
                 "document_review": "#/components/schemas/DocumentReviewPayload",
+                "income_limit_at_risk": "#/components/schemas/IncomeLimitAtRiskPayload",
                 "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
                 "new_decision": "#/components/schemas/NewDecisionPayload",
                 "possible_entitlement": "#/components/schemas/PossibleEntitlementPayload",
@@ -9577,6 +9763,9 @@
               },
               {
                 "$ref": "#/components/schemas/CalculationDiffersPayload"
+              },
+              {
+                "$ref": "#/components/schemas/IncomeLimitAtRiskPayload"
               }
             ],
             "title": "Payload",
@@ -9587,6 +9776,7 @@
                 "calculation_differs": "#/components/schemas/CalculationDiffersPayload",
                 "deadline_found": "#/components/schemas/DeadlineFoundPayload",
                 "document_review": "#/components/schemas/DocumentReviewPayload",
+                "income_limit_at_risk": "#/components/schemas/IncomeLimitAtRiskPayload",
                 "income_mismatch": "#/components/schemas/IncomeMismatchPayload",
                 "new_decision": "#/components/schemas/NewDecisionPayload",
                 "possible_entitlement": "#/components/schemas/PossibleEntitlementPayload",
@@ -9665,7 +9855,8 @@
           "rule_change",
           "agent_proposal",
           "document_review",
-          "calculation_differs"
+          "calculation_differs",
+          "income_limit_at_risk"
         ],
         "title": "FindingKind"
       },
@@ -9814,6 +10005,64 @@
         ],
         "title": "GenerateDraftText"
       },
+      "GiveUpAction": {
+        "type": "string",
+        "enum": [
+          "cancel",
+          "return"
+        ],
+        "title": "GiveUpAction",
+        "description": "A planned month is cancelled in advance; a paid one returned by 30 April next year."
+      },
+      "GiveUpMonthView": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "aid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "action": {
+            "$ref": "#/components/schemas/GiveUpAction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "aid",
+          "action"
+        ],
+        "title": "GiveUpMonthView"
+      },
+      "GiveUpView": {
+        "properties": {
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/GiveUpMonthView"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "aid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "limit_after": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "months",
+          "aid",
+          "limit_after"
+        ],
+        "title": "GiveUpView",
+        "description": "The fewest months to cancel or return, in the order to pick them, and the limit after."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -9853,6 +10102,17 @@
         ],
         "title": "HealthStatus"
       },
+      "IncomeBasis": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "not_recorded",
+          "estimated",
+          "expected"
+        ],
+        "title": "IncomeBasis",
+        "description": "Where a month's earned income comes from (D10)."
+      },
       "IncomeBasisCorrection": {
         "properties": {
           "field": {
@@ -9878,6 +10138,81 @@
           "value"
         ],
         "title": "IncomeBasisCorrection"
+      },
+      "IncomeLimitAtRiskPayload": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "income_limit_at_risk",
+            "title": "Kind",
+            "default": "income_limit_at_risk"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "counted_total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "limit": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "excess": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "recovered_months": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Recovered Months"
+          },
+          "recovery_total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "give_up": {
+            "items": {
+              "$ref": "#/components/schemas/StudyAidGiveUpMonth"
+            },
+            "type": "array",
+            "title": "Give Up"
+          },
+          "return_by": {
+            "type": "string",
+            "format": "date",
+            "title": "Return By"
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind",
+            "default": "estimated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "year",
+          "counted_total",
+          "limit",
+          "excess",
+          "recovered_months",
+          "recovery_total",
+          "give_up",
+          "return_by",
+          "deadline",
+          "rules_version",
+          "provenance"
+        ],
+        "title": "IncomeLimitAtRiskPayload",
+        "description": "The projected income of a calendar year is above the study grant's limit and the\ntolerance: what Kela would recover and the fewest months to cancel or return (ADR-0034,\nphase 12 D12). The amounts are the study aid engine's at the time of the finding; the\nBenefits card shows the live ones. The proposed deadline is the return date."
       },
       "IncomeMismatchPayload": {
         "properties": {
@@ -11451,6 +11786,63 @@
           "email"
         ],
         "title": "ReceivedVia"
+      },
+      "RecordStudyAid": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 2099.0,
+            "minimum": 1992.0,
+            "title": "Year"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/StudyAidMonthAmount"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "months"
+        ],
+        "title": "RecordStudyAid",
+        "description": "Up to twelve months of one calendar year; months left out keep what is recorded. The\nyear's return date falls in the next, so the last year the calendar knows is out."
+      },
+      "RecoveryView": {
+        "properties": {
+          "months": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "aid": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "surcharge": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "total": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "months",
+          "aid",
+          "surcharge",
+          "total"
+        ],
+        "title": "RecoveryView",
+        "description": "What Kela would recover: the months, latest first, their aid and the surcharge."
       },
       "Referral": {
         "properties": {
@@ -13193,6 +13585,441 @@
           "round"
         ],
         "title": "StepOperation"
+      },
+      "StudyAidAssumption": {
+        "type": "string",
+        "enum": [
+          "earned_income_estimated",
+          "missing_earned_income_counted_as_none",
+          "no_income_from_abroad",
+          "parameters_assumed_unchanged",
+          "studies_all_year"
+        ],
+        "title": "StudyAidAssumption",
+        "description": "A documented assumption listed in the trace; each code is an i18n key."
+      },
+      "StudyAidGiveUpAction": {
+        "type": "string",
+        "enum": [
+          "cancel",
+          "return"
+        ],
+        "title": "StudyAidGiveUpAction",
+        "description": "A planned aid month is cancelled in advance; a paid one is returned by the return date\n(mirrors the study aid engine's own action, which `domain` can't import)."
+      },
+      "StudyAidGiveUpMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "aid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "action": {
+            "$ref": "#/components/schemas/StudyAidGiveUpAction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "aid",
+          "action"
+        ],
+        "title": "StudyAidGiveUpMonth"
+      },
+      "StudyAidMonthAmount": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyInput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "amount"
+        ],
+        "title": "StudyAidMonthAmount",
+        "description": "One month's aid (the study grant and housing supplement together); zero removes it."
+      },
+      "StudyAidMonthView": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "earned": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "earned_basis": {
+            "$ref": "#/components/schemas/IncomeBasis"
+          },
+          "earned_fact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "other": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "other_fact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aid": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "aid_fact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aid_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AidStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "given_up": {
+            "type": "boolean",
+            "title": "Given Up"
+          },
+          "counted": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "earned",
+          "earned_basis",
+          "earned_fact",
+          "other",
+          "other_fact",
+          "aid",
+          "aid_fact",
+          "aid_status",
+          "given_up",
+          "counted"
+        ],
+        "title": "StudyAidMonthView",
+        "description": "One payment month. `*_fact` is the fact a value was read from (for an estimated month's\npay, the month it is estimated from); None when none was recorded."
+      },
+      "StudyAidPreviewRequest": {
+        "properties": {
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2099.0,
+                "minimum": 1992.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "expected_earned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "given_up": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Given Up"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StudyAidPreviewRequest",
+        "description": "A what-if: the expected monthly pay for the months estimated, and aid months given up.\nWithout either, the preview is the view."
+      },
+      "StudyAidReason": {
+        "type": "string",
+        "enum": [
+          "no_aid_months",
+          "missing_parameter"
+        ],
+        "title": "StudyAidReason",
+        "description": "Why the year's limit wasn't computed."
+      },
+      "StudyAidResultView": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/StudyAidMonthView"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "aid_months": {
+            "type": "integer",
+            "title": "Aid Months"
+          },
+          "counted_so_far": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projection": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tolerance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headroom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excess": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recovery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "give_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GiveUpView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/StudyAidTraceView"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "months",
+          "aid_months",
+          "counted_so_far",
+          "estimate",
+          "projection",
+          "limit",
+          "tolerance",
+          "headroom",
+          "excess",
+          "recovery",
+          "give_up",
+          "provenance",
+          "trace"
+        ],
+        "title": "StudyAidResultView",
+        "description": "The year at the clock's month. The figures are None exactly when the trace has a reason."
+      },
+      "StudyAidTraceView": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TraceStepView"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/StudyAidAssumption"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyAidReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "month",
+          "rules_version",
+          "steps",
+          "assumptions",
+          "reason"
+        ],
+        "title": "StudyAidTraceView"
+      },
+      "StudyAidView": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "applies": {
+            "type": "boolean",
+            "title": "Applies"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyAidViewReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "return_by": {
+            "type": "string",
+            "format": "date",
+            "title": "Return By"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyAidResultView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "today",
+          "year",
+          "applies",
+          "reason",
+          "return_by",
+          "result"
+        ],
+        "title": "StudyAidView"
+      },
+      "StudyAidViewReason": {
+        "type": "string",
+        "enum": [
+          "not_a_student",
+          "no_aid_months",
+          "missing_parameter"
+        ],
+        "title": "StudyAidViewReason",
+        "description": "Why the view has no limit: the card doesn't apply, or the engine's reason."
       },
       "TextRun": {
         "properties": {

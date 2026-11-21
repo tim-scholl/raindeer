@@ -1,0 +1,21 @@
+# TEST persona, synthetic data only (AGENTS.md rule 5).
+# Iida's study grant months for the demo's fifth account, iida.testi (phase 12, task 12.5, D13;
+# docs/showcase.md). Not part of ../iida.yaml, which the agents' eval seeds as it is: the demo
+# and the phase 12 flow test record these months on top of her seeded file, through the
+# `record_study_aid` command, on the demo clock's day. The study grant and the housing
+# supplement together, as in the extract's two rows (279,38 + 296,00 EUR a month).
+test: true
+persona: iida
+# The demo clock (docs/showcase.md): months up to October are paid, the later ones planned.
+recorded_on: 2026-10-05
+year: 2026
+amount: {cents: 57538, currency: EUR}
+months:
+  - 2026-01-01
+  - 2026-02-01
+  - 2026-03-01
+  - 2026-04-01
+  - 2026-09-01
+  - 2026-10-01
+  - 2026-11-01
+  - 2026-12-01

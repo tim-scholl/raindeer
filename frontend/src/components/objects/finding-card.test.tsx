@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -55,6 +55,10 @@ const english: Record<keyof typeof findings, [string, string]> = {
     "Our calculation differs from the decision: housing allowance",
     "For September 2026, the decision gives €412.00 a month. Our calculation from the decision's own basis gives €0.00 a month. The decision is what applies; our calculation is an estimate.",
   ],
+  income_limit_at_risk: [
+    "Your earnings may pass the study grant limit for 2026",
+    "Counted income for 2026 is projected at €27,400.00, which is €5,036.00 over the limit of €22,364.00. Kela would recover €1,855.60 for 3 months of grant. This is an estimate.",
+  ],
 };
 
 // Every number each Finnish card may show, as literals: its payload's values, formatted.
@@ -67,6 +71,20 @@ const finnishValues: Record<keyof typeof findings, string[]> = {
   agent_proposal: [],
   document_review: ["3 tietoa"],
   calculation_differs: ["syyskuu 2026", "412,00 €", "0,00 €"],
+  // Longer values first: a bare year is removed from the text last.
+  income_limit_at_risk: [
+    "joulukuu 2026",
+    "marraskuu 2026",
+    "lokakuu 2026",
+    "30. huhtikuuta 2027",
+    "27 400,00 €",
+    "5 036,00 €",
+    "22 364,00 €",
+    "1 855,60 €",
+    "3 kuukaudelta",
+    "3 kuukaudesta",
+    "2026",
+  ],
 };
 
 function body(article: HTMLElement) {
@@ -93,6 +111,29 @@ describe("FindingCard", () => {
       if (locale === "fi") expectOnlyValues(article, finnishValues[kind]);
       expect(await violations(container)).toEqual([]);
     });
+
+    it("the income limit finding has no serious axe violation at 1280 and 360 px in both themes", async () => {
+      const { container } = renderIn(
+        locale,
+        <FindingCard finding={findings.income_limit_at_risk} />,
+      );
+      const width = window.innerWidth;
+      try {
+        for (const theme of ["light", "dark"]) {
+          document.documentElement.dataset.theme = theme;
+          for (const size of [1280, 360]) {
+            window.innerWidth = size;
+            await act(async () => {
+              window.dispatchEvent(new Event("resize"));
+            });
+            expect(await violations(container)).toEqual([]);
+          }
+        }
+      } finally {
+        window.innerWidth = width;
+        delete document.documentElement.dataset.theme;
+      }
+    }, 30_000);
   });
 
   it("runs the command each listed action names on the object the view gives", async () => {
@@ -115,6 +156,75 @@ describe("FindingCard", () => {
         .getByRole("link", { name: "Open the decision" })
         .getAttribute("href"),
     ).toBe(`/decisions/${ids.decision}`);
+  });
+
+  it("states what Kela would recover, the months to give up and the return date, and links to Benefits", async () => {
+    renderIn("en", <FindingCard finding={findings.income_limit_at_risk} />);
+    const article = screen.getByRole("article");
+    const text = article.textContent?.replace(/\s+/g, " ");
+    expect(text).toContain(
+      "Give up 3 months to stay within the limit: December 2026 (cancel), November 2026 (cancel), and October 2026 (return).",
+    );
+    expect(text).toContain("Return date: April 30, 2027");
+    expect(
+      within(article)
+        .getByRole("link", { name: "See the study grant on Benefits" })
+        .getAttribute("href"),
+    ).toBe("/benefits?year=2026#study-aid");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Track deadline" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(commands).toEqual([
+      ["track_deadline", { deadline_id: ids.deadline }],
+      ["dismiss_deadline", { deadline_id: ids.deadline }],
+    ]);
+  });
+
+  it("links last year's finding to the Benefits card of that year", () => {
+    const base = findings.income_limit_at_risk;
+    if (base.payload.kind !== "income_limit_at_risk") throw new Error("kind");
+    const payload = { ...base.payload, year: 2025 };
+    renderIn("en", <FindingCard finding={{ ...base, payload }} />);
+    expect(
+      screen
+        .getByRole("link", { name: "See the study grant on Benefits" })
+        .getAttribute("href"),
+    ).toBe("/benefits?year=2025#study-aid");
+  });
+
+  it("words one month to give up in the singular", () => {
+    const base = findings.income_limit_at_risk;
+    if (base.payload.kind !== "income_limit_at_risk") throw new Error("kind");
+    const payload = {
+      ...base.payload,
+      recovered_months: ["2026-12-01"],
+      give_up: base.payload.give_up.slice(0, 1),
+    };
+    renderIn("en", <FindingCard finding={{ ...base, payload }} />);
+    const text = screen.getByRole("article").textContent?.replace(/\s+/g, " ");
+    expect(text).toContain("for one month of grant");
+    expect(text).toContain(
+      "Give up one month to stay within the limit: December 2026 (cancel).",
+    );
+  });
+
+  it("shows the estimate badge and the estimate sentence for an estimated finding", () => {
+    renderIn("en", <FindingCard finding={findings.income_limit_at_risk} />);
+    const article = screen.getByRole("article");
+    expect(body(article)).toMatch(/ This is an estimate\.$/);
+    expect(within(article).getByText("Estimate")).toBeTruthy();
+  });
+
+  it("shows neither for a finding whose figures are all calculated", () => {
+    const base = findings.income_limit_at_risk;
+    if (base.payload.kind !== "income_limit_at_risk") throw new Error("kind");
+    const payload = { ...base.payload, provenance: "calculated" as const };
+    renderIn("en", <FindingCard finding={{ ...base, payload }} />);
+    const article = screen.getByRole("article");
+    expect(body(article)).not.toContain("This is an estimate");
+    expect(within(article).queryByText("Estimate")).toBeNull();
   });
 
   it("states both amounts of a daily decision as daily", () => {

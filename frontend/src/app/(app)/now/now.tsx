@@ -42,6 +42,7 @@ import {
   useStartDisplay,
 } from "./guided-start";
 import { Section } from "./section";
+import { StudyAidNow } from "./study-aid-card";
 
 type S = components["schemas"];
 
@@ -159,6 +160,7 @@ function Dashboard({
         />
       )}
       <Tiles now={now} />
+      <StudyAidNow />
       {now.coming_up.length > 0 && (
         <Section
           title={t("comingUp.title")}

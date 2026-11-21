@@ -42,7 +42,9 @@ work, so make it accurate.
   report it as a question.
 - Run the checks the task names (`Checks:`), at least `just lint` and the tests of the code you
   touched. In a worktree, run only tests that don't need the shared database unless the task
-  says otherwise; the orchestrator runs the full checks after merging.
+  says otherwise; the orchestrator runs the full checks after merging. In a phase with
+  `Run mode: fast`, run exactly the task's `Checks:` instead of `just lint` and the full suite;
+  the orchestrator runs those at checkpoints.
 - After three failed attempts at the same error, stop and report the error, what you tried and
   your two best hypotheses.
 - Don't commit, push, rebase or switch branches, unless the orchestrator started you in your

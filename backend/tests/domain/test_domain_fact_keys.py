@@ -116,11 +116,20 @@ def test_provenance_kinds() -> None:
     }
 
 
-def test_income_keys_are_periodic_and_only_they() -> None:
+def test_income_keys_and_the_study_aid_are_periodic_and_only_they() -> None:
     periodic = {spec.key for spec in FACT_KEYS.values() if spec.periodic}
     income = {spec.key for spec in FACT_KEYS.values() if spec.category is FactCategory.INCOME}
-    assert periodic == income
-    assert periodic == {"income.earned_monthly_gross", "income.other_monthly"}
+    # The study aid of a month (phase 12, D9): EUR a month, one fact per month.
+    assert periodic == income | {"benefits.study_aid_monthly"}
+    assert income == {"income.earned_monthly_gross", "income.other_monthly"}
+
+
+def test_the_study_aid_is_money_a_month() -> None:
+    spec = fact_key("benefits.study_aid_monthly")
+    assert spec.category is FactCategory.BENEFITS
+    assert spec.value_type is FactValueType.MONEY
+    assert spec.unit is Unit.EUR_PER_MONTH
+    assert fact_month("benefits.study_aid_monthly", date(2026, 9, 1)) == date(2026, 9, 1)
 
 
 def test_fact_month_is_the_first_day_for_periodic_keys() -> None:

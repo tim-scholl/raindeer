@@ -64,7 +64,8 @@
       "month_before_supported_period": "Tämä kuukausi on ennen aikaa, jonka säännöt kattavat, joten summaa ei lasketa.",
       "missing_fact": "Laskelma tarvitsee tiedon, jota kansiossasi ei vielä ole, joten summaa ei lasketa.",
       "missing_parameter": "Tälle kuukaudelle ei ole säännön arvoja, joten summaa ei lasketa.",
-      "yleistuki_not_applicable": "Tämä arvio kattaa yleistuen vain henkilölle, joka saa sitä, on työtön tai tekee osa-aikatyötä. Kuvattu tilanne ei ole mikään näistä, joten arvio näkyy nollana."
+      "yleistuki_not_applicable": "Tämä arvio kattaa yleistuen vain henkilölle, joka saa sitä, on työtön tai tekee osa-aikatyötä. Kuvattu tilanne ei ole mikään näistä, joten arvio näkyy nollana.",
+      "no_aid_months": "Tältä vuodelta ei ole kirjattu yhtään kuukautta, jolta saat opintotukea, joten tulorajaa ei lasketa."
     },
     "assumption": {
       "electricity_paid_separately": "Oletamme, että maksat sähkön erikseen eikä se kuulu vuokraasi.",
@@ -84,7 +85,11 @@
       "gross_as_net": "Meillä ei ole palkkalaskelmaa veron arvioimiseen, joten bruttotulo lasketaan nettotuloksi.",
       "rent_above_norm": "Vuokrasi on kunnan kohtuullisen asumismenon rajaa suurempi. Vuokra lasketaan kokonaan, kuten Kelan laskurissa, ja Kelan päätöksessä ylittävä osa voidaan käsitellä toisin.",
       "parameters_assumed_unchanged": "Osa säännön arvoista tunnetaan vain tiettyyn päivään asti. Myöhemmille kuukausille oletamme niiden pysyvän samoina.",
-      "full_time_work_adjusted": "Laskelmassa ei oteta kantaa siihen, päättyykö yleistuki kokoaikatyöhön. Ansioiden vähennys tehdään kuten osa-aikatyössä."
+      "full_time_work_adjusted": "Laskelmassa ei oteta kantaa siihen, päättyykö yleistuki kokoaikatyöhön. Ansioiden vähennys tehdään kuten osa-aikatyössä.",
+      "earned_income_estimated": "Kuukaudet, joilta tuloa ei ole vielä kirjattu, lasketaan viimeksi kirjatun kuukauden palkalla tai kokeilemallasi palkalla.",
+      "missing_earned_income_counted_as_none": "Mennyt kuukausi, jolta palkkaa ei ole kirjattu, lasketaan ilman palkkaa.",
+      "no_income_from_abroad": "Ulkomaan tuloja ei lisätä, vaikka Kela lisää ne.",
+      "studies_all_year": "Opintojen alkamis- tai päättymisvuoden erityissääntöjä ei sovelleta."
     },
     "fact": {
       "household_adults": "Taloutesi aikuisten määrä",
@@ -134,7 +139,20 @@
       "toimeentulotuki_expenses": "Huomioitavat menot",
       "toimeentulotuki_net_income": "Nettotulo",
       "toimeentulotuki_income": "Huomioitavat tulot",
-      "toimeentulotuki_amount": "Arvio kuukauden toimeentulotuesta"
+      "toimeentulotuki_amount": "Arvio kuukauden toimeentulotuesta",
+      "study_aid_aid_months": "Tukikuukaudet",
+      "study_aid_limit": "Vuoden tuloraja",
+      "study_aid_counted_so_far": "Huomioon otetut tulot tähän mennessä",
+      "study_aid_estimate": "Arvioitu palkka kuukausille, joilta tuloa ei ole vielä kirjattu",
+      "study_aid_projection": "Koko vuoden huomioon otettavat tulot",
+      "study_aid_headroom": "Ansaintavaraa jäljellä",
+      "study_aid_excess": "Tulorajan ylittävät tulot",
+      "study_aid_months_recovered": "Kuukaudet, jotka Kela perisi takaisin",
+      "study_aid_recovered_aid": "Näiden kuukausien tuki",
+      "study_aid_surcharge": "Tuen korotus",
+      "study_aid_recovery_total": "Kela perisi takaisin yhteensä",
+      "study_aid_months_to_give_up": "Vähiten kuukausia, joista luovutaan",
+      "study_aid_limit_after": "Tuloraja luopumisen jälkeen"
     },
     "input": {
       "adults": "Talouden aikuiset",
@@ -172,7 +190,19 @@
       "income_applicant_other": "Muut tulosi",
       "income_other_members_wages": "Muiden talouden jäsenten ansiotulot",
       "income_other_members_yleistuki": "Muiden talouden jäsenten yleistuki",
-      "income_other_members_other": "Muiden talouden jäsenten muut tulot"
+      "income_other_members_other": "Muiden talouden jäsenten muut tulot",
+      "aid_month": "Tuki, {month}",
+      "counted_month": "Huomioitu tulo, {month}",
+      "aid_months": "Tukikuukaudet",
+      "counted_so_far": "Huomioon otetut tulot tähän mennessä",
+      "limit": "Tuloraja",
+      "projection": "Vuoden huomioon otettavat tulot",
+      "excess": "Rajan ylitys",
+      "recovered_aid": "Takaisin perittävä tuki",
+      "surcharge": "Korotus",
+      "months_to_give_up": "Kuukaudet, joista luovutaan",
+      "expected_earned": "Kokeilemasi palkka",
+      "income_earned_monthly_gross": "Viimeksi kirjatun kuukauden palkka"
     },
     "parameter": {
       "housing_allowance_support_rate": "Menoista tukena maksettava osuus",
@@ -200,7 +230,95 @@
       "yleistuki_days_per_month": "Kuukaudessa lasketut päivät",
       "yleistuki_earned_income_rate": "Ansioista vähennettävä osuus",
       "yleistuki_means_test_limit": "Sallittu muu tulo kuukaudessa",
-      "yleistuki_means_test_rate": "Rajan ylittävästä muusta tulosta vähennettävä osuus"
+      "yleistuki_means_test_rate": "Rajan ylittävästä muusta tulosta vähennettävä osuus",
+      "study_aid_aid_month_limit": "Tuloraja kuukaudelta, jolta saa tukea",
+      "study_aid_other_month_limit": "Tuloraja kuukaudelta ilman tukea",
+      "study_aid_limit_tolerance": "Sallittu ylitys tulorajasta",
+      "study_aid_recovery_surcharge": "Takaisin perittävän tuen korotus"
+    }
+  },
+  "studyAid": {
+    "year": "Kalenterivuosi {year}",
+    "title": "Opintotuen tuloraja",
+    "intro": "Kela perii opintorahaa takaisin, jos tulosi kalenterivuonna ylittävät rajan niiltä kuukausilta, joilta olet saanut tukea. Luvut noudattavat Kelan julkaisemia sääntöjä, ja ne laskee sääntömoottori, ei tekoäly.",
+    "status": {
+      "within": "Rajan sisällä",
+      "atRisk": "Voi ylittää rajan",
+      "none": "Ei laskettu"
+    },
+    "noAid": "Vuodelle {year} ei ole kirjattu yhtään kuukautta, jolta saat opintotukea. Lisää kuukaudet alla, niin näet, kuinka paljon voit vielä ansaita.",
+    "missingParameter": "Meillä ei ole Kelan tulorajaa vuodelle {year}, joten mitään ei lasketa. Voit silti kirjata tukikuukautesi alla.",
+    "bar": {
+      "label": "Huomioon otettuja tuloja tähän mennessä {counted}, arvio koko vuodelle {projection}, tuloraja {limit}",
+      "counted": "Tähän mennessä",
+      "projected": "Arvio koko vuodelle",
+      "limit": "Tuloraja"
+    },
+    "tiles": {
+      "counted": "Huomioon otetut tulot tähän mennessä",
+      "limit": "Tuloraja ({count, plural, one {# tukikuukausi} other {# tukikuukautta}})",
+      "headroom": "Ansaintavaraa jäljellä, sallittu pieni ylitys mukaan lukien",
+      "projection": "Vuoden {year} huomioon otettavat tulot, arvio"
+    },
+    "estimate": "Kuukaudet, joilta tuloa ei ole vielä kirjattu, lasketaan summalla {pay}, joka on viimeksi kirjatun kuukautesi palkka. Voit muuttaa sitä alla olevassa Entä jos -osiossa.",
+    "verdict": {
+      "recover": "Kela perisi takaisin {amount} {count, plural, one {yhdeltä kuukaudelta} other {# kuukaudelta}}.",
+      "safe": "Mitään ei perittäisi takaisin: huomioon otettavat tulot pysyvät tulorajan sisällä, Kelan sallima pieni ylitys mukaan lukien.",
+      "giveUp": "Välttääksesi tämän {count, plural, one {luovu yhdestä kuukaudesta} other {luovu # kuukaudesta}}.",
+      "cancel": "Peruuta {months}, joita ei ole vielä maksettu.",
+      "return": "Palauta {months}, jotka on jo maksettu, viimeistään <date></date>."
+    },
+    "table": {
+      "caption": "Opintotuki ja tulot kuukausittain, {year}",
+      "month": "Kuukausi",
+      "aid": "Tuki",
+      "earned": "Ansiotulot",
+      "other": "Muut tulot",
+      "counted": "Huomioitu",
+      "status": {
+        "paid": "Maksettu",
+        "planned": "Suunniteltu"
+      },
+      "noAid": "Ei tukea",
+      "notRecorded": "Ei kirjattu, lasketaan nollana",
+      "givenUp": "Luovuttu"
+    },
+    "trace": "Näin vuoden {year} tuloraja laskettiin",
+    "notModelled": "Ei mukana: ulkomaan tulot, opintojen alkamis- tai päättymisvuoden erityissäännöt sekä kuukaudet, joilta on vain opintolaina.",
+    "edit": "Muokkaa tukikuukausia",
+    "saved": "Kuukaudet on tallennettu.",
+    "editor": {
+      "title": "Tukikuukaudet vuonna {year}",
+      "intro": "Anna opintorahasi ja asumislisäsi yhteensä kuukausittain, kuten Kelan päätöksessä. Kuukausi, jota et valitse, lasketaan kuukaudeksi ilman tukea.",
+      "copyLabel": "Sama summa jokaiselle kuukaudelle",
+      "copy": "Käytä jokaiselle kuukaudelle",
+      "amount": "Summa kuukaudelle {month}, euroina",
+      "invalid": "Anna kuukaudelle {month} nollaa suurempi summa tai poista kuukauden valinta.",
+      "save": "Tallenna kuukaudet",
+      "saving": "Tallennetaan…",
+      "cancel": "Peruuta"
+    },
+    "whatIf": {
+      "title": "Entä jos",
+      "intro": "Kokeile toista palkkaa kuukausille, joilta tuloa ei ole vielä kirjattu, tai luovu tukikuukausista. Mitään ei tallenneta.",
+      "payLabel": "Odotettu kuukausipalkka kuukausille, joilta tuloa ei ole vielä kirjattu",
+      "payEstimated": "Arvio tiedoistasi: {pay}",
+      "pay": "Kokeiltu palkka: {pay}",
+      "giveUpLegend": "Tukikuukaudet, joista luovut",
+      "option": "{month}, {amount} ({status, select, paid {maksettu} other {suunniteltu}})",
+      "suggested": "Kokeile ehdotettuja kuukausia",
+      "reset": "Aloita alusta",
+      "calculating": "Lasketaan…",
+      "refused": "Näitä valintoja ei voi laskea. Muuta palkkaa tai kuukausia.",
+      "noResult": "Näillä valinnoilla tulorajaa ei voi laskea.",
+      "caption": "Opintotuen tuloraja vuonna {year}, nyt ja muutostesi kanssa",
+      "before": "Nyt",
+      "after": "Muutostesi kanssa",
+      "counted": "Vuoden {year} huomioon otettavat tulot",
+      "limit": "Tuloraja",
+      "excess": "Rajan ylitys",
+      "recovery": "Kela perisi takaisin",
+      "nothing": "Ei mitään"
     }
   }
 }

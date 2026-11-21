@@ -15,8 +15,11 @@ from raindeer.domain.findings import (
     CalculationDiffersPayload,
     DeadlineFoundPayload,
     DocumentReviewPayload,
+    IncomeLimitAtRiskPayload,
     PossibleEntitlementPayload,
     Severity,
+    StudyAidGiveUpAction,
+    StudyAidGiveUpMonth,
 )
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import BenefitCode, DocumentType, NotificationChannel
@@ -170,6 +173,67 @@ async def test_a_reviewed_decision_leaves_a_card_with_its_deadline_and_assumptio
     (entry,) = body["coming_up"]
     assert entry["id"] == payload["deadline"]["id"]
     assert entry["assumptions"] == ["letter_period_only"]
+
+
+def _at_risk(deadline_id: UUID) -> IncomeLimitAtRiskPayload:
+    return IncomeLimitAtRiskPayload(
+        year=2026,
+        counted_total=Money(cents=1_800_000),
+        limit=Money(cents=1_341_600),
+        excess=Money(cents=458_400),
+        recovered_months=(date(2026, 12, 1),),
+        recovery_total=Money(cents=10_750),
+        give_up=(
+            StudyAidGiveUpMonth(
+                month=date(2026, 12, 1), aid=Money(cents=10_000), action=StudyAidGiveUpAction.CANCEL
+            ),
+        ),
+        return_by=date(2027, 4, 30),
+        deadline=ObjectRef(type=ObjectType.DEADLINE, id=deadline_id),
+        rules_version="2026-11-21",
+    )
+
+
+async def test_an_income_limit_card_tracks_or_dismisses_its_return_deadline(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    deadline = await seed.deadline(DeadlineStatus.PROPOSED, due_date=date(2027, 4, 30))
+    ref = ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)
+    await seed.finding(_at_risk(deadline.id), severity=Severity.ATTENTION, related_objects=(ref,))
+
+    (card,) = (await get())["findings"]
+
+    assert card["kind"] == "income_limit_at_risk"
+    assert card["payload"]["excess"] == {"cents": 458_400, "currency": "EUR"}
+    assert card["payload"]["return_by"] == "2027-04-30"
+    assert card["payload"]["give_up"][0]["action"] == "cancel"
+    assert card["actions"] == ["track_deadline", "dismiss_deadline"]
+    assert card["actions_on"] == {"type": "deadline", "id": str(deadline.id)}
+
+    # Tracking the deadline answers the card, as for a deadline found.
+    result = await client.post(
+        "/v1/commands/track_deadline",
+        json={"deadline_id": str(deadline.id)},
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert result.status_code == 200
+    body = await get()
+    assert body["findings"] == []
+    assert [e["id"] for e in body["coming_up"]] == [str(deadline.id)]
+
+
+async def test_an_income_limit_card_without_a_proposed_deadline_is_cleared_as_a_finding(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed, get = await _now(services, sign_in, client)
+    deadline = await seed.deadline(DeadlineStatus.TRACKED)
+    finding = await seed.finding(_at_risk(deadline.id))
+
+    (card,) = (await get())["findings"]
+
+    assert card["actions"] == ["accept_finding", "dismiss_finding"]
+    assert card["actions_on"] == {"type": "finding", "id": str(finding.id)}
 
 
 @pytest.mark.parametrize("status", [DeadlineStatus.TRACKED, DeadlineStatus.DISMISSED, None])

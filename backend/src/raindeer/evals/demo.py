@@ -9,7 +9,8 @@ then fetches the public pages once so the first click doesn't wait for Next to c
 empty case file. An absent case file is no error: the API registers the subject on first sight,
 and the command deletes it again. Then the other demo users' files are seeded again through the
 commands (task 9.8), as `seed` does before the demo starts: `eero.testi` with Aleksi's file after
-months of use, `anna.testi` with Jari's, who receives social assistance.
+months of use, `anna.testi` with Jari's, who receives social assistance, `iida.testi` with Iida's
+file and her months of study grant (task 12.5).
 """
 
 import argparse
@@ -49,6 +50,8 @@ class SeededUser:
     username: str
     late: bool = False
     locale: Locale | None = None
+    # Also the persona's study grant months (task 12.5).
+    study_aid: bool = False
 
 
 SEEDED_USERS: Final = (
@@ -56,6 +59,8 @@ SEEDED_USERS: Final = (
     SeededUser(persona="aleksi", username="eero.testi@example.com", late=True),
     # Social assistance paid, which Aleksi's documents can't show; in the demo's language.
     SeededUser(persona="jari", username="anna.testi@example.com", locale=Locale.EN),
+    # A student whose study grant income limit is at risk (phase 12, D13); in the demo's language.
+    SeededUser(persona="iida", username="iida.testi@example.com", locale=Locale.EN, study_aid=True),
 )
 # Procrastinate's workers write a heartbeat every 10 seconds by default.
 HEARTBEAT_WITHIN: Final = timedelta(seconds=30)
@@ -190,7 +195,15 @@ def reset(username: str) -> None:
 
 
 def seed_user(user: SeededUser) -> None:
-    asyncio.run(seed_dev(user.persona, user.username, late=user.late, locale=user.locale))
+    asyncio.run(
+        seed_dev(
+            user.persona,
+            user.username,
+            late=user.late,
+            locale=user.locale,
+            study_aid=user.study_aid,
+        )
+    )
 
 
 def seed_users(seed: Callable[[SeededUser], None] = seed_user) -> None:

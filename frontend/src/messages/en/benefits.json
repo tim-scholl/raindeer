@@ -64,7 +64,8 @@
       "month_before_supported_period": "This month is before the period our rules cover, so no amount is calculated.",
       "missing_fact": "Something this calculation needs isn't in your file yet, so no amount is calculated.",
       "missing_parameter": "We don't have the rule values for this month, so no amount is calculated.",
-      "yleistuki_not_applicable": "This estimate covers general support only for someone who receives it, is unemployed or works part time. The situation described is none of these, so it shows as zero."
+      "yleistuki_not_applicable": "This estimate covers general support only for someone who receives it, is unemployed or works part time. The situation described is none of these, so it shows as zero.",
+      "no_aid_months": "No month with study grant is recorded for this year, so no limit is calculated."
     },
     "assumption": {
       "electricity_paid_separately": "We assume your electricity is paid separately and is not part of your rent.",
@@ -84,7 +85,11 @@
       "gross_as_net": "We have no payslip to estimate tax from, so gross income is counted as net income.",
       "rent_above_norm": "Your rent is above the municipality's limit for reasonable housing costs. The full rent is counted, as in Kela's calculator, and Kela's decision may treat the excess differently.",
       "parameters_assumed_unchanged": "Some rule values are only known up to a certain date. For later months we assume they stay the same.",
-      "full_time_work_adjusted": "Whether full-time work ends general support is not modelled. The reduction for earnings is applied as for part-time work."
+      "full_time_work_adjusted": "Whether full-time work ends general support is not modelled. The reduction for earnings is applied as for part-time work.",
+      "earned_income_estimated": "Months that aren't recorded yet are counted at the pay of your latest recorded month, or at the pay you try.",
+      "missing_earned_income_counted_as_none": "A past month without a recorded pay is counted as having none.",
+      "no_income_from_abroad": "Income from abroad is not added, though Kela adds it.",
+      "studies_all_year": "The special rules for the year your studies start or end are not applied."
     },
     "fact": {
       "household_adults": "The number of adults in your household",
@@ -134,7 +139,20 @@
       "toimeentulotuki_expenses": "Expenses counted",
       "toimeentulotuki_net_income": "Net income",
       "toimeentulotuki_income": "Income counted",
-      "toimeentulotuki_amount": "Social assistance estimate for the month"
+      "toimeentulotuki_amount": "Social assistance estimate for the month",
+      "study_aid_aid_months": "Months with study grant",
+      "study_aid_limit": "Income limit for the year",
+      "study_aid_counted_so_far": "Income counted so far",
+      "study_aid_estimate": "Pay estimated for the months not yet recorded",
+      "study_aid_projection": "Income counted for the whole year",
+      "study_aid_headroom": "Room left to earn",
+      "study_aid_excess": "Income over the limit",
+      "study_aid_months_recovered": "Months Kela would recover",
+      "study_aid_recovered_aid": "Grant for those months",
+      "study_aid_surcharge": "Surcharge on the grant",
+      "study_aid_recovery_total": "Kela would recover in total",
+      "study_aid_months_to_give_up": "Fewest months to give up",
+      "study_aid_limit_after": "Limit after giving them up"
     },
     "input": {
       "adults": "Adults in the household",
@@ -172,7 +190,19 @@
       "income_applicant_other": "Your other income",
       "income_other_members_wages": "Earned income of others in the household",
       "income_other_members_yleistuki": "General support of others in the household",
-      "income_other_members_other": "Other income of others in the household"
+      "income_other_members_other": "Other income of others in the household",
+      "aid_month": "Grant, {month}",
+      "counted_month": "Income counted, {month}",
+      "aid_months": "Months with study grant",
+      "counted_so_far": "Income counted so far",
+      "limit": "Limit",
+      "projection": "Income counted for the year",
+      "excess": "Over the limit",
+      "recovered_aid": "Grant to recover",
+      "surcharge": "Surcharge",
+      "months_to_give_up": "Months to give up",
+      "expected_earned": "Pay you try",
+      "income_earned_monthly_gross": "Pay of your latest recorded month"
     },
     "parameter": {
       "housing_allowance_support_rate": "Share of the costs paid as allowance",
@@ -200,7 +230,95 @@
       "yleistuki_days_per_month": "Days counted in a month",
       "yleistuki_earned_income_rate": "Share of earnings that is deducted",
       "yleistuki_means_test_limit": "Other income allowed a month",
-      "yleistuki_means_test_rate": "Share of other income above the limit that is deducted"
+      "yleistuki_means_test_rate": "Share of other income above the limit that is deducted",
+      "study_aid_aid_month_limit": "Limit for each month with aid",
+      "study_aid_other_month_limit": "Limit for each month without aid",
+      "study_aid_limit_tolerance": "Tolerance above the limit",
+      "study_aid_recovery_surcharge": "Surcharge on recovered grant"
+    }
+  },
+  "studyAid": {
+    "year": "Calendar year {year}",
+    "title": "Study grant income limit",
+    "intro": "Kela recovers study grant if your income in a calendar year passes the limit for the months you received aid. These figures follow Kela's published rules and are worked out by the rules, not by an AI.",
+    "status": {
+      "within": "Within the limit",
+      "atRisk": "May pass the limit",
+      "none": "Not calculated"
+    },
+    "noAid": "No months with study grant are recorded for {year}. Add them below to see how much you can still earn.",
+    "missingParameter": "We don't have Kela's limit for {year}, so nothing is calculated. You can still record your months of aid below.",
+    "bar": {
+      "label": "Income counted so far {counted}, projected {projection} for the year, against a limit of {limit}",
+      "counted": "Counted so far",
+      "projected": "Projected for the year",
+      "limit": "Limit"
+    },
+    "tiles": {
+      "counted": "Income counted so far",
+      "limit": "Limit for {count, plural, one {# month of aid} other {# months of aid}}",
+      "headroom": "Room left to earn, tolerance included",
+      "projection": "Income counted for {year}, projected"
+    },
+    "estimate": "Months that aren't recorded yet are counted at {pay}, the pay of your latest recorded month. Change it in the What if section below.",
+    "verdict": {
+      "recover": "Kela would recover {amount} for {count, plural, one {one month} other {# months}} of grant.",
+      "safe": "Nothing would be recovered: the income counted stays within the limit, including Kela's tolerance.",
+      "giveUp": "To avoid it, {count, plural, one {give up one month} other {give up # months}}.",
+      "cancel": "Cancel {months}, which aren't paid yet.",
+      "return": "Return {months}, already paid, by <date></date>."
+    },
+    "table": {
+      "caption": "Study grant and income by month, {year}",
+      "month": "Month",
+      "aid": "Grant",
+      "earned": "Earned income",
+      "other": "Other income",
+      "counted": "Counted",
+      "status": {
+        "paid": "Paid",
+        "planned": "Planned"
+      },
+      "noAid": "No aid",
+      "notRecorded": "Not recorded, counted as none",
+      "givenUp": "Given up"
+    },
+    "trace": "How the limit for {year} was calculated",
+    "notModelled": "Not included: income from abroad, the special rules for the year your studies start or end, and months with only a student loan.",
+    "edit": "Edit the months with study grant",
+    "saved": "The months are saved.",
+    "editor": {
+      "title": "Months with study grant in {year}",
+      "intro": "Enter your study grant and housing supplement together, per month, as in Kela's decision. A month you leave unchecked counts as a month without aid.",
+      "copyLabel": "One amount for every month",
+      "copy": "Use for every month",
+      "amount": "Amount for {month}, in euros",
+      "invalid": "Enter an amount above zero for {month}, or uncheck the month.",
+      "save": "Save the months",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "whatIf": {
+      "title": "What if",
+      "intro": "Try another pay for the months not yet recorded, or give up months of grant. Nothing is saved.",
+      "payLabel": "Expected monthly pay for the months not yet recorded",
+      "payEstimated": "Estimate from your file: {pay}",
+      "pay": "Pay tried: {pay}",
+      "giveUpLegend": "Months of grant to give up",
+      "option": "{month}, {amount} ({status, select, paid {paid} other {planned}})",
+      "suggested": "Try the suggested months",
+      "reset": "Start over",
+      "calculating": "Calculating…",
+      "refused": "These choices can't be calculated. Change the pay or the months.",
+      "noResult": "With these choices no limit can be calculated.",
+      "caption": "Study grant income limit for {year}, now and with your changes",
+      "before": "Now",
+      "after": "With your changes",
+      "counted": "Income counted for {year}",
+      "limit": "Limit",
+      "excess": "Over the limit",
+      "recovery": "Kela would recover",
+      "nothing": "Nothing"
     }
   }
 }

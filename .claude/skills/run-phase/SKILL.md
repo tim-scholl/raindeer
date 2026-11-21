@@ -83,6 +83,23 @@ that you're starting. Don't wait for an answer unless something is unclear.
    "Needs owner review", "Owner actions needed" or "Later". Commit it with the task.
 10. Tell the owner one line: task done, commit, anything notable. Then continue without waiting.
 
+### Fast mode (the phase file says `Run mode: fast`)
+
+For phases the owner wants done quickly (owner, 2026-11-21). Steps 1–4, 7, 8 and 10 stay; these
+replace steps 5, 6 and 9:
+
+- 5'. Checks per task: only the task's `Checks:` (its own tests, Ruff and mypy on what it
+  touched, the frontend's typecheck, lint and the Vitest files it touched), run by the
+  implementer and confirmed by you from its report; rerun them yourself only if the report is
+  unclear. The full `just lint test` (through `test-runner`) runs at each `Checkpoint:` the phase
+  file names and at the phase end. A red checkpoint: give each failure to an implementer on the
+  model of the task that owns the failing file, rerun only the failing tests until green, then
+  the full suite once more.
+- 6'. Review at each checkpoint, on the diff since the previous checkpoint, against those tasks'
+  criteria; and per task only for a task marked `Review: own` (engines, legal values). Blocking
+  findings go back to an implementer, then that task's checks and a review of the fix only.
+- 9'. `STATUS.md` at checkpoints and the phase end, not per task. Task Notes at most five lines.
+
 ## 3. Decisions during the run
 
 Every decision you or an implementer takes on the owner's behalf goes in the phase file's

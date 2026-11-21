@@ -6,6 +6,8 @@ after they commit (`request_recomputation` in `_facts`); the worker job runs
 see it, and writing the benefit rows.
 """
 
+from collections.abc import Iterable
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -20,13 +22,17 @@ from raindeer.db.repositories import (
     ExtractionRepository,
     FactRepository,
 )
+from raindeer.domain.corpus import ServedParameter
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import BenefitCode, DocumentType
 from raindeer.domain.models import Benefit, Document
 from raindeer.domain.refs import ObjectType, ResultRef
 from raindeer.domain.statuses import DocumentStatus, FactStatus
+from raindeer.domain.values import CodeValue
+from raindeer.engines.deadlines.rules import STUDY_AID_RETURN, fixed_due_date
+from raindeer.engines.rules import study_aid
 from raindeer.engines.rules.assess import Assessment, StoredAssessment
-from raindeer.engines.rules.case_inputs import CaseFile, withholding_rate
+from raindeer.engines.rules.case_inputs import CaseFile, valid_fact, withholding_rate
 from raindeer.engines.rules.inputs import InputValue
 from raindeer.security.crypto import FieldCipher
 
@@ -120,6 +126,33 @@ def _new_benefit(ctx: CommandContext, code: BenefitCode, values: dict[str, objec
             **values,
         }
     )
+
+
+def is_student(case: CaseFile, today: date) -> bool:
+    """The confirmed main situation is `student`; the study aid's views and finding apply only
+    then (ADR-0034, phase 12 D9)."""
+    fact = valid_fact(case, "situation.main", today.replace(day=1))
+    return fact is not None and fact.value == CodeValue(value="student")
+
+
+def study_aid_years(today: date) -> tuple[int, ...]:
+    """The calendar years the study aid concerns on `today`: this year, and last year until its
+    return date (30 April) has passed, since last year's aid can still be returned."""
+    last = today.year - 1
+    if today <= fixed_due_date(STUDY_AID_RETURN, last):
+        return (last, today.year)
+    return (today.year,)
+
+
+def study_aid_result(
+    case: CaseFile,
+    served: Iterable[ServedParameter],
+    today: date,
+    year: int,
+    override: study_aid.StudyAidOverride | None = None,
+) -> study_aid.StudyAidResult:
+    """The year's income limit at `today`'s month over the case file's confirmed facts."""
+    return study_aid.compute(year, today.replace(day=1), case.facts, served, override=override)
 
 
 def recompute_lock(user_id: UUID) -> str:

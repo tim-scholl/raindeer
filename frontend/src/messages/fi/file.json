@@ -51,7 +51,8 @@
     "benefits": {
       "receives_yleistuki": "Saa yleistukea",
       "receives_housing_allowance": "Saa asumistukea",
-      "receives_toimeentulotuki": "Saa toimeentulotukea"
+      "receives_toimeentulotuki": "Saa toimeentulotukea",
+      "study_aid_monthly": "Opintoraha ja asumislisä"
     }
   }
 }

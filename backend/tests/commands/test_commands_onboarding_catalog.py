@@ -15,11 +15,13 @@ SPEC_PATH = Path(__file__).resolve().parents[3] / "docs" / "catalog" / "onboardi
 SECTIONS = ["household", "housing", "situation", "benefits", "expenses"]
 QUESTION_FIELDS = {"id", "fact_key", "required", "show_if", "text_en", "help_en"}
 # Registered keys the interview doesn't ask for: the task's five sections have none for income,
-# and the other adults' income is set by a household change scenario (ADR-0029).
+# and the other adults' income is set by a household change scenario (ADR-0029); the study aid's
+# months are entered on the Benefits card (phase 12, D9).
 NOT_ASKED = {
     "income.earned_monthly_gross",
     "income.other_monthly",
     "household.others_income_monthly_gross",
+    "benefits.study_aid_monthly",
 }
 
 

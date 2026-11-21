@@ -85,7 +85,23 @@
     "traceFirst": "Summa muuttuu ensimmäisen kerran kuukautena {month}.",
     "traceSame": "Laskennan lähtötiedot muuttuvat ensimmäisen kerran kuukautena {month}. Summa pysyy samana.",
     "traceWithout": "Miten tämä laskettiin ilman muutosta",
-    "traceWith": "Miten tämä laskettiin muutoksen kanssa"
+    "traceWith": "Miten tämä laskettiin muutoksen kanssa",
+    "student": {
+      "title": "Opintotuen tuloraja",
+      "intro": "Tämän muutoksen palkka, {pay}, huomioidaan jokaiselta vuoden {year} kuukaudelta, jolta tuloa ei ole vielä kirjattu:",
+      "caption": "Opintotuen tuloraja vuonna {year}, ilman muutosta ja muutoksen kanssa",
+      "counted": "Vuoden {year} huomioon otettavat tulot",
+      "limit": "Tuloraja",
+      "excess": "Rajan ylitys",
+      "recovery": "Kela perisi takaisin",
+      "nothing": "Ei mitään",
+      "recover": "Kela perisi takaisin {amount} {count, plural, one {yhdeltä kuukaudelta} other {# kuukaudelta}}.",
+      "safe": "Mitään ei perittäisi takaisin: huomioon otettavat tulot pysyvät tulorajan sisällä, Kelan sallima pieni ylitys mukaan lukien.",
+      "giveUp": "Välttääksesi tämän {count, plural, one {luovu yhdestä kuukaudesta} other {luovu # kuukaudesta}}: {months}.",
+      "month": "{month} ({action, select, cancel {peruuta} other {palauta}})",
+      "varies": "Palkka vaihtelee tässä muutoksessa kuukausittain, joten sitä ei voi syöttää tuloraja-arvioon yhtenä summana. Kokeile eri summia Etuudet-sivulla.",
+      "link": "Avaa opintotuki Etuudet-sivulla"
+    }
   },
   "changes": {
     "title": "Mikä muuttuu",

@@ -64,7 +64,8 @@
       "month_before_supported_period": "Den här månaden ligger före den period som reglerna täcker, så inget belopp räknas ut.",
       "missing_fact": "Beräkningen behöver en uppgift som ännu inte finns i din akt, så inget belopp räknas ut.",
       "missing_parameter": "Vi har inga regelvärden för den här månaden, så inget belopp räknas ut.",
-      "yleistuki_not_applicable": "Den här uppskattningen gäller allmänt stöd bara för den som får det, är arbetslös eller deltidsarbetar. Den beskrivna situationen är ingen av dessa, så uppskattningen visas som noll."
+      "yleistuki_not_applicable": "Den här uppskattningen gäller allmänt stöd bara för den som får det, är arbetslös eller deltidsarbetar. Den beskrivna situationen är ingen av dessa, så uppskattningen visas som noll.",
+      "no_aid_months": "Inga månader med studiestöd är registrerade för det här året, så ingen gräns räknas ut."
     },
     "assumption": {
       "electricity_paid_separately": "Vi antar att du betalar elen separat och att den inte ingår i hyran.",
@@ -84,7 +85,11 @@
       "gross_as_net": "Vi har ingen lönespecifikation att uppskatta skatten utifrån, så bruttoinkomsten räknas som nettoinkomst.",
       "rent_above_norm": "Din hyra är högre än kommunens gräns för skäliga boendeutgifter. Hela hyran räknas, som i FPA:s kalkylator, och FPA:s beslut kan behandla överskottet annorlunda.",
       "parameters_assumed_unchanged": "En del regelvärden är bara kända fram till ett visst datum. För senare månader antar vi att de förblir desamma.",
-      "full_time_work_adjusted": "Beräkningen tar inte ställning till om heltidsarbete avslutar det allmänna stödet. Avdraget för inkomster tillämpas som vid deltidsarbete."
+      "full_time_work_adjusted": "Beräkningen tar inte ställning till om heltidsarbete avslutar det allmänna stödet. Avdraget för inkomster tillämpas som vid deltidsarbete.",
+      "earned_income_estimated": "Månader som ännu inte är registrerade räknas med lönen för den senast registrerade månaden eller med lönen du prövar.",
+      "missing_earned_income_counted_as_none": "En månad som gått utan registrerad lön räknas som utan lön.",
+      "no_income_from_abroad": "Inkomst från utlandet läggs inte till, trots att FPA lägger till den.",
+      "studies_all_year": "Specialreglerna för året då studierna börjar eller slutar tillämpas inte."
     },
     "fact": {
       "household_adults": "Antalet vuxna i ditt hushåll",
@@ -134,7 +139,20 @@
       "toimeentulotuki_expenses": "Utgifter som räknas med",
       "toimeentulotuki_net_income": "Nettoinkomst",
       "toimeentulotuki_income": "Inkomster som räknas med",
-      "toimeentulotuki_amount": "Uppskattning av månadens utkomststöd"
+      "toimeentulotuki_amount": "Uppskattning av månadens utkomststöd",
+      "study_aid_aid_months": "Månader med studiestöd",
+      "study_aid_limit": "Årets inkomstgräns",
+      "study_aid_counted_so_far": "Inkomst som räknats hittills",
+      "study_aid_estimate": "Uppskattad lön för månader som ännu inte är registrerade",
+      "study_aid_projection": "Inkomst som räknas för hela året",
+      "study_aid_headroom": "Utrymme kvar att tjäna",
+      "study_aid_excess": "Inkomst över gränsen",
+      "study_aid_months_recovered": "Månader FPA skulle återkräva",
+      "study_aid_recovered_aid": "Stöd för de månaderna",
+      "study_aid_surcharge": "Förhöjning av stödet",
+      "study_aid_recovery_total": "FPA skulle återkräva sammanlagt",
+      "study_aid_months_to_give_up": "Minsta antal månader att avstå från",
+      "study_aid_limit_after": "Gräns efter att ha avstått"
     },
     "input": {
       "adults": "Vuxna i hushållet",
@@ -172,7 +190,19 @@
       "income_applicant_other": "Dina övriga inkomster",
       "income_other_members_wages": "Förvärvsinkomster för andra i hushållet",
       "income_other_members_yleistuki": "Allmänt stöd för andra i hushållet",
-      "income_other_members_other": "Övriga inkomster för andra i hushållet"
+      "income_other_members_other": "Övriga inkomster för andra i hushållet",
+      "aid_month": "Stöd, {month}",
+      "counted_month": "Inkomst som räknas, {month}",
+      "aid_months": "Månader med studiestöd",
+      "counted_so_far": "Inkomst som räknats hittills",
+      "limit": "Gräns",
+      "projection": "Inkomst som räknas för året",
+      "excess": "Över gränsen",
+      "recovered_aid": "Stöd att återkräva",
+      "surcharge": "Förhöjning",
+      "months_to_give_up": "Månader att avstå från",
+      "expected_earned": "Lönen du prövar",
+      "income_earned_monthly_gross": "Lönen för din senast registrerade månad"
     },
     "parameter": {
       "housing_allowance_support_rate": "Andel av utgifterna som betalas som bidrag",
@@ -200,7 +230,95 @@
       "yleistuki_days_per_month": "Dagar som räknas i en månad",
       "yleistuki_earned_income_rate": "Andel av inkomsterna som dras av",
       "yleistuki_means_test_limit": "Tillåten annan inkomst per månad",
-      "yleistuki_means_test_rate": "Andel av annan inkomst över gränsen som dras av"
+      "yleistuki_means_test_rate": "Andel av annan inkomst över gränsen som dras av",
+      "study_aid_aid_month_limit": "Gräns för varje månad med stöd",
+      "study_aid_other_month_limit": "Gräns för varje månad utan stöd",
+      "study_aid_limit_tolerance": "Tolerans över gränsen",
+      "study_aid_recovery_surcharge": "Förhöjning av återkrävt stöd"
+    }
+  },
+  "studyAid": {
+    "year": "Kalenderår {year}",
+    "title": "Studiestödets inkomstgräns",
+    "intro": "FPA återkräver studiepenning om dina inkomster under ett kalenderår överstiger gränsen för de månader du fått stöd. Siffrorna följer FPA:s publicerade regler och räknas ut av reglerna, inte av en AI.",
+    "status": {
+      "within": "Inom gränsen",
+      "atRisk": "Kan överskrida gränsen",
+      "none": "Inte beräknad"
+    },
+    "noAid": "Inga månader med studiestöd är registrerade för {year}. Lägg till dem nedan för att se hur mycket du ännu kan tjäna.",
+    "missingParameter": "Vi har inte FPA:s gräns för {year}, så inget beräknas. Du kan ändå registrera dina stödmånader nedan.",
+    "bar": {
+      "label": "Inkomst som räknats hittills {counted}, beräknad för året {projection}, gräns {limit}",
+      "counted": "Räknat hittills",
+      "projected": "Beräknat för året",
+      "limit": "Gräns"
+    },
+    "tiles": {
+      "counted": "Inkomst som räknats hittills",
+      "limit": "Gräns för {count, plural, one {# stödmånad} other {# stödmånader}}",
+      "headroom": "Utrymme kvar att tjäna, toleransen inräknad",
+      "projection": "Inkomst som räknas för {year}, beräknad"
+    },
+    "estimate": "Månader som ännu inte är registrerade räknas med {pay}, lönen för din senast registrerade månad. Ändra den i avsnittet Tänk om nedan.",
+    "verdict": {
+      "recover": "FPA skulle återkräva {amount} för {count, plural, one {en månad} other {# månader}}.",
+      "safe": "Inget skulle återkrävas: den inkomst som räknas håller sig inom gränsen, inklusive FPA:s tolerans.",
+      "giveUp": "För att undvika det, {count, plural, one {avstå från en månad} other {avstå från # månader}}.",
+      "cancel": "Avbryt {months}, som ännu inte är utbetalda.",
+      "return": "Återbetala {months}, som redan är utbetalda, senast <date></date>."
+    },
+    "table": {
+      "caption": "Studiestöd och inkomst per månad, {year}",
+      "month": "Månad",
+      "aid": "Stöd",
+      "earned": "Förvärvsinkomst",
+      "other": "Övrig inkomst",
+      "counted": "Räknat",
+      "status": {
+        "paid": "Utbetalt",
+        "planned": "Planerat"
+      },
+      "noAid": "Inget stöd",
+      "notRecorded": "Inte registrerad, räknas som noll",
+      "givenUp": "Avstått"
+    },
+    "trace": "Så räknades gränsen för {year} ut",
+    "notModelled": "Ingår inte: inkomst från utlandet, specialreglerna för året då studierna börjar eller slutar och månader med enbart studielån.",
+    "edit": "Redigera stödmånaderna",
+    "saved": "Månaderna är sparade.",
+    "editor": {
+      "title": "Stödmånader {year}",
+      "intro": "Ange din studiepenning och ditt bostadstillägg tillsammans per månad, som i FPA:s beslut. En månad du låter bli att kryssa räknas som en månad utan stöd.",
+      "copyLabel": "Samma belopp för varje månad",
+      "copy": "Använd för varje månad",
+      "amount": "Belopp för {month}, i euro",
+      "invalid": "Ange ett belopp över noll för {month} eller avmarkera månaden.",
+      "save": "Spara månaderna",
+      "saving": "Sparar…",
+      "cancel": "Avbryt"
+    },
+    "whatIf": {
+      "title": "Tänk om",
+      "intro": "Pröva en annan lön för de månader som ännu inte är registrerade, eller avstå från stödmånader. Inget sparas.",
+      "payLabel": "Förväntad månadslön för de månader som ännu inte är registrerade",
+      "payEstimated": "Uppskattning utifrån din mapp: {pay}",
+      "pay": "Prövad lön: {pay}",
+      "giveUpLegend": "Stödmånader du avstår från",
+      "option": "{month}, {amount} ({status, select, paid {utbetalt} other {planerat}})",
+      "suggested": "Pröva de föreslagna månaderna",
+      "reset": "Börja om",
+      "calculating": "Räknar…",
+      "refused": "De här valen kan inte räknas ut. Ändra lönen eller månaderna.",
+      "noResult": "Med de här valen kan ingen gräns räknas ut.",
+      "caption": "Studiestödets inkomstgräns för {year}, nu och med dina ändringar",
+      "before": "Nu",
+      "after": "Med dina ändringar",
+      "counted": "Inkomst som räknas för {year}",
+      "limit": "Gräns",
+      "excess": "Över gränsen",
+      "recovery": "FPA skulle återkräva",
+      "nothing": "Ingenting"
     }
   }
 }

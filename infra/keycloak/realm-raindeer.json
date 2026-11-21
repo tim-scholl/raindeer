@@ -142,6 +142,21 @@
       ]
     },
     {
+      "username": "iida.testi",
+      "email": "iida.testi@example.com",
+      "emailVerified": true,
+      "firstName": "Iida",
+      "lastName": "Testi",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_TEST_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "username": "service-account-raindeer-notifier",
       "enabled": true,
       "serviceAccountClientId": "raindeer-notifier",

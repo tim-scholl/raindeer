@@ -1,12 +1,15 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
   Calculator,
   Coins,
+  GraduationCap,
   ListChecks,
   Scale,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   createContext,
@@ -24,7 +27,9 @@ import { TraceDisclosure } from "@/components/trace/trace";
 import { Card, CardHead } from "@/components/ui/card";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
+import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { ApiError, errorKey, unwrap } from "@/lib/api/use-command";
 import { cn } from "@/lib/utils";
 
 import { useWhatIfLabels } from "./labels";
@@ -130,6 +135,7 @@ export function ResultView({
           ))}
           <WagesBlock result={result} />
           <TotalBlock result={result} />
+          <StudentBlock result={result} />
         </Region>
         <WhatChanges result={result} spec={spec} />
       </div>
@@ -461,6 +467,268 @@ function TotalBlock({ result }: { result: Result }) {
               ],
             }))}
           />
+        </>
+      )}
+    </Block>
+  );
+}
+
+type Pay =
+  { kind: "none" } | { kind: "varies" } | { kind: "one"; pay: S["Money"] };
+
+/**
+ * The monthly pay the scenario sets in `year`, as the result states it: the wages of the months
+ * where they differ from the baseline's. One figure for all of them, or none (the change doesn't
+ * touch wages), or several (a pay that changes mid-year can't go in as one figure). The preview
+ * puts one pay into every estimated month of the study aid view, so a single figure also needs
+ * the scenario to change each of those months; a month it leaves at the baseline's pay would be
+ * counted wrongly. Nothing is computed: the amounts are the result's own.
+ */
+function scenarioPay(
+  result: Result,
+  year: number,
+  estimated: ReadonlySet<string>,
+): Pay {
+  const changed = result.months.flatMap((m) =>
+    m.month.startsWith(`${year}-`) &&
+    m.scenario_wages &&
+    m.baseline_wages?.value.cents !== m.scenario_wages.value.cents
+      ? [{ month: m.month, pay: m.scenario_wages.value }]
+      : [],
+  );
+  const distinct = new Set(changed.map((c) => c.pay.cents));
+  if (distinct.size === 0) return { kind: "none" };
+  const months = new Set(changed.map((c) => c.month));
+  const covers = [...estimated].every((month) => months.has(month));
+  return distinct.size === 1 && covers
+    ? { kind: "one", pay: changed[0].pay }
+    : { kind: "varies" };
+}
+
+/**
+ * For a student, what the scenario's pay does to the study grant's income limit (ADR-0034, task
+ * 12.4): the scenario's wages go into the study aid preview as the pay of the months not yet
+ * recorded, next to the limit as the file stands. The form debounces the scenario's result, and
+ * the preview is keyed by the pay, so it asks only when the figure changes. Nothing here is
+ * shown for someone who isn't a student, for a file without aid months, or for a saved result
+ * from another month than the server's current one.
+ */
+function StudentBlock({ result }: { result: Result }) {
+  const view = useQuery({
+    queryKey: ["study-aid"],
+    queryFn: () => unwrap(api.GET("/v1/study-aid")),
+    retry: false,
+  });
+  const now =
+    view.data?.applies && view.data.reason === null ? view.data : null;
+  const sameMonth =
+    now?.result?.month.slice(0, 7) === result.current_month.slice(0, 7);
+  const estimated = new Set(
+    (now?.result?.months ?? [])
+      .filter((m) => m.earned_basis === "estimated")
+      .map((m) => m.month),
+  );
+  const pay =
+    now && sameMonth ? scenarioPay(result, now.year, estimated) : null;
+  const cents = pay?.kind === "one" ? pay.pay.cents : null;
+  const preview = useQuery({
+    queryKey: ["study-aid-preview", cents],
+    queryFn: () =>
+      unwrap(
+        api.POST("/v1/study-aid/preview", {
+          body: { expected_earned: { cents: cents!, currency: "EUR" } },
+        }),
+      ),
+    enabled: cents !== null,
+    retry: false,
+  });
+  if (!now?.result || !pay || pay.kind === "none") return null;
+  if (pay.kind === "varies") return <StudentVaries />;
+  // The engine refuses a pay no month would use (422): then there is nothing to show.
+  if (preview.error instanceof ApiError && preview.error.status === 422)
+    return null;
+  if (preview.isError) return <StudentError error={preview.error} />;
+  const after = preview.data?.result;
+  if (!after || preview.data?.reason !== null) return null;
+  return (
+    <StudentLimit
+      year={now.year}
+      pay={pay.pay}
+      now={now.result}
+      after={after}
+    />
+  );
+}
+
+function StudentError({ error }: { error: unknown }) {
+  const t = useTranslations("whatIf.result.student");
+  const tErrors = useTranslations("errors");
+  const id = useId();
+  return (
+    <Region aria-labelledby={id} className="min-w-0">
+      <Card className="gap-3 pb-card">
+        <CardHead
+          icon={GraduationCap}
+          level={3}
+          title={t("title")}
+          titleId={id}
+          className="items-center"
+        />
+        <p role="alert" className="px-card">
+          {tErrors(errorKey(error))}
+        </p>
+      </Card>
+    </Region>
+  );
+}
+
+function StudentVaries() {
+  const t = useTranslations("whatIf.result.student");
+  const id = useId();
+  return (
+    <Region aria-labelledby={id} className="min-w-0">
+      <Card className="gap-3 pb-card">
+        <CardHead
+          icon={GraduationCap}
+          level={3}
+          title={t("title")}
+          titleId={id}
+          className="items-center"
+        />
+        <div className="flex flex-col gap-2 px-card">
+          <p className="text-secondary-foreground">{t("varies")}</p>
+          <Link href="/benefits#study-aid" className={linkClass}>
+            {t("link")}
+          </Link>
+        </div>
+      </Card>
+    </Region>
+  );
+}
+
+function StudentLimit({
+  year,
+  pay,
+  now,
+  after,
+}: {
+  year: number;
+  pay: S["Money"];
+  now: S["StudyAidResultView"];
+  after: S["StudyAidResultView"];
+}) {
+  const t = useTranslations("whatIf.result.student");
+  const tResult = useTranslations("whatIf.result");
+  const list = useFormatter();
+  const format = useValueFormat();
+  const recovered = after.recovery?.months.length ?? 0;
+  const giveUp = after.give_up?.months ?? [];
+  const rows: [string, S["SourcedMoney"] | null, S["SourcedMoney"] | null][] = [
+    [t("counted", { year: String(year) }), now.projection, after.projection],
+    [t("limit"), now.limit, after.limit],
+    [t("excess"), now.excess, after.excess],
+  ];
+  const kinds = [
+    ...rows.flatMap(([, a, b]) => [a?.provenance, b?.provenance]),
+    now.recovery?.total.provenance,
+    after.recovery?.total.provenance,
+  ].filter(present);
+  const cell = (recovery: S["RecoveryView"] | null, badge: boolean) =>
+    recovery && recovery.months.length > 0 ? (
+      <Figure value={recovery.total} badge={badge} />
+    ) : (
+      t("nothing")
+    );
+  return (
+    <Block title={t("title")} icon={GraduationCap} kinds={kinds}>
+      {(mixed) => (
+        <>
+          <p className="text-sm text-secondary-foreground">
+            {t("intro", {
+              pay: format.amount(pay, "eur_per_month"),
+              year: String(year),
+            })}
+          </p>
+          {/* Scrolls sideways on a narrow screen: focusable, so the keyboard can scroll it (WCAG 2.1.1). */}
+          <div
+            role="group"
+            aria-label={t("caption", { year: String(year) })}
+            tabIndex={0}
+            className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <table className="w-full min-w-[19rem] text-[15px] tabular-nums">
+              <caption className="sr-only">
+                {t("caption", { year: String(year) })}
+              </caption>
+              <thead>
+                <tr>
+                  <td />
+                  {[tResult("without"), tResult("with")].map((label) => (
+                    <th
+                      key={label}
+                      scope="col"
+                      className="py-2 pl-3 text-right text-sm font-normal text-muted-foreground"
+                    >
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([label, a, b]) => (
+                  <tr key={label} className="border-t border-border">
+                    <th scope="row" className="py-2 pr-3 text-left font-normal">
+                      {label}
+                    </th>
+                    <td className="py-2 pl-3 text-right align-top">
+                      <Figure value={a} badge={mixed} />
+                    </td>
+                    <td className="py-2 pl-3 text-right align-top">
+                      <Figure value={b} badge={mixed} />
+                    </td>
+                  </tr>
+                ))}
+                <tr className="border-t border-border">
+                  <th scope="row" className="py-2 pr-3 text-left font-normal">
+                    {t("recovery")}
+                  </th>
+                  <td className="py-2 pl-3 text-right align-top">
+                    {cell(now.recovery, mixed)}
+                  </td>
+                  <td className="py-2 pl-3 text-right align-top">
+                    {cell(after.recovery, mixed)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p aria-live="polite" className="font-medium">
+            {after.recovery && recovered > 0
+              ? t("recover", {
+                  amount: format.amount(after.recovery.total.value),
+                  count: recovered,
+                })
+              : t("safe")}
+          </p>
+          {recovered > 0 && giveUp.length > 0 && (
+            <p className="text-secondary-foreground">
+              {t("giveUp", {
+                count: giveUp.length,
+                months: list.list(
+                  giveUp.map((m) =>
+                    t("month", {
+                      month: format.month(m.month),
+                      action: m.action,
+                    }),
+                  ),
+                  { type: "conjunction" },
+                ),
+              })}
+            </p>
+          )}
+          <Link href="/benefits#study-aid" className={linkClass}>
+            {t("link")}
+          </Link>
         </>
       )}
     </Block>

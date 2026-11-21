@@ -18,7 +18,9 @@ from raindeer.evals.corpus_fixtures import fixture_path, read_manifest
 
 ALL_SOURCES = [s for s in vars(sources).values() if isinstance(s, LegalSource)]
 FINLEX_SOURCES = [s for s in ALL_SOURCES if s.anchor is not None]
-EU_SOURCES = [s for s in ALL_SOURCES if s.anchor is None]
+# Kela's page on returning study aid (ADR-0034, 5) is an authority's instruction: no anchor.
+KELA_PAGES = [s for s in ALL_SOURCES if s.statute_id == "kela.fi"]
+EU_SOURCES = [s for s in ALL_SOURCES if s.anchor is None and s not in KELA_PAGES]
 
 
 def _words(text: str) -> str:
@@ -43,6 +45,7 @@ def _id(source: LegalSource) -> str:
 def test_every_finlex_source_has_an_anchor_and_the_eu_ones_stay_text() -> None:
     assert len(FINLEX_SOURCES) == 13
     assert {s.statute_id for s in EU_SOURCES} == {"2016/679", "1182/71"}
+    assert KELA_PAGES == [sources.KELA_STUDY_AID_RETURN]
     for source in ALL_SOURCES:
         assert ("finlex.fi" in source.url) == (source.anchor is not None), _id(source)
 

@@ -130,10 +130,13 @@ def test_the_api_url_may_end_in_a_slash(url: str) -> None:
     assert request.full_url == "http://127.0.0.1:8100/v1/commands/delete_account"
 
 
-def test_the_demo_seeds_eero_late_and_anna_as_jari_in_english() -> None:
+def test_the_demo_seeds_eero_late_anna_as_jari_and_iida_with_her_aid_in_english() -> None:
     assert (
         SeededUser(persona="aleksi", username="eero.testi@example.com", late=True),
         SeededUser(persona="jari", username="anna.testi@example.com", locale=Locale.EN),
+        SeededUser(
+            persona="iida", username="iida.testi@example.com", locale=Locale.EN, study_aid=True
+        ),
     ) == SEEDED_USERS
     assert f"{DEMO_USER}@example.com" not in {u.username for u in SEEDED_USERS}
 
@@ -148,6 +151,7 @@ def test_the_reset_empties_the_new_file_then_seeds_the_others_again() -> None:
         ("delete", "aino.testi"),
         ("seed", "eero.testi@example.com"),
         ("seed", "anna.testi@example.com"),
+        ("seed", "iida.testi@example.com"),
     ]
 
 

@@ -15,6 +15,8 @@ against these files (ADR-0021 amendment 2026-11-10), and the reference tables of
 | `kela/yleistuki.txt` | kela.fi/yleistuki, "Sivu päivitetty 3.11.2026": the full daily amount 37,21 EUR, the 311 EUR income limit | 2026-11-10 | excerpt, © Kela |
 | `kela/saitko-toita.txt` | kela.fi/saitko-toita, "Sivu päivitetty 28.10.2026": each euro of wages reduces yleistuki by 50 cents | 2026-11-10 | excerpt, © Kela |
 | `kela/toimeentulotuki-ohje.txt` | Kela's benefit guideline "Toimeentulotuki 30.10.2026" (kela.fi/etti/Toimeentulotuki.pdf), 1.1.4 Perusosan määrä, pages 15–16 | 2026-11-10 | excerpt, © Kela |
+| `kela/opintotuki-tulot-korkeakoulu.txt` | kela.fi/tulojen-vaikutus-korkeakoulussa, "Sivu päivitetty 26.9.2026": the study grant's annual income limits for 2025 and 2026 (1 118 and 3 355 EUR a month, 374 EUR tolerance), the income counted, the recovery table (steps of 2 237 EUR) and the 7,5 % surcharge, Kela's worked example (phase 12 planning) | 2026-11-21 | excerpt, © Kela |
+| `kela/opintotuki-palautus-korkeakoulu.txt` | kela.fi/opintotuen-peruminen-ja-palauttaminen-korkeakoulussa, "Sivu päivitetty 29.9.2026": whole months, study grant and housing supplement together, the smallest months first, the return by 30 April of the following year (phase 12 planning) | 2026-11-21 | excerpt, © Kela |
 
 The Kela files are short excerpts (the lines the seed quotes), kept as served so a quote can be
 checked character for character. Refetching: the Finlex API URLs follow

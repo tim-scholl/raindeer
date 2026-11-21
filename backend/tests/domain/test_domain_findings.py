@@ -14,8 +14,11 @@ from raindeer.domain.findings import (
     DocumentReviewPayload,
     FindingKind,
     FindingPayload,
+    IncomeLimitAtRiskPayload,
     IncomeMismatchPayload,
     Severity,
+    StudyAidGiveUpAction,
+    StudyAidGiveUpMonth,
 )
 from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import BenefitCode, DeadlineAssumption, DocumentType
@@ -44,6 +47,8 @@ def test_kinds_named_in_the_concept() -> None:
         "document_review",
         # Phase 6 (ADR-0028, D20).
         "calculation_differs",
+        # Phase 12 (ADR-0034).
+        "income_limit_at_risk",
     }
 
 
@@ -181,3 +186,47 @@ def test_calculation_differs_holds_both_amounts_of_one_month() -> None:
     assert PAYLOAD.validate_json(PAYLOAD.dump_json(payload)) == payload
     with pytest.raises(ValidationError, match="first day"):
         CalculationDiffersPayload(**fields, month=date(2026, 9, 15))
+
+
+def _at_risk(**changes: object) -> IncomeLimitAtRiskPayload:
+    fields: dict[str, object] = {
+        "year": 2026,
+        "counted_total": Money(cents=2_740_000),
+        "limit": Money(cents=2_236_400),
+        "excess": Money(cents=503_600),
+        "recovered_months": (date(2026, 12, 1), date(2026, 11, 1), date(2026, 10, 1)),
+        "recovery_total": Money(cents=185_560),
+        "give_up": (
+            StudyAidGiveUpMonth(
+                month=date(2026, 12, 1), aid=Money(cents=57_538), action=StudyAidGiveUpAction.CANCEL
+            ),
+            StudyAidGiveUpMonth(
+                month=date(2026, 10, 1), aid=Money(cents=57_538), action=StudyAidGiveUpAction.RETURN
+            ),
+        ),
+        "return_by": date(2027, 4, 30),
+        "deadline": ObjectRef(type=ObjectType.DEADLINE, id=new_id()),
+        "rules_version": "2026-11-21",
+    }
+    return IncomeLimitAtRiskPayload.model_validate({**fields, **changes})
+
+
+def test_income_limit_at_risk_round_trips_through_the_union() -> None:
+    payload = _at_risk()
+    parsed = PAYLOAD.validate_json(PAYLOAD.dump_json(payload))
+    assert parsed == payload
+    assert parsed.kind is FindingKind.INCOME_LIMIT_AT_RISK
+
+
+def test_income_limit_at_risk_months_are_first_days_and_given_up_once() -> None:
+    with pytest.raises(ValidationError, match="first day"):
+        _at_risk(recovered_months=(date(2026, 12, 15),))
+    month = StudyAidGiveUpMonth(
+        month=date(2026, 12, 1), aid=Money(cents=1), action=StudyAidGiveUpAction.CANCEL
+    )
+    with pytest.raises(ValidationError, match="once"):
+        _at_risk(give_up=(month, month))
+    with pytest.raises(ValidationError, match="first day"):
+        StudyAidGiveUpMonth(
+            month=date(2026, 12, 2), aid=Money(cents=1), action=StudyAidGiveUpAction.RETURN
+        )

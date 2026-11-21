@@ -436,3 +436,49 @@ parameters:
     quote: "perusosa toisesta lapsesta on 5 % ja kolmannesta ja sitä useammasta lapsesta 10 % alempi"
     reviewed_by: owner
     reviewed_on: 2026-11-10
+
+  # The study grant's annual income limit (ADR-0034; phase 12, D8): Kela's figures for 2025 and
+  # 2026. The 348 EUR on the same page is the 2023-2024 tolerance (Kela checks the year before
+  # last). One month recovered per started 2 237 EUR of excess is the two limits' difference.
+  - name: study_aid.aid_month_limit
+    value: 1118
+    unit: eur
+    valid_from: 2025-01-01
+    valid_to: 2027-01-01
+    source: &kela_opintotuki_tulot
+      kind: external
+      title: "Kela: Tulojen vaikutus korkeakoulussa"
+      url: https://www.kela.fi/tulojen-vaikutus-korkeakoulussa
+      published: 2026-09-26
+      read_on: 2026-11-21
+      snapshot: kela/opintotuki-tulot-korkeakoulu.txt
+    quote: "1 118 euroa × opiskeluajan tukikuukausien määrä + 3 355 euroa × opiskeluajan tuettomien kuukausien määrä (+ 374 euroa)."
+    reviewed_by: owner
+    reviewed_on: 2026-11-21
+  - name: study_aid.other_month_limit
+    value: 3355
+    unit: eur
+    valid_from: 2025-01-01
+    valid_to: 2027-01-01
+    source: *kela_opintotuki_tulot
+    quote: "1 118 euroa × opiskeluajan tukikuukausien määrä + 3 355 euroa × opiskeluajan tuettomien kuukausien määrä (+ 374 euroa)."
+    reviewed_by: owner
+    reviewed_on: 2026-11-21
+  - name: study_aid.limit_tolerance
+    value: 374
+    unit: eur
+    valid_from: 2025-01-01
+    valid_to: 2027-01-01
+    source: *kela_opintotuki_tulot
+    quote: "Jos tulosi ylittävät vuositulorajasi enintään 374 eurolla, sinun ei tarvitse perua tukea eikä maksaa tukea takaisin."
+    reviewed_by: owner
+    reviewed_on: 2026-11-21
+  - name: study_aid.recovery_surcharge
+    value: 7.5
+    unit: percent
+    valid_from: 2025-01-01
+    valid_to: 2027-01-01
+    source: *kela_opintotuki_tulot
+    quote: "Takaisin perittävään summaan lisätään 7,5 %:n korotus."
+    reviewed_by: owner
+    reviewed_on: 2026-11-21

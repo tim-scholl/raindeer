@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 import { BENEFIT_ICON } from "./benefit-icon";
 import { BENEFIT_STATUS_TONE } from "./benefit-status";
+import { StudyAidCard } from "./study-aid/study-aid";
 
 type S = components["schemas"];
 
@@ -57,6 +58,8 @@ export function Benefits() {
   return (
     <div className="motion-stagger flex flex-col gap-6">
       <PageHeader band title={t("title")} description={t("intro")} />
+      {/* For a student only: the study grant's income limit (ADR-0034). */}
+      <StudyAidCard />
       {!view ? (
         query.isError ? (
           <p role="alert">{tErrors(errorKey(query.error))}</p>

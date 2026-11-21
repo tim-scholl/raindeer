@@ -2,7 +2,8 @@
 
 Rules chosen in task 1.9 (owner review in STATUS.md):
 - inbox: findings with status `new`, most severe first, then newest first; a "deadline found"
-  card offers track and dismiss on its deadline while that deadline is proposed;
+  (or study aid "income limit at risk") card offers track and dismiss on its deadline while that
+  deadline is proposed;
 - coming up: tracked deadlines (overdue ones too), active obligations and replies still awaited
   from today on, by date, at most `COMING_UP_LIMIT`; `open_deadline_count` counts every tracked
   deadline;
@@ -33,6 +34,7 @@ from raindeer.domain.findings import (
     DocumentReviewPayload,
     FindingKind,
     Identifier,
+    IncomeLimitAtRiskPayload,
     IncomeMismatchPayload,
     NewDecisionPayload,
     PossibleEntitlementPayload,
@@ -100,7 +102,8 @@ FindingPayloadView = Annotated[
     | RuleChangePayload
     | AgentProposalView
     | DocumentReviewPayload
-    | CalculationDiffersPayload,
+    | CalculationDiffersPayload
+    | IncomeLimitAtRiskPayload,
     Field(discriminator="kind"),
 ]
 
@@ -117,7 +120,8 @@ class FindingItem(ViewModel):
     related_objects: list[ObjectRef]
     created_at: AwareDatetime
     # The card's buttons and the object they act on: the finding itself, or for a "deadline
-    # found" card its proposed deadline (track or dismiss; task 1.7 notes).
+    # found" or "income limit at risk" card its proposed deadline (track or dismiss; task 1.7
+    # notes, ADR-0034).
     actions: list[UserAction]
     actions_on: ObjectRef
 
@@ -163,13 +167,14 @@ def _card_actions(
     finding: Finding, deadline_statuses: dict[UUID, DeadlineStatus]
 ) -> tuple[list[UserAction], ObjectRef]:
     """Accepting a "deadline found" finding only marks it accepted (task 1.7), so its card
-    tracks or dismisses the deadline, whose commands then clear the card. A "document review"
-    card leads to its document; only the review clears it (ADR-0016)."""
+    tracks or dismisses the deadline, whose commands then clear the card; so does the study aid's
+    "income limit at risk" card with its return deadline (ADR-0034). A "document review" card
+    leads to its document; only the review clears it (ADR-0016)."""
     payload = finding.payload
     if payload.kind is FindingKind.DOCUMENT_REVIEW:
         return [], payload.document
     if (
-        payload.kind is FindingKind.DEADLINE_FOUND
+        isinstance(payload, DeadlineFoundPayload | IncomeLimitAtRiskPayload)
         and deadline_statuses.get(payload.deadline.id) is DeadlineStatus.PROPOSED
     ):
         actions = deadline_actions(DeadlineStatus.PROPOSED)

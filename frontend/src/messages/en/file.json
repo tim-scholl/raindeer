@@ -51,7 +51,8 @@
     "benefits": {
       "receives_yleistuki": "Receives yleistuki",
       "receives_housing_allowance": "Receives housing allowance",
-      "receives_toimeentulotuki": "Receives toimeentulotuki"
+      "receives_toimeentulotuki": "Receives toimeentulotuki",
+      "study_aid_monthly": "Study grant and housing supplement"
     }
   }
 }

@@ -1,12 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POLL_MS } from "@/app/(app)/documents/document-status";
+import { file as fileFixture } from "@/app/(app)/what-if/fixtures";
 import { draftSummary, findings, ids } from "@/components/objects/fixtures";
+import { locales } from "@/i18n/locale";
 import type { components } from "@/lib/api/schema";
 import { readStartRecord, writeStartRecord } from "@/lib/start-record";
 import { expectOnlyValues, messages, renderIn, violations } from "@/test-utils";
@@ -110,18 +118,23 @@ const reviewed = [documentItem()];
 
 /**
  * The API: `GET /v1/now` answers `view()`, `/v1/documents` `documents()`, `/v1/me` `profile`;
- * an upload answers `upload`, a command as the API does, and both are recorded.
+ * an upload answers `upload`, a command as the API does, and both are recorded. `study` and
+ * `file` answer `/v1/study-aid` and `/v1/file` when given (404 as for a view not served, else).
  */
 function serve({
   view = () => full,
   documents = () => reviewed,
   profile = answered,
   upload,
+  study,
+  file,
 }: {
   view?: () => S["NowView"];
   documents?: () => S["DocumentItem"][];
   profile?: S["MeView"];
   upload?: () => Response;
+  study?: S["StudyAidView"];
+  file?: S["FileView"];
 } = {}) {
   const commands: [string, unknown][] = [];
   fetchMock.mockImplementation(async (request) => {
@@ -130,6 +143,8 @@ function serve({
     if (path === "/api/v1/documents")
       return Response.json({ documents: documents() });
     if (path === "/api/v1/me") return Response.json(profile);
+    if (path === "/api/v1/study-aid" && study) return Response.json(study);
+    if (path === "/api/v1/file" && file) return Response.json(file);
     if (path === "/api/v1/uploads" && upload) {
       commands.push(["upload", null]);
       return upload();
@@ -770,5 +785,334 @@ describe("Now: the dashboard", () => {
     expect((await findRegion("Näin pääset alkuun")).textContent).toContain(
       "0 / 3 valmiina",
     );
+  });
+});
+
+const eur = (cents: number): S["Money"] => ({ cents, currency: "EUR" });
+const sourced = (
+  cents: number,
+  provenance: S["ProvenanceKind"] = "calculated",
+): S["SourcedMoney"] => ({ value: eur(cents), provenance });
+
+/**
+ * The study aid view at the demo clock: the limit 22 364,00 for eight months of aid, 18 400,00
+ * counted so far. `headroom` and `excess` are the engine's figures, here set per case; the card
+ * must show them and compute nothing.
+ */
+function studyView(
+  headroomCents: number,
+  excessCents: number,
+  recoveredMonths: string[],
+  rest: Partial<S["StudyAidView"]> = {},
+): S["StudyAidView"] {
+  const result: S["StudyAidResultView"] = {
+    month: "2026-10-01",
+    months: [],
+    aid_months: 8,
+    counted_so_far: sourced(1840000),
+    estimate: null,
+    projection: sourced(2236400 + excessCents, "estimated"),
+    limit: sourced(2236400),
+    tolerance: sourced(37400),
+    headroom: sourced(headroomCents),
+    excess: sourced(excessCents, "estimated"),
+    recovery: {
+      months: recoveredMonths,
+      aid: sourced(0),
+      surcharge: sourced(0),
+      total: sourced(0),
+    },
+    give_up: { months: [], aid: eur(0), limit_after: sourced(2236400) },
+    provenance: "estimated",
+    trace: {
+      year: 2026,
+      month: "2026-10-01",
+      rules_version: "2026-11-21",
+      steps: [],
+      assumptions: [],
+      reason: null,
+    },
+  };
+  return {
+    today: "2026-10-05",
+    year: 2026,
+    applies: true,
+    reason: null,
+    return_by: "2027-04-30",
+    result,
+    ...rest,
+  };
+}
+
+// Iida: 4 338,00 left, 5 036,00 over on her expected income, three months recovered.
+const overOnProjection = studyView(433800, 503600, [
+  "2026-12-01",
+  "2026-11-01",
+  "2026-10-01",
+]);
+const underLimit = studyView(433800, 0, []);
+const alreadyOver = studyView(-120000, 503600, ["2026-12-01"]);
+const insideTolerance = studyView(433800, 20000, []);
+const notAStudent: S["StudyAidView"] = {
+  today: "2026-10-05",
+  year: 2026,
+  applies: false,
+  reason: "not_a_student",
+  return_by: "2027-04-30",
+  result: null,
+};
+const noAidMonths = studyView(0, 0, [], { reason: "no_aid_months" });
+
+/** `GET /v1/file` with the municipality fact set to `code`, or without one. */
+const fileIn = (code: string | null): S["FileView"] => ({
+  facts: fileFixture.facts
+    .filter((fact) => fact.key !== "housing.municipality")
+    .concat(
+      code === null
+        ? []
+        : [
+            {
+              ...fileFixture.facts.find(
+                (f) => f.key === "housing.municipality",
+              )!,
+              value: { type: "code", value: code },
+            },
+          ],
+    ),
+});
+
+const card = (locale: (typeof locales)[number] = "en") =>
+  screen.findByRole("region", {
+    name: new RegExp(`^${messages[locale].now.studyAid.title.split("{")[0]}`),
+  });
+
+describe("Now: the study grant card", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    localStorage.clear();
+  });
+
+  it("leads with the engine's room left and the projection over the limit, and links to Benefits", async () => {
+    serve({ study: overOnProjection, file: fileIn("091") });
+    const { container } = renderIn("en", <Now />);
+    const region = await card();
+    expect(
+      within(region).getByRole("heading", {
+        name: "Room left for your study grant in 2026",
+      }),
+    ).toBeTruthy();
+    expect(region.textContent).toContain("€4,338.00");
+    expect(region.textContent).toContain(
+      "On your expected income you would end 2026 €5,036.00 over the limit.",
+    );
+    expect(region.textContent).not.toContain("is over the limit, even with");
+    expect(
+      within(region)
+        .getByRole("link", { name: "See the calculation on Benefits" })
+        .getAttribute("href"),
+    ).toBe("/benefits#study-aid");
+    expectOnlyValues(region, ["€4,338.00", "€5,036.00", "2026"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("says the student stays within the limit when the engine's excess is zero", async () => {
+    serve({ study: underLimit, file: fileIn("091") });
+    renderIn("en", <Now />);
+    const region = await card();
+    expect(region.textContent).toContain("€4,338.00");
+    expect(region.textContent).toContain(
+      "On your expected income you would stay within the limit in 2026.",
+    );
+    expect(region.textContent).not.toContain("over the limit.");
+  });
+
+  it("says an excess inside Kela's tolerance recovers nothing", async () => {
+    serve({ study: insideTolerance, file: fileIn("091") });
+    renderIn("en", <Now />);
+    const region = await card();
+    expect(region.textContent).toContain(
+      "€200.00 over the limit, within Kela's tolerance, so nothing would be recovered.",
+    );
+  });
+
+  it("words a negative room left as over the limit", async () => {
+    serve({ study: alreadyOver, file: fileIn("091") });
+    renderIn("en", <Now />);
+    const region = await card();
+    expect(region.textContent).toContain("-€1,200.00");
+    expect(region.textContent).toContain("Room left, tolerance included");
+    expect(region.textContent).not.toContain("You can still earn");
+    expect(region.textContent).toContain(
+      "The income counted so far is over the limit, even with Kela's tolerance.",
+    );
+  });
+
+  it.each([
+    ["someone who isn't a student", notAStudent],
+    ["a student without months of aid", noAidMonths],
+  ])("shows no card for %s", async (_name, study) => {
+    serve({ study, file: fileIn("091") });
+    renderIn("en", <Now />);
+    await screen.findByRole("heading", {
+      level: 1,
+      name: "Your situation now",
+    });
+    await screen.findByText("Needs your attention");
+    expect(screen.queryByText(/Room left for your study grant/)).toBeNull();
+    expect(screen.queryByText("Jobs near you")).toBeNull();
+  });
+
+  it("shows no card when the study aid view isn't served", async () => {
+    serve({ file: fileIn("091") });
+    renderIn("en", <Now />);
+    await screen.findByText("Needs your attention");
+    expect(screen.queryByText(/Room left for your study grant/)).toBeNull();
+  });
+
+  describe("Jobs near you", () => {
+    const links = async (locale: (typeof locales)[number]) => {
+      const region = await card(locale);
+      // The links wait for the file, which is fetched once the card is up.
+      const external = await waitFor(() => {
+        const found = within(region)
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("target") === "_blank");
+        expect(found).toHaveLength(2);
+        return found;
+      });
+      const [tori, linkedin] = external as [HTMLElement, HTMLElement];
+      return { region, tori, linkedin };
+    };
+
+    it.each([
+      [
+        "en",
+        "https://tyomarkkinatori.fi/en/personal-customers/vacancies?m=091&wt=02",
+      ],
+      [
+        "fi",
+        "https://tyomarkkinatori.fi/henkiloasiakkaat/avoimet-tyopaikat?m=091&wt=02",
+      ],
+      [
+        "sv",
+        "https://tyomarkkinatori.fi/sv/personkunder/lediga-arbetsplatser?m=091&wt=02",
+      ],
+    ] as const)(
+      "opens each site's search for her municipality in %s, in a new tab",
+      async (locale, tyomarkkinatori) => {
+        serve({ study: overOnProjection, file: fileIn("091") });
+        renderIn(locale, <Now />);
+        const { region, tori, linkedin } = await links(locale);
+        expect(tori.getAttribute("href")).toBe(tyomarkkinatori);
+        // LinkedIn takes the Finnish name in every language.
+        expect(linkedin.getAttribute("href")).toBe(
+          "https://www.linkedin.com/jobs/search/?location=Helsinki%2C%20Finland",
+        );
+        for (const link of [tori, linkedin]) {
+          expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+        }
+        expect(tori.textContent).toContain("Työmarkkinatori");
+        expect(linkedin.textContent).toContain("LinkedIn");
+        const jobs = messages[locale].now.studyAid.jobs;
+        expect(
+          within(region).getByRole("heading", { name: jobs.title }),
+        ).toBeTruthy();
+        expect(region.textContent).toContain(jobs.intro);
+      },
+    );
+
+    it("names the place in the language of the page and sends LinkedIn the Finnish name", async () => {
+      serve({ study: overOnProjection, file: fileIn("091") });
+      renderIn("sv", <Now />);
+      const { tori, linkedin } = await links("sv");
+      expect(tori.textContent).toContain("Helsingfors");
+      expect(linkedin.textContent).toContain("Helsingfors");
+      expect(linkedin.getAttribute("href")).toContain("location=Helsinki%2C");
+    });
+
+    it("says in words that each link opens a new tab", async () => {
+      serve({ study: overOnProjection, file: fileIn("837") });
+      renderIn("en", <Now />);
+      const { tori, linkedin } = await links("en");
+      expect(tori.textContent).toContain(
+        "Työmarkkinatori: part-time jobs in Tampere",
+      );
+      expect(tori.textContent).toContain("opens in a new tab");
+      expect(linkedin.textContent).toContain("LinkedIn: jobs in Tampere");
+      expect(linkedin.textContent).toContain("opens in a new tab");
+    });
+
+    it("searches the whole country without a municipality, Työmarkkinatori still part-time", async () => {
+      serve({ study: overOnProjection, file: fileIn(null) });
+      renderIn("en", <Now />);
+      const { tori, linkedin } = await links("en");
+      expect(tori.getAttribute("href")).toBe(
+        "https://tyomarkkinatori.fi/en/personal-customers/vacancies?wt=02",
+      );
+      expect(linkedin.getAttribute("href")).toBe(
+        "https://www.linkedin.com/jobs/search/?location=Finland",
+      );
+      expect(tori.textContent).toContain("Työmarkkinatori: part-time jobs");
+      expect(linkedin.textContent).toContain("LinkedIn: jobs in Finland");
+    });
+
+    it("treats a code that isn't a municipality as none", async () => {
+      serve({ study: overOnProjection, file: fileIn("999") });
+      renderIn("en", <Now />);
+      const { tori, linkedin } = await links("en");
+      expect(tori.getAttribute("href")).not.toContain("m=");
+      expect(linkedin.getAttribute("href")).toContain("location=Finland");
+    });
+
+    it("uses only the confirmed municipality", async () => {
+      const unconfirmed = fileIn("091");
+      serve({
+        study: overOnProjection,
+        file: {
+          facts: unconfirmed.facts.map((fact) =>
+            fact.key === "housing.municipality"
+              ? { ...fact, status: "proposed" as const }
+              : fact,
+          ),
+        },
+      });
+      renderIn("en", <Now />);
+      const { tori } = await links("en");
+      expect(tori.getAttribute("href")).not.toContain("m=");
+    });
+  });
+
+  describe.each(locales)("in %s", (locale) => {
+    it("renders with only the API's figures and no serious axe violation at 1280 and 360 px in both themes", async () => {
+      serve({ study: overOnProjection, file: fileIn("091") });
+      const { container } = renderIn(locale, <Now />);
+      const region = await card(locale);
+      await waitFor(() =>
+        expect(
+          within(region)
+            .getAllByRole("link")
+            .filter((link) => link.getAttribute("target") === "_blank"),
+        ).toHaveLength(2),
+      );
+      await act(async () => {});
+      const width = window.innerWidth;
+      try {
+        for (const theme of ["light", "dark"]) {
+          document.documentElement.dataset.theme = theme;
+          for (const size of [1280, 360]) {
+            window.innerWidth = size;
+            await act(async () => {
+              window.dispatchEvent(new Event("resize"));
+            });
+            expect(await violations(container)).toEqual([]);
+          }
+        }
+      } finally {
+        window.innerWidth = width;
+        delete document.documentElement.dataset.theme;
+      }
+      if (locale === "fi")
+        expectOnlyValues(region, ["4 338,00 €", "5 036,00 €", "2026"]);
+    }, 30_000);
   });
 });

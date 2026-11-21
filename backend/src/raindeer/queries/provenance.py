@@ -174,10 +174,13 @@ def _source_object(obj: _Stored) -> ObjectRef | None:
 
 # The current table's sources by rule id, not the deadline's own `table_version` (there is one
 # version so far; an older table would need its rows kept). Rule ids are unique across the tables.
-_ALL_RULES: tuple[rules.DeliveryRule | rules.AppealWindow | rules.ReplyRule, ...] = (
+_ALL_RULES: tuple[
+    rules.DeliveryRule | rules.AppealWindow | rules.ReplyRule | rules.FixedDateRule, ...
+] = (
     *rules.DELIVERY_RULES,
     *rules.APPEAL_WINDOWS,
     *rules.REPLY_RULES,
+    *rules.FIXED_DATE_RULES,
 )
 _TABLE_SOURCES: dict[str, tuple[LegalSource, ...]] = {rule.id: rule.sources for rule in _ALL_RULES}
 if len(_TABLE_SOURCES) != len(_ALL_RULES):

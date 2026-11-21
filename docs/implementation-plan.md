@@ -573,6 +573,19 @@ Planned (2026-11-14, orchestrated): `docs/tasks/phase-11.md`, nine tasks for one
 
 Outcome (task 11.9, 2026-11-15): the What if page has the assistant, a second agent on the chat stream (`agent: "what_if"`, a thread keeps its agent, migration 0012, export bundle schema 8) on its own alias and prompts. On Aleksi's seeded file a take-a-job question is answered with the engine's simulation, equal month by month to `POST /v1/scenarios/preview` on the inputs the form opens with; a job and a move together go through `simulate_changes`, the scenario engine's new pure entry point (`run_changes` equals `run` on every golden case); a subtenant's rent is shown as an AI estimate after its code checks and two of three `verify_estimate` runs; the tax on pay is referred; the decision chat still answers; and no turn writes a fact, benefit, deadline, scenario or finding (`backend/tests/integration/test_phase11_flow.py`, on 11.6's cassettes). The eval's baseline has its four invariants at 1.0 and its quality figures without a gate (`evals/reports/eval-what-if-2026-11-15.md`). The run's decisions are logged as L1 to L11 in `docs/tasks/phase-11.md`, those for the owner among them: a statute's amount badged "From a document" (L6), code refusing an estimate that names one of the three benefits and the judge the rest (L7), the relabelled estimate case (L8), in-10's agent cassette missing since phase 10 (L9), the municipality code from the model (L10) and the child's-share estimate cases (L11). Open: migration 0012 on the dev database, the owner's sign-off of the texts, prompts, estimate cases and logged decisions; task 11.10 (tuning against the eval and the owner's rating, attended); and the "agent quality" task's one re-recording, which records this phase's cassettes again and in-10's. The phase criteria with their evidence are in `docs/tasks/phase-11.md`.
 
+### Phase 12 — Student pack: the study grant's income limit
+
+Added 2026-11-21 (owner), after phase 9. The student pack is the product concept's second vertical; this phase covers its most common money problem.
+
+- A pure engine for the study grant's annual income limit on Kela's published rules: the limit for the year's aid months, income counted per payment month, the projection to December, what Kela would recover with its 7,5 % surcharge, and the fewest months to cancel or return (ADR-0034).
+- The aid months as the student's own entry (a new periodic fact and command); views computed on read, a preview, a Now finding with the 30 April return date as a proposed deadline; a Benefits card, a Now card and a block in the What if result.
+- A fifth demo account, `iida.testi`, with Iida's file in English.
+- No model call, no recorded request changed, no migration; opintotukilaki stays out of the corpus (Kela's pages are the sources).
+
+**Done when:** the engine reproduces Kela's tables and worked examples, Iida's seeded file gives the planned numbers, finding and deadline over the API, the new screens pass in three languages with no serious axe violation, and no cassette changed.
+
+Planned (2026-11-21, orchestrated, `Run mode: fast`): `docs/tasks/phase-12.md`, five tasks and two checkpoints, branch `phase-12/student-pack` from `phase-9/showcase-readiness` at `e1f3836`; ADR-0034 accepted 2026-11-21. The run-phase skill gained the fast mode the owner asked for: each task runs its own checks, the full suite and the review run at checkpoints. Phase 13, the zero-model quick wins (calendar export, a data-request pack, the lineage graph, the law-change diff, the monthly money flow), is planned after it if time allows.
+
 ## Agent working rules (AGENTS.md)
 
 Put this file at the repository root. Coding agents read it at the start of every session, so it carries the rules that must never be broken.

@@ -42,6 +42,7 @@ USER_ONLY_COMMANDS = [
 OPTIONAL_SOURCE = {"create_draft", "add_obligation", "post_chat_message"}
 WITHOUT_OBJECT = {
     "answer_onboarding",
+    "record_study_aid",
     "update_preferences",
     "export_case_file",
     "delete_account",

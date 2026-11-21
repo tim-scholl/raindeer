@@ -24,6 +24,11 @@ job would run it:
 deadlines tracked, done or dismissed, drafts made and moved on, What if scenarios saved, each on
 its own day, and the benefits recomputed last (`seed_late_stage`).
 
+`just seed <persona> --user <user> --study-aid` records the persona's study grant months
+(`evals/personas/study_aid/`, task 12.5) on top of the seeded file, through `record_study_aid`,
+and recomputes the benefits again (`seed_study_aid`). Only the demo and the phase 12 flow test
+do: the persona's own file, which the agents' eval seeds, stays as it is (phase 12, R2).
+
 The seed runs on its own clock and job queue: the commands carry the persona's dates, and the
 intake jobs `register_document` asks for are dropped instead of reaching a worker that would
 call the models.
@@ -82,6 +87,7 @@ from raindeer.domain.statuses import (
     FactStatus,
     FindingStatus,
 )
+from raindeer.domain.values import Money
 from raindeer.evals.documents.golden import GoldenDocument, load_golden
 from raindeer.evals.documents.paths import FIXTURES_DIR, GOLDEN_DIR, REPO_DIR
 from raindeer.intake.catalog import document_specs
@@ -101,6 +107,10 @@ PERSONAS: Final = ("aleksi", "sanna", "jari", "mikael", "iida")
 # Personas with a case file after months of use, for the demo's third stage (task 9.8).
 LATE_STAGE_DIR: Final = PERSONAS_DIR / "late"
 LATE_STAGE: Final = ("aleksi",)
+# Personas with study grant months to record on top of the seeded file, for the demo's fifth
+# account and the phase 12 flow test (task 12.5).
+STUDY_AID_DIR: Final = PERSONAS_DIR / "study_aid"
+STUDY_AID: Final = ("iida",)
 # The time of day every seeded command runs at, as in the phase 3 flow test.
 SEED_TIME: Final = time(9)
 # The system actor's name on `register_user`: a seeded case file says so in its events.
@@ -275,6 +285,34 @@ class LateStage(Persona):
         return days
 
 
+class StudyAidMonths(BaseModel):
+    """The months of study grant (grant and housing supplement together) a persona records on
+    `recorded_on`, in one `amount` a month (phase 12 task 12.5, D13)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    # AGENTS.md rule 5: the file is marked as test data.
+    test: Literal[True]
+    persona: str
+    recorded_on: date
+    year: int
+    amount: Money
+    # The first day of each month with aid.
+    months: tuple[date, ...]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if not self.months:
+            raise ValueError("no months")
+        if len(set(self.months)) != len(self.months):
+            raise ValueError("a month is listed twice")
+        if any(m.day != 1 or m.year != self.year for m in self.months):
+            raise ValueError("a month is the first day of a month in the year")
+        if self.amount <= Money.zero():
+            raise ValueError("the amount is above zero")
+        return self
+
+
 def load_persona(name: str, directory: Path = PERSONAS_DIR) -> Persona:
     """The persona's file, checked against the golden documents."""
     path = directory / f"{name}.yaml"
@@ -297,7 +335,20 @@ def load_late_stage(name: str, directory: Path = LATE_STAGE_DIR) -> LateStage:
     return late
 
 
-def _read[P: Persona](model: type[P], path: Path) -> P:
+def load_study_aid(name: str, directory: Path = STUDY_AID_DIR) -> StudyAidMonths:
+    """The persona's study grant months, checked against the persona's own file: they are
+    recorded after it was seeded."""
+    path = directory / f"{name}.yaml"
+    aid = _read(StudyAidMonths, path)
+    if aid.persona != name:
+        raise PersonaError(f"{path}: persona {aid.persona!r} doesn't match the file name")
+    persona = load_persona(name)
+    if aid.recorded_on < persona.seeded_on:
+        raise PersonaError(f"{path}: recorded_on comes before the persona's seeded_on")
+    return aid
+
+
+def _read[P: BaseModel](model: type[P], path: Path) -> P:
     try:
         return model.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
     except (OSError, yaml.YAMLError) as error:
@@ -472,6 +523,26 @@ async def seed_late_stage(services: CommandServices, late: LateStage, keycloak_s
     seeding.clock.set(late.seeded_on)
     await run_recompute_benefits(seeding.services, user_id)
     return user_id
+
+
+async def seed_study_aid(services: CommandServices, aid: StudyAidMonths, keycloak_sub: str) -> UUID:
+    """Record the persona's study grant months on `recorded_on` for the subject's seeded case
+    file, as the user would (`record_study_aid`), then recompute the benefits on that day, which
+    settles the income limit finding. Returns the user's id."""
+    seeding = _Seeding(services)
+    async with services.session_factory() as session:
+        user = await UserRepository(session).get_by_keycloak_sub(keycloak_sub)
+    if user is None:
+        raise RuntimeError(f"no case file to record the study grant in for {aid.persona}")
+    seeding.clock.set(aid.recorded_on)
+    amount = aid.amount.model_dump(mode="json")
+    months = [{"month": month.isoformat(), "amount": amount} for month in aid.months]
+    await seeding.run(
+        "record_study_aid", {"year": aid.year, "months": months}, Actor.user(user.id), user.id
+    )
+    await seeding.run_jobs()
+    await run_recompute_benefits(seeding.services, user.id)
+    return user.id
 
 
 class _LateStageSeeding:
@@ -757,11 +828,18 @@ def persona_for(name: str, *, late: bool = False, locale: Locale | None = None) 
 
 
 async def seed_dev(
-    name: str, username: str, *, late: bool = False, locale: Locale | None = None
+    name: str,
+    username: str,
+    *,
+    late: bool = False,
+    locale: Locale | None = None,
+    study_aid: bool = False,
 ) -> UUID:
-    """Seed a dev realm test user with the persona's file, or its late-stage file (task 9.8)."""
+    """Seed a dev realm test user with the persona's file, or its late-stage file (task 9.8);
+    with `study_aid`, the persona's study grant months on top of it (task 12.5)."""
     settings = get_settings()
     persona = persona_for(name, late=late, locale=locale)
+    aid = load_study_aid(name) if study_aid else None
     sub = realm_subject(settings, username)
     engine = create_engine(settings)
     store = S3DocumentStore.from_settings(settings)
@@ -775,7 +853,10 @@ async def seed_dev(
     try:
         if isinstance(persona, LateStage):
             return await seed_late_stage(services, persona, sub)
-        return await seed_persona(services, persona, sub, benefits=True)
+        user_id = await seed_persona(services, persona, sub, benefits=True)
+        if aid is not None:
+            await seed_study_aid(services, aid, sub)
+        return user_id
     finally:
         store.close()
         await engine.dispose()
@@ -793,18 +874,29 @@ def main(argv: Sequence[str]) -> int:
         help=f"the persona's file after months of use ({', '.join(LATE_STAGE)}; task 9.8)",
     )
     parser.add_argument(
+        "--study-aid",
+        action="store_true",
+        help=f"also record the persona's study grant months ({', '.join(STUDY_AID)}; task 12.5)",
+    )
+    parser.add_argument(
         "--locale", choices=[locale.value for locale in Locale], help="instead of the persona's"
     )
     args = parser.parse_args(argv)
     if args.late and args.persona not in LATE_STAGE:
         parser.error(f"no late-stage file for {args.persona}")
+    if args.study_aid and (args.late or args.persona not in STUDY_AID):
+        parser.error(f"no study grant months for {args.persona}, or the late-stage file is asked")
     try:
         locale = None if args.locale is None else Locale(args.locale)
-        user_id = asyncio.run(seed_dev(args.persona, args.user, late=args.late, locale=locale))
+        user_id = asyncio.run(
+            seed_dev(
+                args.persona, args.user, late=args.late, locale=locale, study_aid=args.study_aid
+            )
+        )
     except PersonaError as error:
         print(f"seed: {error}", file=sys.stderr)
         return 1
-    stage = " (late stage)" if args.late else ""
+    stage = " (late stage)" if args.late else " (with study grant months)" if args.study_aid else ""
     print(f"seeded {args.persona}{stage} for {args.user} (user {user_id})")
     return 0
 

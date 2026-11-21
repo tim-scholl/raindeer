@@ -89,7 +89,23 @@
     "traceFirst": "Beloppet ändras första gången i {month}.",
     "traceSame": "Underlaget ändras första gången i {month}. Beloppet förblir detsamma.",
     "traceWithout": "Så här räknades det ut utan förändringen",
-    "traceWith": "Så här räknades det ut med förändringen"
+    "traceWith": "Så här räknades det ut med förändringen",
+    "student": {
+      "title": "Studiestödets inkomstgräns",
+      "intro": "Den här ändringens lön, {pay}, räknas för varje månad under {year} som ännu inte är registrerad:",
+      "caption": "Studiestödets inkomstgräns för {year}, utan och med ändringen",
+      "counted": "Inkomst som räknas för {year}",
+      "limit": "Gräns",
+      "excess": "Över gränsen",
+      "recovery": "FPA skulle återkräva",
+      "nothing": "Ingenting",
+      "recover": "FPA skulle återkräva {amount} för {count, plural, one {en månad} other {# månader}}.",
+      "safe": "Inget skulle återkrävas: den inkomst som räknas håller sig inom gränsen, inklusive FPA:s tolerans.",
+      "giveUp": "För att undvika det, {count, plural, one {avstå från en månad} other {avstå från # månader}}: {months}.",
+      "month": "{month} ({action, select, cancel {avbryt} other {återbetala}})",
+      "varies": "Lönen i den här ändringen varierar från månad till månad och kan därför inte läggas in i gränskontrollen som ett belopp. Pröva olika belopp under Förmåner.",
+      "link": "Öppna studiestödet under Förmåner"
+    }
   },
   "changes": {
     "title": "Vad som förändras",

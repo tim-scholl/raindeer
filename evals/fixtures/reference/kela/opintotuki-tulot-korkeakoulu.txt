@@ -1,0 +1,82 @@
+# Excerpt of https://www.kela.fi/tulojen-vaikutus-korkeakoulussa (Kela, "Sivu päivitetty 26.9.2026"), read 2026-11-21.
+# Only the lines the parameter seed and the study aid engine quote.
+
+Voit ansaita rahaa mihin aikaan vuodesta tahansa, kunhan tulosi eivät ylitä vuositulorajaasi. Tulosi lasketaan sen ajanjakson tuloiksi, jolloin ne on maksettu sinulle. Jos esimerkiksi työskentelet joulukuussa mutta sinulle maksetaan joulukuun palkka tammikuussa, lasketaan palkkasi tammikuun tuloksi.
+Tukikuukausi on kuukausi, jolta olet saanut opintorahaa tai asumislisää. Tukikuukaudeksi lasketaan myös sellainen kuukausi, jolta saat opintotukea vähemmän kuin normaalisti, esimerkiksi jos asut tilapäisesti vanhempiesi luona.
+Jos saat yleistä asumistukea, sinun ei tarvitse laskea sitä mukaan opintotuen vuositulorajaasi sisältyviin tuloihin.
+Tukikuukausia eivät opintotuen tulojen valvonnassa ole kuukaudet,
+joilta nostat pelkkää opintolainaa
+joilta saat pelkkää yleistä asumistukea
+joilta olet perunut tai palauttanut tuen
+Vuositulorajat vuosina 2025 ja 2026
+Opintotukikuukausien määrä vuodessa
+Vuosituloraja (euroa/kalenterivuosi)
+1
+38 023
+2
+35 786
+3
+33 549
+4
+31 312
+5
+29 075
+6
+26 838
+7
+24 601
+8
+22 364
+9
+20 127
+10
+17 890
+11
+15 653
+12
+13 416
+Jos vuositulorajasi ylittyy, voit joutua perumaan tai palauttamaan opintotukea. Jos tulosi ylittävät vuositulorajasi enintään 374 eurolla, sinun ei tarvitse perua tukea eikä maksaa tukea takaisin.
+Tuen peruminen tai palauttaminen kannattaa, jos huomaat, että tulosi ylittävät vuositulorajasi. Muuten joudumme perimään sinulta liikaa maksetun tuen takaisin, ja perittävään summaan lisätään 7,5 %:n korotus.
+Jos haluat palauttaa opintotukea oma-aloitteisesti, se täytyy tehdä seuraavan vuoden huhtikuun loppuun mennessä. Jos palautus on tullut liian myöhään tai olet palauttanut vain osan kuukauden tuesta, emme voi hyväksyä palautusta. Tässä tapauksessa maksamme palauttamasi tuen sinulle takaisin ja perimme sen myöhemmin. Perittävään summaan lisätään 7,5 %:n korotus.
+Veronalaiset ansio- ja pääomatulosi sisältyvät opintotuen vuositulorajan tuloihin. Otamme tulot huomioon bruttotuloina. Sinun ei tarvitse ilmoittaa veronalaisia tulojasi itse Kelaan, vaan Verohallinto ilmoittaa meille veronalaiset ansio- ja pääomatulosi automaattisesti.
+tietyt Kelan maksamat tuet, kuten opintoraha, opintorahan huoltajakorotus ja oppimateriaalilisä, opintotuen asumislisä, koulumatkatuki, yleinen asumistuki ja lapsilisä
+Saamme Verohallinnosta automaattisesti tiedot veronalaisista tuloistasi. Näistä tuloista vähennämme maksamamme opintorahat, ja lisäämme niihin ulkomailla saadut tulot, jos sellaisia on. Tämän jälkeen teemme tulovalvonnan.
+Teemme tulovalvonnan aina helmikuussa ja tarkastelemme tuolloin toissa vuoden eli edellistä edeltävän vuoden tulojasi. Esimerkiksi vuoden 2026 helmikuussa tarkastelemme vuoden 2024 vuosituloja.
+Jos tulosi ylittävät vuositulorajan enintään 374 eurolla, sinun ei tarvitse maksaa tukea takaisin. Jos ylitys on enemmän kuin 374 euroa, tarkista seuraavasta taulukosta, kuinka monelta kuukaudelta sinun täytyy maksaa opintotukea takaisin.
+Aloitamme tuen perimisen takaisin kalenterivuoden viimeisestä tukikuukaudesta. Esimerkiksi jos sinun täytyy maksaa takaisin 1 kuukauden tuki, perimme sinulta takaisin joulukuun tuen. Jos taas takaisin perittäviä kuukausia on 3, täytyy sinun maksaa takaisin joulu-, marras- ja lokakuun tuet.
+Takaisin perittävään summaan lisätään 7,5 %:n korotus.
+Kuinka monelta kuukaudelta tukea peritään takaisin, jos tuloraja on ylittynyt vuonna 2025 tai 2026?
+Vuositulorajan ylitys (euroa)
+Tukikuukausia peritään takaisin
+374,01 – 2 237,00
+1
+2 237,01 – 4 474,00
+2
+4 474,01 – 6 711,00
+3
+6 711,01 – 8 948,00
+4
+8 948,01 – 11 185,00
+5
+11 185,01 – 13 422,00
+6
+13 422,01 – 15 659,00
+7
+15 659,01 – 17 896,00
+8
+17 896,01 – 20 133,00
+9
+20 133,01 – 22 370,00
+10
+22 370,01 – 24 607,00
+11
+24 607,01 –
+12
+Esimerkki: miten tuen takaisinperinnältä voi välttyä?
+Aleksi on saanut vuoden 2025 aikana 9 kuukauden ajalta opintorahaa 279 e/kk ja syyslukukaudella asumislisää 248 e/kk. Vuosituloraja 9 tukikuukaudelta on 20 127 euroa.
+Aleksin vuositulot ovat 23 500 euroa. Jos hän palauttaa 2 kuukauden opintorahat (558 e), on tukikuukausia vähemmän. Vuosituloraja nousee 24 601 euroon, eikä Aleksilta peritä tukea takaisin.
+Jos Aleksi ei palauta tukea, vuositulorajan ylitys on 3 373 euroa. Kela perii häneltä takaisin 2 kuukauden opintorahat ja asumislisät. Takaisin perittävä summa on 1 054 euroa, johon lisätään 7,5 %:n korotus. Yhteensä takaisin perittävää on 1 133,05 euroa
+Tulosi lasketaan sen ajanjakson tuloiksi, jolloin ne on maksettu sinulle. Katsomme, että olet saanut tulot opiskeluaikana, jos et ilmoita meille erikseen uudelleenkäsittelypyynnössäsi, milloin tulot on sinulle maksettu. Jos tulojesi maksuajankohtaa ei ole mahdollista määritellä (esimerkiksi elinkeinotoiminnan ansiotulot), jaamme tulosi tasan vuoden jokaiselle kuukaudelle.
+1 118 euroa × opiskeluajan tukikuukausien määrä + 3 355 euroa × opiskeluajan tuettomien kuukausien määrä (+ 374 euroa).
+Sivu päivitetty
+26.9.2026
