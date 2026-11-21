@@ -199,6 +199,25 @@ The limits as for the others: no agent answer was recorded on this file. The car
 model income from abroad, the special rules for the year studies start or end, or months with
 only a student loan (the card says so); the figures are Kela's rules, not a decision of Kela's.
 
+## Quick wins
+
+Four small features of phase 13 that need no model and no recording (`docs/tasks/phase-13.md`;
+`frontend/e2e/quick-wins.spec.ts` walks the first three, read-only). They work on the files
+above; use English. The corpus must be synced on the dev database (`just corpus-sync`), or the
+law's sections have no wording to open.
+
+| Where to click | What to say |
+| --- | --- |
+| `eero.testi`: Benefits, the housing allowance card, "How we know this" | "Every amount can be traced back." The graph runs left to right: his Kela letter and answers, the facts in his file with who confirmed them and when, the law (938/2014) and the rule values, the calculation steps, the amount, and last the decision checked. The housing allowance is the decision's amount (412.00 euros); our own calculation differs, which is why "Show the finding" opens the card from Now. Hover or tab to a box to light up what feeds it; on a phone the columns stack and each box says in words what it comes from |
+| `anna.testi`: Benefits, "Social assistance", "Our calculation for October 2026", then the link "1412/1997, section 9" | The sheet lists every wording of the section, and by default compares with the previous one: underlined text was added, struck-through text was removed, in the law's own words. "We show what the law says, not what it means for you" |
+| The same, "1412/1997, section 7 a" | "A newer wording applies from" 1 December 2026: this is the wording in force on the demo day, and "See what changed" shows the next one. The picker compares any two wordings |
+| `anna.testi`: Timeline, "Download calendar (.ics)" | One file, `raindeer-calendar.ics`, with the dates she has confirmed: the tracked deadline, any active obligation and any reply awaited, as all-day events without alarms. Importing it twice updates the events. Proposed deadlines are left out on purpose |
+| A file with a failed document (`iida.testi`: Now, the attention list), "Dismiss" | The document leaves Now but stays on Documents with its Retry; a new failure shows on Now again. This writes: do it last and reset after. Don't press Retry in a replayed demo, no intake answer was recorded for it |
+
+The limits as for the others: the lineage and the diffs read the file and the corpus, so they
+are free in replay. The graph covers benefit amounts only; deadlines and the study grant have no
+lineage yet.
+
 ## Reset between runs
 
 `just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's

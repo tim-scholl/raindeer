@@ -305,7 +305,7 @@ Notes:
 - Texts to sign off, `timeline.calendar.*`: download "Download calendar (.ics)" / "Lataa kalenteri (.ics)" / "Ladda ner kalender (.ics)"; empty "Nothing to put in a calendar yet: no tracked deadline, active obligation or awaited reply." / "Kalenteriin ei ole vielä mitään vietävää: ei seurattavaa määräaikaa, voimassa olevaa velvoitetta eikä odotettua vastausta." / "Inget att lägga i en kalender ännu: ingen följd tidsfrist, ingen aktiv skyldighet och inget väntat svar."
 
 ## 13.7 The flow test, the e2e spec and the runbook
-Status: todo
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: backend/tests/integration/test_phase13_flow.py (new), frontend/e2e/quick-wins.spec.ts (new),
   docs/showcase.md (a "Quick wins" section), docs/owner-checklist.md
@@ -322,10 +322,13 @@ Checks: `uv run pytest tests/integration/test_phase13_flow.py tests/integration/
 - The runbook's "Quick wins" section; the checklist's phase 13 items.
 
 Done when:
-- [ ] The flow test passes; `test_seed.py` still passes for every persona
-- [ ] `quick-wins.spec.ts` compiles (`playwright test --list`); run by the owner after the run
+- [x] The flow test passes; `test_seed.py` still passes for every persona
+- [x] `quick-wins.spec.ts` compiles (`playwright test --list`); run by the owner after the run
 
 Notes:
+- Evidence: `test_phase13_flow.py` (2 tests) and `test_seed.py` 9 passed; Ruff clean; `playwright test --list` lists 2 tests; lint, format, tsc clean. The flow test syncs 938/2014, 1412/1997 and 48/2026 from the recorded Finlex fixtures, seeds the parameters, Eero (`seed_late_stage`) and Jari (`seed_persona`) at 2026-10-05T06:00Z, inside a rolled-back transaction; no seed or persona file changed.
+- Jari's §9 is cited through a `rule_of` edge (his trace's basic amount is an external parameter); §9's previous wording in the test is the one ending where the cited one begins.
+- `quick-wins.spec.ts` (read-only, asserts no non-GET request) not run; its locators come from the en messages and components. The runbook's "Quick wins" section added before "Reset between runs"; its Dismiss row not checked in the demo; the checklist's phase 13 items left as they are.
 
 Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff (from
 the run's merge commit to `HEAD`) against the phase criteria and `AGENTS.md`; the run summary;
