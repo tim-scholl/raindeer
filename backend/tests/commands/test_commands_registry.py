@@ -38,6 +38,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     # Runs directly only for a draft an agent created in the same thread (ADR-0025).
     "discard_draft": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
     "dismiss_deadline": (frozenset({USER, AGENT}), AgentMode.PROPOSE),
+    # Takes a failed document off Now only; agents don't (task 13.1).
+    "dismiss_document": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_fact": (frozenset({USER}), AgentMode.FORBIDDEN),
     "dismiss_finding": (frozenset({USER}), AgentMode.FORBIDDEN),
     "end_obligation": (frozenset({USER}), AgentMode.FORBIDDEN),

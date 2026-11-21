@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api/schema";
@@ -31,23 +32,29 @@ const isIdAction = (action: S["UserAction"]): action is IdAction =>
  */
 export type OnRun = (action: S["UserAction"], result: Promise<unknown>) => void;
 
-/** One button per action the view lists, each running that command on `on`. */
+/**
+ * One button per action the view lists, each running that command on `on`; `children` are further
+ * buttons of the screen in the same row.
+ */
 export function ActionButtons({
   actions,
   on,
   onRun,
+  children,
 }: {
   actions: S["UserAction"][];
   on: S["ObjectRef"];
   onRun?: OnRun;
+  children?: ReactNode;
 }) {
   const shown = actions.filter(isIdAction);
-  if (shown.length === 0) return null;
+  if (shown.length === 0 && !children) return null;
   return (
     <div className="flex flex-wrap items-start gap-2 pt-1.5">
       {shown.map((action) => (
         <ActionButton key={action} action={action} on={on} onRun={onRun} />
       ))}
+      {children}
     </div>
   );
 }

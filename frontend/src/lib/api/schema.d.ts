@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commands/dismiss_document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Document */
+        post: operations["dismiss_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commands/dismiss_fact": {
         parameters: {
             query?: never;
@@ -2175,6 +2192,14 @@ export interface components {
              */
             deadline_id: string;
         };
+        /** DismissDocument */
+        DismissDocument: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+        };
         /** DismissFact */
         DismissFact: {
             /**
@@ -2342,6 +2367,8 @@ export interface components {
         DocumentsView: {
             /** Documents */
             documents: components["schemas"]["DocumentItem"][];
+            /** Attention Dismissed Ids */
+            attention_dismissed_ids: string[];
         };
         /** Draft */
         Draft: {
@@ -6146,6 +6173,69 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DismissDeadline"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Actor not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_document: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissDocument"];
             };
         };
         responses: {

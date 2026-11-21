@@ -124,6 +124,7 @@ const reviewed = [documentItem()];
 function serve({
   view = () => full,
   documents = () => reviewed,
+  dismissed = () => [],
   profile = answered,
   upload,
   study,
@@ -131,6 +132,7 @@ function serve({
 }: {
   view?: () => S["NowView"];
   documents?: () => S["DocumentItem"][];
+  dismissed?: () => string[];
   profile?: S["MeView"];
   upload?: () => Response;
   study?: S["StudyAidView"];
@@ -141,7 +143,10 @@ function serve({
     const path = new URL(request.url).pathname;
     if (path === "/api/v1/now") return Response.json(view());
     if (path === "/api/v1/documents")
-      return Response.json({ documents: documents() });
+      return Response.json({
+        documents: documents(),
+        attention_dismissed_ids: dismissed(),
+      });
     if (path === "/api/v1/me") return Response.json(profile);
     if (path === "/api/v1/study-aid" && study) return Response.json(study);
     if (path === "/api/v1/file" && file) return Response.json(file);
@@ -1113,6 +1118,97 @@ describe("Now: the study grant card", () => {
       }
       if (locale === "fi")
         expectOnlyValues(region, ["4 338,00 €", "5 036,00 €", "2026"]);
+    }, 30_000);
+  });
+});
+
+describe("Now: dismissing a failed document (task 13.1)", () => {
+  const failedId = "0190a000-0000-7000-8000-0000000000e1";
+  const failed = documentItem({
+    id: failedId,
+    status: "failed",
+    type: "kela_decision",
+    failure_reason: "models_unavailable",
+    actions: ["retry_document"],
+  });
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    localStorage.clear();
+  });
+
+  it("offers Dismiss beside Try again on a failed row", async () => {
+    serve({ view: () => empty, documents: () => [failed] });
+    renderIn("en", <Now />);
+    const attention = await findRegion("Needs your attention");
+    const row = within(attention).getByRole("article", {
+      name: "Kela decision",
+    });
+    const retry = within(row).getByRole("button", { name: "Try again" });
+    const dismiss = within(row).getByRole("button", { name: "Dismiss" });
+    expect(dismiss.parentElement).toBe(retry.parentElement);
+  });
+
+  it("leaves a dismissed failed document out of the list, and out of nothing else", async () => {
+    serve({
+      view: () => empty,
+      documents: () => [failed, documentItem()],
+      dismissed: () => [failedId],
+    });
+    renderIn("en", <Now />);
+    await screen.findByText(messages.en.now.attention.empty);
+    expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+    // Still on the dashboard's latest documents, which link to Documents.
+    expect(
+      within(region("Latest documents")).getByRole("link", {
+        name: "Kela decision",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("runs dismiss_document and the row leaves once the view says so", async () => {
+    let dismissed: string[] = [];
+    const commands = serve({
+      view: () => ({ ...empty, drafts_needing_action: [draftSummary] }),
+      documents: () => [failed],
+      dismissed: () => dismissed,
+    });
+    renderIn("en", <Now />);
+    const button = await screen.findByRole("button", { name: "Dismiss" });
+    dismissed = [failedId];
+    await userEvent.setup().click(button);
+    await waitFor(() =>
+      expect(
+        within(region("Needs your attention")).queryByRole("article", {
+          name: "Kela decision",
+        }),
+      ).toBeNull(),
+    );
+    expect(commands).toEqual([["dismiss_document", { document_id: failedId }]]);
+  });
+
+  describe.each(locales)("in %s", (locale) => {
+    it("renders the row with Dismiss with no serious axe violation at 1280 and 360 px in both themes", async () => {
+      serve({ view: () => empty, documents: () => [failed] });
+      const { container } = renderIn(locale, <Now />);
+      const dismiss = messages[locale].now.attention.dismiss;
+      await screen.findByRole("button", { name: dismiss });
+      const width = window.innerWidth;
+      try {
+        for (const theme of ["light", "dark"]) {
+          document.documentElement.dataset.theme = theme;
+          for (const size of [1280, 360]) {
+            window.innerWidth = size;
+            await act(async () => {
+              window.dispatchEvent(new Event("resize"));
+            });
+            expect(await violations(container)).toEqual([]);
+          }
+        }
+      } finally {
+        window.innerWidth = width;
+        delete document.documentElement.dataset.theme;
+      }
     }, 30_000);
   });
 });

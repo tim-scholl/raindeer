@@ -1,7 +1,8 @@
 """retry_document: the user sends a failed document through intake again (user only, ADR-0015).
 
 `failed` → `received`, the reason and the type cleared, and the intake job queued after commit.
-A document only fails before anything was recorded from it, so there is nothing to undo.
+A document only fails before anything was recorded from it, so there is nothing to undo. The
+user's dismissal from Now (`dismiss_document`) is cleared, so a new failure shows again.
 """
 
 from collections.abc import Sequence
@@ -33,6 +34,8 @@ async def retry_document(ctx: CommandContext, input: RetryDocument) -> Sequence[
         type=DocumentType.UNCLASSIFIED,
         updated_at=touched_at(ctx, document),
     )
-    await DocumentRepository(ctx.session, ctx.cipher).update(received)
+    repository = DocumentRepository(ctx.session, ctx.cipher)
+    await repository.update(received)
+    await repository.set_attention_dismissed(received.id, None)
     request_intake(ctx, received.id)
     return [document_ref(received)]

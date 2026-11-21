@@ -873,6 +873,76 @@
         }
       }
     },
+    "/v1/commands/dismiss_document": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Dismiss Document",
+        "operationId": "dismiss_document",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/dismiss_fact": {
       "post": {
         "tags": [
@@ -6270,6 +6340,21 @@
         ],
         "title": "DismissDeadline"
       },
+      "DismissDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "DismissDocument"
+      },
       "DismissFact": {
         "properties": {
           "fact_id": {
@@ -6664,12 +6749,21 @@
             },
             "type": "array",
             "title": "Documents"
+          },
+          "attention_dismissed_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Attention Dismissed Ids"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "documents"
+          "documents",
+          "attention_dismissed_ids"
         ],
         "title": "DocumentsView"
       },

@@ -102,7 +102,7 @@ Owner prerequisites (`docs/owner-checklist.md`, phase 13): phase 99's pull reque
 --project=default` against the running demo; sign off the texts and the logged decisions.
 
 ## 13.1 Dismiss a failed document from Now
-Status: todo
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: backend/src/raindeer/db/migrations/versions/0014_documents_attention_dismissed.py (new),
   backend/src/raindeer/db/models/case_file.py (the column), backend/src/raindeer/db/repositories/case_file.py
@@ -128,15 +128,19 @@ Checks: `uv run pytest tests/commands/test_commands_dismiss_document.py tests/co
   count such a document, they follow the same rule.
 
 Done when:
-- [ ] Command tests: dismiss on a failed document, refusal on every other status, the repeat, a
+- [x] Command tests: dismiss on a failed document, refusal on every other status, the repeat, a
   retry clearing it; the documents view's ids; the migration up and down on the test database
-- [ ] `get_document`'s output is unchanged: the agents' replay tests pass and `DocumentItem`'s
+- [x] `get_document`'s output is unchanged: the agents' replay tests pass and `DocumentItem`'s
   schema in `openapi.json` didn't change
-- [ ] Vitest: a dismissed failed document leaves the attention list and the button runs the
+- [x] Vitest: a dismissed failed document leaves the attention list and the button runs the
   command; axe at 1280 and 360 px in both themes; every new key in fi, sv and en
-- [ ] `just migrate` ran on the dev database (D9)
+- [x] `just migrate` ran on the dev database (D9)
 
 Notes:
+- Evidence: task pytest line 332 passed (0014 up and down on the test database); agents' replays and What if 1423 passed; Vitest now and messages 49 passed (axe fi/sv/en, 1280/360, both themes); `evals/fixtures/llm` unchanged; `openapi.json` changes only `DismissDocument`, its path and `DocumentsView`; `just migrate` ran 0013 -> 0014 on the dev database.
+- `DocumentsView.attention_dismissed_ids`; refusal 422 `invalid_input` type `not_failed`; dismiss leaves `updated_at`; shell counts unchanged (they count only extracted documents).
+- Outside Owns, minimal: `document-status.tsx` (`extraActions`) and `action-buttons.tsx` (`children`) so Dismiss sits beside Retry.
+- Texts to sign off (`now.attention.dismiss`): en "Dismiss", fi "Ohita", sv "Avfärda".
 
 ## 13.2 The law's versions and their diff (backend)
 Status: todo

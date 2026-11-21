@@ -34,6 +34,9 @@ class DocumentRow(CaseTable, Base):
     received_at: Mapped[datetime]
     # A reason code, set exactly when the document failed.
     failure_reason: Mapped[str | None]
+    # When the user took the failed document off Now (task 13.1). Not part of the domain
+    # `Document`: only `DocumentRepository` reads and writes it.
+    attention_dismissed_at: Mapped[datetime | None]
 
 
 class ExtractionRow(CaseTable, Base):

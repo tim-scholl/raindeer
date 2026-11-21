@@ -9,6 +9,7 @@ from query_support import NOW, Seeder, register
 
 from raindeer.commands._framework import CommandServices
 from raindeer.domain.fact_keys import ProvenanceKind
+from raindeer.domain.ids import new_id
 from raindeer.domain.kinds import DeadlineKind, DecisionField, DocumentType, ScenarioType
 from raindeer.domain.refs import ObjectRef, ObjectType
 from raindeer.domain.statuses import (
@@ -23,6 +24,7 @@ from raindeer.domain.values import DatePeriod, Money
 from raindeer.engines.deadlines.appeal import AppealDeadline, appeal_deadline
 
 ISO_NOW = NOW.isoformat().replace("+00:00", "Z")
+_REASON = DocumentFailureReason.UNREADABLE
 
 
 async def _seeder(services: CommandServices, sign_in: Callable[[UUID], None]) -> Seeder:
@@ -94,6 +96,48 @@ async def test_a_document_of_a_type_not_read_has_no_retry(
     assert items[str(unavailable.id)]["actions"] == ["retry_document"]
     detail = (await client.get(f"/v1/documents/{unsupported.id}")).json()
     assert detail["document"]["actions"] == []
+
+
+async def _command(client: httpx.AsyncClient, name: str, document_id: UUID) -> None:
+    response = await client.post(
+        f"/v1/commands/{name}",
+        json={"document_id": str(document_id)},
+        headers={"Idempotency-Key": str(new_id())},
+    )
+    assert response.status_code == 200, response.text
+
+
+async def test_the_list_names_the_dismissed_failed_documents_and_leaves_the_items_alone(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    dismissed = await seed.document(status=DocumentStatus.FAILED, failure_reason=_REASON)
+    open_failed = await seed.document(status=DocumentStatus.FAILED, failure_reason=_REASON)
+    await seed.document()
+    before = (await client.get("/v1/documents")).json()
+    assert before["attention_dismissed_ids"] == []
+
+    await _command(client, "dismiss_document", dismissed.id)
+
+    after = (await client.get("/v1/documents")).json()
+    assert after["attention_dismissed_ids"] == [str(dismissed.id)]
+    assert str(open_failed.id) not in after["attention_dismissed_ids"]
+    # R1: the items, and the document an agent's `get_document` serves, carry no trace of it.
+    assert after["documents"] == before["documents"]
+    detail = (await client.get(f"/v1/documents/{dismissed.id}")).json()
+    assert "dismissed" not in str(detail)
+
+
+async def test_a_retried_document_is_no_longer_listed_as_dismissed(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    seed = await _seeder(services, sign_in)
+    failed = await seed.document(status=DocumentStatus.FAILED, failure_reason=_REASON)
+    await _command(client, "dismiss_document", failed.id)
+
+    await _command(client, "retry_document", failed.id)
+
+    assert (await client.get("/v1/documents")).json()["attention_dismissed_ids"] == []
 
 
 async def test_a_document_parsing_for_more_than_ten_minutes_is_delayed(

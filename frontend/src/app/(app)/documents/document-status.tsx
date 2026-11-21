@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { ActionButtons } from "@/components/objects/action-buttons";
 import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
@@ -44,8 +45,17 @@ export function DocumentStatusChip({
   );
 }
 
-/** Where intake is, why it gave up, and the retry when one can help. */
-export function DocumentStatus({ document }: { document: S["DocumentItem"] }) {
+/**
+ * Where intake is, why it gave up, and the retry when one can help; `extraActions` sit beside it
+ * (Now's Dismiss).
+ */
+export function DocumentStatus({
+  document,
+  extraActions,
+}: {
+  document: S["DocumentItem"];
+  extraActions?: ReactNode;
+}) {
   const t = useTranslations("documents");
   return (
     <div className="flex flex-col items-start gap-1.5 text-sm">
@@ -61,7 +71,9 @@ export function DocumentStatus({ document }: { document: S["DocumentItem"] }) {
       <ActionButtons
         actions={document.actions}
         on={{ type: "document", id: document.id }}
-      />
+      >
+        {extraActions}
+      </ActionButtons>
     </div>
   );
 }
