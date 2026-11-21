@@ -1,0 +1,310 @@
+# Phase 13 — Quick wins: lineage, the law's changes, a calendar and a quieter Now
+
+Execution: orchestrated
+Branch: phase-13/quick-wins
+Run mode: fast
+
+Goal: four zero-model features that reuse what the case file already holds. A benefit's amount
+opens a graph of how we know it (documents, facts and who confirmed them, the law and parameters,
+the rule steps, the amount, the decision and the finding); a cited section shows what changed
+between its versions; the Timeline downloads the confirmed dates as a calendar file; and a failed
+document can be taken off Now. No model call, no recorded request changed, no legal value.
+Spec: `STATUS.md` → "Then" and "Later / parked ideas" (the candidates of 2026-11-20 and
+2026-11-21); `docs/product-concept.md` → "Ongoing loop" (findings when rules change) and the
+principles on provenance.
+Decisions: ADR-0006, ADR-0008, ADR-0009, ADR-0011, ADR-0015, ADR-0020, ADR-0024, ADR-0026,
+ADR-0028, ADR-0031, ADR-0032. No new ADR (D4).
+Branch: `phase-13/quick-wins`, from `phase-12/student-pack` at `0daa711` (owner, 2026-11-21),
+with `origin/main` merged in as the run's first step (D2). Once phase 12's pull request merges,
+the phase's diff to `main` is phase 13's alone.
+
+Phase done when:
+- [ ] On Eero's seeded file (late-stage Aleksi) at the demo clock, the housing allowance's lineage
+  links the decision's document, the confirmed facts with their confirming event, 938/2014's
+  section versions and parameters, the rule steps, the amount, the decision's amount and the
+  open `calculation_differs` finding (`test_phase13_flow.py`)
+- [ ] On Jari's seeded file (`anna.testi`), a cited 1412/1997 section lists its versions, its diff
+  against the previous version is non-empty, and §7a shows the wording that applies from
+  2026-12-01 (`test_phase13_flow.py`)
+- [ ] A failed document dismissed from Now leaves Now and stays on Documents with Retry; a retry
+  brings it back if it fails again (backend tests and Vitest)
+- [ ] The Timeline's calendar file holds exactly the tracked deadlines, the active obligations'
+  next due dates and the submitted drafts' reply dates as all-day events (Vitest)
+- [ ] The lineage page, the section sheet's diff, the calendar button and the dismiss button render
+  in fi, sv and en with no serious axe violation at 1280 and 360 px in both themes (Vitest;
+  `quick-wins.spec.ts` written, run by the owner after the run)
+- [ ] No recorded request changed: `git diff --stat 0daa711 -- evals/fixtures/llm` is empty, and
+  the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`)
+- [ ] `just lint test` green on the final branch; the reviewer's phase pass has no blocking finding
+
+## Rules for the run
+
+- R1 No model call, no recording, no prompt change. What the agents' tools return stays byte for
+  byte: `DocumentItem` and `DocumentDetail` (`get_document`), `BenefitCard` (`list_benefits`) and
+  every other tool output. New data goes into new views or new fields of views no tool serves. A
+  task that makes a cassette miss is wrong: restructure, don't re-record.
+- R2 The domain `Document`, the export bundle (schema version 8) and every persona file under
+  `evals/personas/` stay as they are. Test data for this phase is written by the tests themselves.
+- R3 No legal value, parameter or deadline rule is added or changed. The diff shows the corpus's
+  own wording; no text says what a change means for the user.
+- R4 Texts drafted in en, fi and sv, listed in the task's Notes for the owner's sign-off.
+- R5 One migration, 0014 (13.1). The run applies it to the dev database with `just migrate` right
+  after 13.1's tests pass (D9), because the running demo serves this checkout. No other migration.
+- R6 No new dependency, backend or frontend (D8). Amounts and dates come from the API only; the
+  frontend computes none.
+
+## Up-front decisions
+
+All answered by the owner in the planning session of 2026-11-21. Ready for `/run-phase 13` once
+phase 99 is on `main` (owner checklist).
+
+- [x] D1 Scope — seven candidates (calendar export, a data-request pack, the lineage graph, the
+  law-change diff, the monthly money flow, dismissing a failed document, deleting a document) —
+  **the lineage graph, the law-change diff, the calendar export and dismissing a failed document**;
+  the data-request pack, the monthly money flow (gross wages against rent need a tax figure),
+  raising `rule_change` findings (seeded files would change the agents' cassettes) and deleting a
+  document go to later (owner, 2026-11-21)
+- [x] D2 Branch — stacked on phase 12 / from `main` after phase 12 merges — **from
+  `phase-12/student-pack` at `0daa711`**; the run's first step is `git fetch origin` and
+  `git merge origin/main` (phase 9's merge, PR #17, and phase 99's leaderboard: `leaderboard/`,
+  `justfile`, `STATUS.md`, `docs/tasks/phase-99.md`; no migration), no rebase; a `STATUS.md`
+  conflict keeps both sides (owner, 2026-11-21)
+- [x] D3 Run mode and models — **`Run mode: fast`; Sonnet high for every task but 13.5, the
+  lineage graph's frontend, on Opus high** (design-heavy: layout, connectors, the list for screen
+  readers, 360 px). No task holds legal values, so none is `Review: own` (owner, 2026-11-21)
+- [x] D4 Deleting a document — draft the ADR now / not now — **not now**: stays under "Later /
+  parked ideas" with its open questions; no ADR in this phase (owner, 2026-11-21)
+- [x] D5 Where "dismissed from Now" is stored — a column / a document status — **a nullable column
+  `documents.attention_dismissed_at` (migration 0014)**, read only by the documents list
+  (`DocumentsView`, a list of the dismissed ids beside `documents`), never by `DocumentItem` (R1)
+  (owner, 2026-11-21)
+- [x] D6 Dismissing — **offered on every failed document in Now's attention list; it stays on
+  Documents with its Retry; a retry clears the dismissal, so a new failure shows again; no
+  separate undo; the export bundle unchanged** (owner, 2026-11-21)
+- [x] D7 The calendar file — **confirmed dates only**: tracked deadlines (not proposed, done,
+  missed or dismissed), active obligations' next due date, submitted and awaiting drafts' reply
+  dates; all-day events; a stable UID per object so a new download updates them; no alarms; a
+  one-off download built in the frontend from `GET /v1/timeline` with the user's language for the
+  titles, no subscription feed (owner, 2026-11-21)
+- [x] D8 Drawing and diffing — **no new dependency**: the diff is computed in the backend with
+  Python's `difflib`, word-level per subsection; the graph and the diff are plain HTML and SVG as
+  the existing charts are (owner, 2026-11-21)
+- [x] D9 Migration 0014 on the dev database — **the run runs `just migrate` right after 13.1's
+  tests pass** (owner, 2026-11-21)
+- [x] D10 The law diff — **against the previous version by default, with a picker for any other
+  version of the section in the same language; the sheet notes that a newer wording applies from
+  its date when one exists after the date the section is cited for** (owner, 2026-11-21)
+- [x] D11 The lineage graph's scope — **benefit amounts on Benefits**: each Benefits card opens
+  its amount's lineage; deadlines and the study aid later (owner, 2026-11-21)
+
+Owner prerequisites (`docs/owner-checklist.md`, phase 13): phase 99's pull request merged into
+`main` before `/run-phase 13`. After the run: `RAINDEER_E2E_REUSE_SERVER=1 just e2e quick-wins
+--project=default` against the running demo; sign off the texts and the logged decisions.
+
+## 13.1 Dismiss a failed document from Now
+Status: todo
+Model: sonnet high
+Owns: backend/src/raindeer/db/migrations/versions/0014_documents_attention_dismissed.py (new),
+  backend/src/raindeer/db/models/case_file.py (the column), backend/src/raindeer/db/repositories/case_file.py
+  (`DocumentRepository`'s read and write of it), backend/src/raindeer/commands/dismiss_document.py
+  (new), backend/src/raindeer/commands/retry_document.py, backend/src/raindeer/commands/__init__.py,
+  backend/src/raindeer/queries/documents.py (`DocumentsView` only), backend/openapi.json,
+  frontend/src/lib/api/schema.d.ts, frontend/src/app/(app)/now/attention-list.tsx,
+  frontend/src/messages/{en,fi,sv}/now.json, and their tests
+Depends on: —
+Checks: `uv run pytest tests/commands/test_commands_dismiss_document.py tests/commands/test_commands_intake.py tests/commands/test_commands_registry.py tests/queries/test_queries_documents.py tests/db tests/test_openapi.py -q`;
+  Ruff and mypy on the touched files; `pnpm gen:api`, `pnpm typecheck`, `pnpm lint`,
+  `pnpm exec vitest run "src/app/(app)/now" src/messages`; then `just migrate` (D9)
+
+- Migration 0014: `documents.attention_dismissed_at`, nullable timestamp, plaintext (ADR-0009's
+  rule: timestamps stay plaintext). Downgrade drops it.
+- `dismiss_document` (user only): a failed document's `attention_dismissed_at` set to the
+  command's time; refused (`not_failed`) otherwise; a repeat is a no-op. `retry_document` clears
+  it. The document's status, failure reason and lifecycle are untouched. Tests first.
+- `DocumentsView` gains the dismissed documents' ids beside `documents`; `DocumentItem`,
+  `DocumentDetail` and the domain `Document` stay as they are (R1, R2).
+- Now's attention list leaves out a dismissed document and gives every failed row a Dismiss
+  button beside Retry (the `useCommand` pattern of the other row actions). If the shell's counts
+  count such a document, they follow the same rule.
+
+Done when:
+- [ ] Command tests: dismiss on a failed document, refusal on every other status, the repeat, a
+  retry clearing it; the documents view's ids; the migration up and down on the test database
+- [ ] `get_document`'s output is unchanged: the agents' replay tests pass and `DocumentItem`'s
+  schema in `openapi.json` didn't change
+- [ ] Vitest: a dismissed failed document leaves the attention list and the button runs the
+  command; axe at 1280 and 360 px in both themes; every new key in fi, sv and en
+- [ ] `just migrate` ran on the dev database (D9)
+
+Notes:
+
+## 13.2 The law's versions and their diff (backend)
+Status: todo
+Model: sonnet high
+Owns: backend/src/raindeer/corpus/diff.py (new), backend/src/raindeer/db/repositories/corpus.py
+  (a section's versions), backend/src/raindeer/api/corpus.py, backend/openapi.json,
+  frontend/src/lib/api/schema.d.ts, backend/tests/corpus/test_corpus_diff.py (new),
+  backend/tests/queries/test_queries_corpus_api.py
+Depends on: 13.1 (shares `openapi.json`)
+Checks: `uv run pytest tests/corpus/test_corpus_diff.py tests/queries/test_queries_corpus_api.py tests/test_openapi.py -q`;
+  Ruff and mypy on the touched files; `pnpm gen:api`, `pnpm typecheck`
+
+- `corpus/diff.py`, pure, on `difflib`: two section versions' headings and subsections compared
+  word by word, per subsection (matched by position and number), with added and removed
+  subsections; output as runs of `equal`, `insert` and `delete` text. Tests first, on short
+  wordings and on two real versions from the fixtures (1412/1997 §9 before and after 2026-02-01).
+- `GET /v1/corpus/section-versions/{id}/versions`: every version of that section in the same
+  language, by `valid_from`, with its validity and flags. `GET /v1/corpus/section-versions/{id}/diff?against={other_id}`:
+  the diff, 422 when the other version is of another section or language. Read-only, no event.
+  `SectionVersionDetail` stays as it is.
+
+Done when:
+- [ ] Diff tests: an unchanged section, a changed word, an added and a removed subsection, a
+  changed heading, the 1412/1997 §9 pair
+- [ ] API tests: the version list's order and language, the diff, the 422s and a 404
+
+Notes:
+
+## 13.3 The lineage of a benefit's amount (backend)
+Status: todo
+Model: sonnet high
+Owns: backend/src/raindeer/queries/lineage.py (new), backend/src/raindeer/api/queries.py (the
+  route), backend/openapi.json, frontend/src/lib/api/schema.d.ts,
+  backend/tests/queries/test_queries_lineage.py (new)
+Depends on: 13.2 (shares `openapi.json`)
+Checks: `uv run pytest tests/queries/test_queries_lineage.py tests/queries/test_queries_benefits_trace.py tests/test_openapi.py -q`;
+  Ruff and mypy on the touched files; `pnpm gen:api`, `pnpm typecheck`
+
+- `GET /v1/benefits/{benefit_id}/lineage`: nodes and edges for the card's amount, built from what
+  `load_benefits` and `load_provenance` already compute (reuse their functions, no second
+  calculation). Nodes: the source of each fact (document, onboarding answer, correction), the
+  facts (value, status, the event that confirmed them: command, actor, date), the decisions, the
+  parameters with their corpus section version or external source, the cited sections, the rule
+  steps (code, result), the amount, and, when the card has a reproduction, the decision's amount,
+  the recomputed amount and the open `calculation_differs` finding. Every node carries the
+  `ObjectRef` or section version id the frontend opens. Edges say what fed what.
+- Read-only, no event; a benefit without a trace answers with its reason, not a 500; another
+  user's benefit 404s.
+
+Done when:
+- [ ] Tests on the test database: a housing allowance from a reviewed document (document → fact
+  → step → amount), a fact from onboarding, a corrected fact, a reproduction that differs with its
+  finding, a benefit without a trace, another user's benefit
+- [ ] Every amount in the response equals the one `GET /v1/benefits` serves for that card
+
+Notes:
+
+Checkpoint A (after 13.3): the full `just lint test`; the reviewer on 13.1 to 13.3's diff
+(from the run's merge commit). `STATUS.md` updated.
+
+## 13.4 The law's changes in the section sheet
+Status: todo
+Model: sonnet high
+Owns: frontend/src/components/provenance/section-version-sheet.tsx, a new
+  frontend/src/components/provenance/section-diff.tsx, their tests,
+  frontend/src/messages/{en,fi,sv}/provenance.json
+Depends on: 13.2
+Checks: `pnpm exec vitest run src/components/provenance src/messages`, `pnpm typecheck`,
+  `pnpm lint`, `pnpm format:check`
+
+- In `SectionVersionSheet`: the section's versions (valid from and to), "Compare with the
+  previous version" by default and a picker for any other (D10); the diff with insertions and
+  deletions marked by more than colour (`<ins>`, `<del>`, underline and strike, and their names
+  for screen readers).
+- When a version applies after the sheet's `asOf`, a line names its date with a link to compare
+  (D10). Without `asOf`, the version in force today stands in for it.
+
+Done when:
+- [ ] Vitest: one version only (no compare), the default comparison, the picker, the newer
+  wording's line, a diff error; axe at 1280 and 360 px in both themes; every new key in fi, sv
+  and en
+
+Notes:
+
+## 13.5 How we know this: the lineage graph
+Status: todo
+Model: opus high
+Owns: frontend/src/components/lineage/ (new), frontend/src/app/(app)/benefits/[id]/lineage/
+  (new route), frontend/src/app/(app)/benefits/benefits.tsx (the card's link),
+  frontend/src/messages/{en,fi,sv}/benefits.json (`benefits.lineage.*`), and their tests
+Depends on: 13.3, 13.4
+Checks: `pnpm exec vitest run src/components/lineage "src/app/(app)/benefits" src/messages`,
+  `pnpm typecheck`, `pnpm lint`, `pnpm format:check`
+
+- A "How we know this" link on each Benefits card with a trace opens `/benefits/{id}/lineage`: the
+  graph in columns (sources, facts, law and parameters, rule steps, the amount, the decision and
+  the finding), connectors drawn in SVG from the nodes' measured positions and hidden from screen
+  readers; below 768 px the columns stack and each node says in text what it comes from.
+- Each node opens what it stands for: a fact the provenance drawer, a section or parameter the
+  section sheet (with 13.4's diff), a document or decision its page, the finding its card. The
+  reading order is a list per column with "from" and "used by" in text (WCAG 2.1 AA).
+- Amounts and dates only from 13.3's response (R6); the design tokens and motion of ADR-0031 and
+  ADR-0032.
+
+Done when:
+- [ ] Vitest: a document-sourced amount, an onboarding fact, a reproduction that differs with its
+  finding, a benefit without a trace (its reason, no graph), the nodes' links, the stacked layout;
+  axe at 1280 and 360 px in both themes; every new key in fi, sv and en
+
+Notes:
+
+## 13.6 The calendar file
+Status: todo
+Model: sonnet high
+Owns: frontend/src/app/(app)/timeline/calendar.ts (new), frontend/src/app/(app)/timeline/calendar.test.ts
+  (new), frontend/src/app/(app)/timeline/timeline.tsx (the button), timeline.test.tsx,
+  frontend/src/messages/{en,fi,sv}/timeline.json
+Depends on: —
+Checks: `pnpm exec vitest run "src/app/(app)/timeline" src/messages`, `pnpm typecheck`,
+  `pnpm lint`, `pnpm format:check`
+
+- `calendar.ts`, pure: the timeline's entries of D7 to RFC 5545 text: `VCALENDAR` with `PRODID`
+  and `VERSION:2.0`, one all-day `VEVENT` per entry (`DTSTART;VALUE=DATE` the due date, `DTEND`
+  the next day, a stable `UID` from the object's type and id, `DTSTAMP` the download time, the
+  title from the same i18n keys the Timeline uses), CRLF lines, text escaped and folded at 75
+  octets.
+- A "Download calendar (.ics)" button on the Timeline saves `raindeer-calendar.ics` as the draft
+  export saves its file; with nothing to export it says so instead.
+
+Done when:
+- [ ] Vitest: which entries go in (each status of D7), the escaping and folding, the stable UID,
+  a title in each language, the empty case, the button's download; axe at 1280 and 360 px in both
+  themes; every new key in fi, sv and en
+
+Notes:
+
+## 13.7 The flow test, the e2e spec and the runbook
+Status: todo
+Model: sonnet high
+Owns: backend/tests/integration/test_phase13_flow.py (new), frontend/e2e/quick-wins.spec.ts (new),
+  docs/showcase.md (a "Quick wins" section), docs/owner-checklist.md
+Depends on: 13.5, 13.6
+Checks: `uv run pytest tests/integration/test_phase13_flow.py tests/integration/test_seed.py -q`;
+  `pnpm exec playwright test --list e2e/quick-wins.spec.ts`
+
+- The flow test seeds Eero and Jari in the test database at the demo clock and checks the phase's
+  first two criteria through the API, with the figures read from the seed (no new seed data, R2).
+- `quick-wins.spec.ts`, read-only like `late-stage.spec.ts`: Eero's housing allowance lineage,
+  Jari's section sheet with its diff (from the Benefits trace), the calendar download on the
+  Timeline (the file holds the tracked deadline's date); `checkScreen` at 1280 and 360 px in both
+  themes. Dismissing is left to the backend tests and Vitest (it writes).
+- The runbook's "Quick wins" section; the checklist's phase 13 items.
+
+Done when:
+- [ ] The flow test passes; `test_seed.py` still passes for every persona
+- [ ] `quick-wins.spec.ts` compiles (`playwright test --list`); run by the owner after the run
+
+Notes:
+
+Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff (from
+the run's merge commit to `HEAD`) against the phase criteria and `AGENTS.md`; the run summary;
+`STATUS.md`.
+
+## Decision log
+
+(filled during the run: date, task, question, options, choice, reason, reversible, owner to
+confirm)
+
+## Run summary
+
+(filled at the end of the run)
