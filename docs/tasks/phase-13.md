@@ -372,7 +372,7 @@ confirm)
   `DTEND` out (RFC 5545 makes a DATE start last one day). Choice: keep `DTEND`, as 13.6's entry
   says. Reason: it is the file's exclusive end, never shown or stored, and the form calendar
   clients read most widely; tested over month, year and leap day. Reversible: yes. Owner to
-  confirm: yes (whether R6 covers it).
+  confirm: yes (whether R6 covers it). Confirmed by the owner, 2026-11-21: keep `DTEND`.
 - 2026-11-21, 13.5 — The lineage's finding node opens its `FindingCard` in a sheet from
   `GET /v1/now` (with a line when it is no longer open) rather than Now at a `#finding-` anchor,
   since Now doesn't scroll to one and that is outside the task. Reversible: yes. Owner to
@@ -395,7 +395,8 @@ Run 2026-11-21, one session, Opus 5.5 orchestrating in fast mode; ready for revi
 - 13.7 the flow test, `quick-wins.spec.ts`, the runbook — `50c71df`, Sonnet high.
 - Checkpoint B — full suite green at `50c71df` (backend 9250, Vitest 857); after the phase review's
   fixes `just lint` and Vitest green at `6f3c1bd` (865); no backend file changed after `50c71df`.
-- Decisions: six in the log; the owner confirms one: the calendar's `DTEND` under R6.
+- Decisions: six in the log; the owner confirmed the one that needed it, the calendar's `DTEND`
+  under R6 (kept, 2026-11-21).
 - Owner review: the new texts in fi, sv and en in the Notes of 13.1 and 13.4 to 13.6 (R4), signed
   off by the owner as written, 2026-11-21; no legal value, parameter or deadline rule was added.
 - Owner actions: push and open the pull request. `just migrate` found nothing to do (owner,
