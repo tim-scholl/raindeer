@@ -19,19 +19,19 @@ Branch: `phase-12/student-pack`, from `phase-9/showcase-readiness` at `e1f3836` 
 phase 9 gets more commits before it merges, rebase onto its new tip.
 
 Phase done when:
-- [ ] The engine reproduces Kela's figures: the 2025–2026 limit table (1 to 12 aid months), the
+- [x] The engine reproduces Kela's figures: the 2025–2026 limit table (1 to 12 aid months), the
   recovery table's edges (374,00 → 0 months, 374,01 → 1, 2 237,00 → 1, 2 237,01 → 2, 24 607,01
-  → 12) and Kela's two worked examples (12.1's cases)
-- [ ] On Iida's seeded file at the demo clock (2026-10-05), `GET /v1/study-aid` gives the numbers
+  → 12) and Kela's two worked examples (12.1's cases): `test_study_aid.py`, the reviewer recomputed them by hand
+- [x] On Iida's seeded file at the demo clock (2026-10-05), `GET /v1/study-aid` gives the numbers
   in 12.5's integration test, `GET /v1/now` has one `income_limit_at_risk` finding, the proposed
-  deadline is due 2027-04-30, and tracking it works (`test_phase12_flow.py`)
-- [ ] The Benefits card, the Now card and the What if block render in fi, sv and en, with no
+  deadline is due 2027-04-30, and tracking it works (`test_phase12_flow.py`, passed on the test database)
+- [x] The Benefits card, the Now card and the What if block render in fi, sv and en, with no
   serious axe violation at 1280 and 360 px in both themes (Vitest; `student.spec.ts` written,
-  run by the owner after the run)
-- [ ] No recorded request changed: `git diff --stat e1f3836 -- evals/fixtures/llm` is empty, and
-  the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`)
-- [ ] `just lint test` green on the final branch; the reviewer's phase pass has no blocking
-  finding
+  run by the owner after the run): `study-aid.test.tsx`, `finding-card.test.tsx`, `result-student.test.tsx`; **`student.spec.ts` not verified** until the owner runs it
+- [x] No recorded request changed: `git diff --stat e1f3836 -- evals/fixtures/llm` is empty, and
+  the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`): the diff is empty, the replays pass
+- [x] `just lint test` green on the final branch; the reviewer's phase pass has no blocking
+  finding (exit 0 at `8439072`: backend 9178 passed, 4 skipped; Vitest 750; lint, mypy, tsc, Prettier clean)
 
 ## Rules for the run
 
@@ -293,6 +293,7 @@ Notes:
 
 Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff
 (`e1f3836...HEAD`) against the phase criteria and `AGENTS.md`; the run summary; `STATUS.md`.
+Done 2026-11-21: the first full run failed one test (`test_an_empty_case_file[/v1/study-aid]`, 12.3's `return_by`); the reviewer's phase pass: nothing blocking, three should-fix items applied in `8439072` (the aid editor's focus and a Cancel button, the finding's link carries its year and the card fetches it, the Now card's axe at 1280/360 px in both themes) with the two comment nits; the targeted tests and the full Vitest (750) green; the final full run below (Run summary). New key `benefits.studyAid.editor.cancel` (en "Cancel", fi "Peruuta", sv "Avbryt").
 
 ## Decision log
 
@@ -311,4 +312,12 @@ confirm)
 
 ## Run summary
 
-(filled at the end of the run)
+Run 2026-11-21, one session, fast mode, Opus 5.5 orchestrating. Baseline green (backend 8988, Vitest 705).
+
+- Tasks and commits: 12.1 `d0c5823` (Opus high, own review); 12.2 `364238a`; 12.4 `098068e`; Checkpoint A's fixes `c6b4def`; 12.3 `10e27c1`; 12.5 `d1dbe1c`; Checkpoint B's fixes `8439072`; 12.2 to 12.5 and both fix rounds on Sonnet high. Order changed by a logged run decision: 12.4 before Checkpoint A and 12.3, because the new finding kind needs its Now card for the typecheck. Not pushed.
+- Checks: Checkpoint A green (backend 9152, Vitest 721); Checkpoint B's first run failed one test (12.3's `return_by` missing from an empty view's expectation), fixed; the final `just lint test` exit 0 (backend 9178 passed, 4 skipped; Vitest 750). `evals/fixtures/llm` and `evals/personas/iida.yaml` unchanged since `e1f3836`; no model call, no migration.
+- Reviews: 12.1's own review and both checkpoint reviews found nothing blocking; seven should-fix items applied with tests; left: `queries/study_aid.py` imports the private `_step_view`, a 422 `no_estimated_month` hides the What if block silently, `useDebounced` copied into the card's folder, a former student's year link shows no card (the views use today's status).
+- Decisions to confirm (Decision log): D10's reading (aid off the Kela rows only), the tie-break against Kela's Leevi (May and April for January and February), parameters carried into 2027 as estimates, the finding's lifecycle (a user-answered year stays answered, a withdrawn one returns; last year until 30 April on its aid months alone), severity ATTENTION.
+- Owner review: the four Kela values and the 30 April rule with their quotes (`STATUS.md`, "Needs owner review"); the texts listed in 12.3's and 12.4's Notes and the Cancel key (about 121 keys per locale); the runbook's student section.
+- Owner actions: add `iida.testi` to the running realm (`docs/owner-checklist.md`); `just demo` from the main checkout, then `just e2e student`; push and the pull request.
+- Not verified: `student.spec.ts` against a running demo (likely weak points in 12.5's Notes); the screens in a browser (axe ran in jsdom, no colour contrast); the seeded demo itself.
