@@ -649,7 +649,13 @@ function StudentLimit({
               year: String(year),
             })}
           </p>
-          <div className="overflow-x-auto">
+          {/* Scrolls sideways on a narrow screen: focusable, so the keyboard can scroll it (WCAG 2.1.1). */}
+          <div
+            role="group"
+            aria-label={t("caption", { year: String(year) })}
+            tabIndex={0}
+            className="overflow-x-auto rounded-[6px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             <table className="w-full min-w-[19rem] text-[15px] tabular-nums">
               <caption className="sr-only">
                 {t("caption", { year: String(year) })}

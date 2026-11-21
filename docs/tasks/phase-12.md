@@ -27,7 +27,7 @@ Phase done when:
   deadline is due 2027-04-30, and tracking it works (`test_phase12_flow.py`, passed on the test database)
 - [x] The Benefits card, the Now card and the What if block render in fi, sv and en, with no
   serious axe violation at 1280 and 360 px in both themes (Vitest; `student.spec.ts` written,
-  run by the owner after the run): `study-aid.test.tsx`, `finding-card.test.tsx`, `result-student.test.tsx`; **`student.spec.ts` not verified** until the owner runs it
+  run by the owner after the run): `study-aid.test.tsx`, `finding-card.test.tsx`, `result-student.test.tsx`; `student.spec.ts` passed twice against `just demo` (2026-11-21, after the parameter seed and two scroll boxes made focusable)
 - [x] No recorded request changed: `git diff --stat e1f3836 -- evals/fixtures/llm` is empty, and
   the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`): the diff is empty, the replays pass
 - [x] `just lint test` green on the final branch; the reviewer's phase pass has no blocking
@@ -283,7 +283,7 @@ Checks: `uv run pytest tests/integration/test_phase12_flow.py tests/integration/
 
 Done when:
 - [x] The flow test passes; `test_seed.py` still passes for every persona (`test_phase12_flow.py` 2 passed, `test_seed.py` 7; with the seed and demo tests 84 passed)
-- [x] `student.spec.ts` compiles (`playwright test --list`: 2 tests); **not verified** until the owner runs it on `just demo`
+- [x] `student.spec.ts` compiles (`playwright test --list`: 2 tests); passed twice against `just demo` after the run (see the Run summary)
 
 Notes:
 - Checks: the flow and seed tests above on the test database; Ruff, mypy, `pnpm typecheck`, `pnpm lint` clean; `evals/personas/iida.yaml` and `evals/fixtures/llm` unchanged (R2, R1).
@@ -320,4 +320,5 @@ Run 2026-11-21, one session, fast mode, Opus 5.5 orchestrating. Baseline green (
 - Decisions to confirm (Decision log): D10's reading (aid off the Kela rows only), the tie-break against Kela's Leevi (May and April for January and February), parameters carried into 2027 as estimates, the finding's lifecycle (a user-answered year stays answered, a withdrawn one returns; last year until 30 April on its aid months alone), severity ATTENTION.
 - Owner review: the four Kela values and the 30 April rule with their quotes (`STATUS.md`, "Needs owner review"); the texts listed in 12.3's and 12.4's Notes and the Cancel key (about 121 keys per locale); the runbook's student section.
 - Owner actions: add `iida.testi` to the running realm (`docs/owner-checklist.md`); `just demo` from the main checkout, then `RAINDEER_E2E_REUSE_SERVER=1 just e2e student --project=default`; push and the pull request.
-- Not verified: `student.spec.ts` against a running demo (likely weak points in 12.5's Notes); the screens in a browser (axe ran in jsdom, no colour contrast); the seeded demo itself.
+- After the run (2026-11-21, with the owner's go-ahead): `student.spec.ts`'s first run failed: the dev database had only phase 6's 42 parameters, so the engine answered `missing_parameter` (no finding, card or block); `just corpus-sync --parameters` added the four `study_aid.*` rows (42 unchanged) and `just demo-reset` raised Iida's finding and the deadline due 2027-04-30. The spec's Now link was stale since Checkpoint B (`38ce66b`). Then axe found `scrollable-region-focusable` at 360 px on the Benefits preview's table and the What if block's table: both scroll boxes made focusable groups named by their caption, as the What if result's table already was. `student.spec.ts` then passed twice; the checklist and runbook name the parameter seed before `just demo`.
+- Not verified: colour contrast beyond axe's run in Playwright at 1280/360 px in both themes; the other demo specs weren't rerun after the reset.
