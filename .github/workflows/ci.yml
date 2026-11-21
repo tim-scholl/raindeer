@@ -3,11 +3,15 @@
 # Actions are pinned by commit SHA (tag in the comment); look up the SHA when upgrading.
 name: CI
 
+# Pushes to main, and pull requests to main (their merge with main), so a branch with an open pull
+# request runs once per push, not twice. A branch without a pull request runs only from the
+# Actions tab ("Run workflow").
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

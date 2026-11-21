@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commands/dismiss_document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Document */
+        post: operations["dismiss_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commands/dismiss_fact": {
         parameters: {
             query?: never;
@@ -472,6 +489,23 @@ export interface paths {
         };
         /** Get Benefits */
         get: operations["get_benefits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/benefits/{benefit_id}/lineage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Benefit Lineage */
+        get: operations["get_benefit_lineage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -867,6 +901,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/corpus/section-versions/{section_version_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Section Versions */
+        get: operations["list_section_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/corpus/section-versions/{section_version_id}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Section Version Diff */
+        get: operations["get_section_version_diff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/uploads": {
         parameters: {
             query?: never;
@@ -971,6 +1039,24 @@ export interface components {
              */
             field: "amount";
             value: components["schemas"]["MoneyInput"] | null;
+        };
+        /**
+         * AmountNode
+         * @description The card's amount and period, as `GET /v1/benefits` serves them.
+         */
+        AmountNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "amount";
+            object: components["schemas"]["ObjectRef"];
+            benefit_code: components["schemas"]["BenefitCode"];
+            status: components["schemas"]["BenefitStatus"];
+            amount_monthly: components["schemas"]["SourcedMoney"] | null;
+            period: components["schemas"]["SourcedDatePeriod"] | null;
         };
         /**
          * AnswerOnboarding
@@ -2114,6 +2200,20 @@ export interface components {
          * @enum {string}
          */
         DecisionField: "authority" | "benefit" | "decision_date" | "sent_date" | "delivery_method" | "period" | "amount" | "income_basis_monthly" | "legal_basis" | "appeal";
+        /** DecisionNode */
+        DecisionNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "decision";
+            object: components["schemas"]["ObjectRef"];
+            decision: components["schemas"]["DecisionSummary"];
+            origin: components["schemas"]["ProvenanceEvent"];
+            confirmed_by: components["schemas"]["ProvenanceEvent"] | null;
+        };
         /**
          * DecisionStatus
          * @enum {string}
@@ -2159,6 +2259,17 @@ export interface components {
             field: "delivery_method";
             value: components["schemas"]["DeliveryMethod"] | null;
         };
+        /**
+         * DiffKind
+         * @enum {string}
+         */
+        DiffKind: "equal" | "insert" | "delete";
+        /** DiffRun */
+        DiffRun: {
+            kind: components["schemas"]["DiffKind"];
+            /** Text */
+            text: string;
+        };
         /** DiscardDraft */
         DiscardDraft: {
             /**
@@ -2174,6 +2285,14 @@ export interface components {
              * Format: uuid
              */
             deadline_id: string;
+        };
+        /** DismissDocument */
+        DismissDocument: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
         };
         /** DismissFact */
         DismissFact: {
@@ -2342,6 +2461,8 @@ export interface components {
         DocumentsView: {
             /** Documents */
             documents: components["schemas"]["DocumentItem"][];
+            /** Attention Dismissed Ids */
+            attention_dismissed_ids: string[];
         };
         /** Draft */
         Draft: {
@@ -3250,6 +3371,35 @@ export interface components {
             /** Snapshot */
             snapshot: string;
         };
+        /**
+         * ExternalSourceNode
+         * @description A source outside the corpus: a decree, an act, Kela's page (as `TraceExternalSource`).
+         */
+        ExternalSourceNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "external_source";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Page Url */
+            page_url: string | null;
+            /**
+             * Published
+             * Format: date
+             */
+            published: string;
+            /**
+             * Read On
+             * Format: date
+             */
+            read_on: string;
+        };
         /** Extraction */
         Extraction: {
             /**
@@ -3408,6 +3558,29 @@ export interface components {
             /** Actions */
             actions: components["schemas"]["UserAction"][];
         };
+        /** FactNode */
+        FactNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "fact";
+            object: components["schemas"]["ObjectRef"];
+            /** Key */
+            key: string;
+            /** Value */
+            value: components["schemas"]["MoneyValue"] | components["schemas"]["IntegerValue"] | components["schemas"]["BooleanValue"] | components["schemas"]["DateValue"] | components["schemas"]["PeriodValue"] | components["schemas"]["CodeValue"];
+            status: components["schemas"]["FactStatus"];
+            provenance: components["schemas"]["ProvenanceKind"];
+            /** Valid From */
+            valid_from: string | null;
+            /** Valid To */
+            valid_to: string | null;
+            origin: components["schemas"]["ProvenanceEvent"];
+            confirmed_by: components["schemas"]["ProvenanceEvent"] | null;
+        };
         /**
          * FactSource
          * @description Where a fact's value comes from, as far as its origin event tells.
@@ -3512,6 +3685,20 @@ export interface components {
          * @enum {string}
          */
         FindingKind: "new_decision" | "income_mismatch" | "deadline_found" | "possible_entitlement" | "rule_change" | "agent_proposal" | "document_review" | "calculation_differs" | "income_limit_at_risk";
+        /** FindingNode */
+        FindingNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "finding";
+            object: components["schemas"]["ObjectRef"];
+            finding_kind: components["schemas"]["FindingKind"];
+            severity: components["schemas"]["Severity"];
+            status: components["schemas"]["FindingStatus"];
+        };
         /**
          * FindingStatus
          * @enum {string}
@@ -3754,6 +3941,53 @@ export interface components {
              * Format: date
              */
             as_of: string;
+        };
+        /** LineageEdge */
+        LineageEdge: {
+            /** From Id */
+            from_id: string;
+            /** To Id */
+            to_id: string;
+            relation: components["schemas"]["LineageRelation"];
+            /** Input Name */
+            input_name: string | null;
+            /** Subsection */
+            subsection: number | null;
+        };
+        LineageNode: components["schemas"]["SourceNode"] | components["schemas"]["FactNode"] | components["schemas"]["DecisionNode"] | components["schemas"]["ParameterNode"] | components["schemas"]["SectionNode"] | components["schemas"]["ExternalSourceNode"] | components["schemas"]["StepNode"] | components["schemas"]["AmountNode"] | components["schemas"]["ReproductionNode"] | components["schemas"]["FindingNode"];
+        /**
+         * LineageReason
+         * @description Why there is little to show.
+         * @enum {string}
+         */
+        LineageReason: "no_trace" | "not_computed";
+        /**
+         * LineageRelation
+         * @description What `from_id` is to `to_id`.
+         * @enum {string}
+         */
+        LineageRelation: "source_of" | "replaced_by" | "input_of" | "parameter_of" | "states" | "rule_of" | "result_of" | "estimate_of" | "decided" | "basis_of" | "compared" | "recomputed_from" | "raised";
+        /** LineageView */
+        LineageView: {
+            /**
+             * Benefit Id
+             * Format: uuid
+             */
+            benefit_id: string;
+            benefit_code: components["schemas"]["BenefitCode"];
+            status: components["schemas"]["BenefitStatus"];
+            /** Month */
+            month: string | null;
+            /** Rules Version */
+            rules_version: string;
+            reason: components["schemas"]["LineageReason"] | null;
+            trace_reason: components["schemas"]["ReasonCode"] | null;
+            /** Assumptions */
+            assumptions: components["schemas"]["Assumption"][];
+            /** Nodes */
+            nodes: components["schemas"]["LineageNode"][];
+            /** Edges */
+            edges: components["schemas"]["LineageEdge"][];
         };
         /**
          * Locale
@@ -4105,6 +4339,35 @@ export interface components {
             decision: components["schemas"]["ObjectRef"];
         };
         /**
+         * ParameterNode
+         * @description A rule parameter as the trace served it; `source` says where it is written.
+         */
+        ParameterNode: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            unit: components["schemas"]["ParameterUnit"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Source */
+            source: components["schemas"]["TraceCorpusSource"] | components["schemas"]["TraceExternalSource"];
+            /** Assumed Unchanged */
+            assumed_unchanged: boolean;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "parameter";
+        };
+        /**
          * ParameterUnit
          * @description `eur`: euros, at most cents; `percent`: per cent, not a ratio; `days`: a count of days.
          * @enum {string}
@@ -4294,6 +4557,33 @@ export interface components {
              * Format: date-time
              */
             sent_at: string;
+        };
+        /**
+         * ReproductionNode
+         * @description The latest decision recomputed for the first month of its period (the reproduction).
+         */
+        ReproductionNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "reproduction";
+            decision: components["schemas"]["ObjectRef"];
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Per Day */
+            per_day: boolean;
+            decision_amount: components["schemas"]["SourcedMoney"];
+            calculated_amount: components["schemas"]["SourcedMoney"] | null;
+            /** Differs */
+            differs: boolean;
+            /** Missing */
+            missing: string[];
         };
         /**
          * ReproductionView
@@ -4751,6 +5041,28 @@ export interface components {
             /** Citation Id */
             citation_id: string | null;
         };
+        /**
+         * SectionNode
+         * @description A section of a statute. `section_version_id` is what the section sheet opens; None when
+         *     the corpus holds no wording for the month (a cited rule only).
+         */
+        SectionNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "section";
+            /** Section Version Id */
+            section_version_id: string | null;
+            /** Statute Id */
+            statute_id: string | null;
+            /** Section Key */
+            section_key: string | null;
+            /** Label */
+            label: string | null;
+        };
         /** SectionVersionDetail */
         SectionVersionDetail: {
             /**
@@ -4789,6 +5101,69 @@ export interface components {
             /** Superseded At */
             superseded_at: string | null;
             finlex: components["schemas"]["FinlexLink"] | null;
+        };
+        /**
+         * SectionVersionDiff
+         * @description The word-level difference from the older of two wordings of a section to the newer, by
+         *     `valid_from`: `delete` is what the newer one no longer says, `insert` what it adds.
+         */
+        SectionVersionDiff: {
+            /** Heading */
+            heading: components["schemas"]["DiffRun"][];
+            /** Subsections */
+            subsections: components["schemas"]["SubsectionDiff"][];
+            /** Changed */
+            changed: boolean;
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Label */
+            label: string;
+            language: components["schemas"]["Language"];
+            older: components["schemas"]["SectionVersionSummary"];
+            newer: components["schemas"]["SectionVersionSummary"];
+        };
+        /**
+         * SectionVersionSummary
+         * @description One wording of a section: when it applies and how sure the corpus is.
+         */
+        SectionVersionSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /** Valid To */
+            valid_to: string | null;
+            /** Temporary */
+            temporary: boolean;
+            /** Repealed */
+            repealed: boolean;
+            /** Validity Uncertain */
+            validity_uncertain: boolean;
+            /** Superseded At */
+            superseded_at: string | null;
+        };
+        /**
+         * SectionVersions
+         * @description Every wording of one section in one language, oldest first (task 13.2).
+         */
+        SectionVersions: {
+            /** Statute Id */
+            statute_id: string;
+            /** Section Key */
+            section_key: string;
+            /** Label */
+            label: string;
+            language: components["schemas"]["Language"];
+            /** Versions */
+            versions: components["schemas"]["SectionVersionSummary"][];
         };
         /** SentDateCorrection */
         SentDateCorrection: {
@@ -4848,6 +5223,25 @@ export interface components {
          * @enum {string}
          */
         SlotUnit: "days" | "eur_per_month";
+        /**
+         * SourceNode
+         * @description Where a value reached the file. `object` is what opens: the document for a document
+         *     source (shared by every fact and decision read from it), otherwise the fact whose provenance
+         *     drawer tells it. `event` is the creating event of a source that isn't a document.
+         */
+        SourceNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "source";
+            source: components["schemas"]["FactSource"];
+            object: components["schemas"]["ObjectRef"];
+            document_type: components["schemas"]["DocumentType"] | null;
+            event: components["schemas"]["ProvenanceEvent"] | null;
+        };
         /** Sourced[AwareDatetime] */
         SourcedAwareDatetime: {
             /**
@@ -4913,6 +5307,23 @@ export interface components {
         /** StatusUpdate */
         StatusUpdate: {
             status: components["schemas"]["ChatStatus"];
+        };
+        /** StepNode */
+        StepNode: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "step";
+            /** Code */
+            code: string;
+            /** Position */
+            position: number;
+            /** Inputs */
+            inputs: components["schemas"]["TraceInputView"][];
+            result: components["schemas"]["TraceFigure"];
         };
         /**
          * StepOperation
@@ -5063,6 +5474,19 @@ export interface components {
          * @enum {string}
          */
         StudyAidViewReason: "not_a_student" | "no_aid_months" | "missing_parameter";
+        /**
+         * SubsectionChange
+         * @enum {string}
+         */
+        SubsectionChange: "unchanged" | "changed" | "added" | "removed";
+        /** SubsectionDiff */
+        SubsectionDiff: {
+            /** Number */
+            number: number;
+            change: components["schemas"]["SubsectionChange"];
+            /** Runs */
+            runs: components["schemas"]["DiffRun"][];
+        };
         /** TextRun */
         TextRun: {
             /**
@@ -6197,6 +6621,69 @@ export interface operations {
             };
         };
     };
+    dismiss_document: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissDocument"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Actor not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     dismiss_fact: {
         parameters: {
             query?: never;
@@ -7070,6 +7557,51 @@ export interface operations {
             };
         };
     };
+    get_benefit_lineage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                benefit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineageView"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_timeline: {
         parameters: {
             query?: never;
@@ -7938,6 +8470,96 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_section_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionVersions"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such section version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_section_version_diff: {
+        parameters: {
+            query: {
+                against: string;
+            };
+            header?: never;
+            path: {
+                section_version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionVersionDiff"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such section version */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The other version is of another section or another language */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

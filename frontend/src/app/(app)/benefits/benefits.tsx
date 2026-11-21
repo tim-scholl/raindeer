@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CircleHelp, Wallet } from "lucide-react";
+import { CircleHelp, Route, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
@@ -194,6 +194,19 @@ function BenefitCard({ benefit }: { benefit: S["BenefitItem"] }) {
                 month: format.month(benefit.trace.month),
               })}
             />
+          )}
+          {/* A calculation the rules refused has nothing to trace (13.5). */}
+          {benefit.trace?.reason === null && benefit.trace.steps.length > 0 && (
+            <Link
+              href={`/benefits/${benefit.id}/lineage`}
+              aria-label={t("lineage.linkLabel", {
+                benefit: tObjects(`benefit.${benefit.benefit_code}`),
+              })}
+              className="flex w-fit items-center gap-2 font-medium"
+            >
+              <Route aria-hidden className="size-4 shrink-0" />
+              {t("lineage.link")}
+            </Link>
           )}
         </div>
       </Card>

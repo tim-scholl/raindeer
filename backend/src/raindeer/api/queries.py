@@ -32,6 +32,7 @@ from raindeer.queries.documents import (
 from raindeer.queries.drafts import DraftDetail, DraftsView, load_draft, load_drafts
 from raindeer.queries.explanations import ExplanationView, load_explanation
 from raindeer.queries.file import FileView, load_file
+from raindeer.queries.lineage import LineageView, load_lineage
 from raindeer.queries.me import MeView, load_me
 from raindeer.queries.now import NowView, load_now
 from raindeer.queries.provenance import ProvenanceView, load_provenance
@@ -88,6 +89,18 @@ async def get_now(principal: Signed_in, services: Services) -> NowView:
 async def get_benefits(principal: Signed_in, services: Services) -> BenefitsView:
     async with _view(services, principal) as ctx:
         return await load_benefits(ctx)
+
+
+@router.get(
+    "/benefits/{benefit_id}/lineage",
+    operation_id="get_benefit_lineage",
+    responses=_DETAIL_RESPONSES,
+)
+async def get_benefit_lineage(
+    benefit_id: UUID, principal: Signed_in, services: Services
+) -> LineageView:
+    async with _view(services, principal) as ctx:
+        return await load_lineage(ctx, benefit_id)
 
 
 @router.get("/timeline", operation_id="get_timeline")

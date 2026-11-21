@@ -103,6 +103,7 @@ export function Now() {
         <Dashboard
           now={now.data}
           documents={documents.data.documents}
+          dismissed={documents.data.attention_dismissed_ids}
           me={me.data}
         />
       ) : error ? (
@@ -135,16 +136,22 @@ function useNowAfterReading(documents: S["DocumentItem"][] | undefined) {
 function Dashboard({
   now,
   documents,
+  dismissed,
   me,
 }: {
   now: S["NowView"];
   documents: S["DocumentItem"][];
+  dismissed: string[];
   me: S["MeView"];
 }) {
   const t = useTranslations("now");
   const steps = startSteps(me, documents);
   const start = useStartDisplay(steps);
-  const attention = documentsNeedingAttention(documents, now.findings);
+  const attention = documentsNeedingAttention(
+    documents,
+    now.findings,
+    dismissed,
+  );
   // While the start isn't done, a section shows only once it has something (task 10.3).
   const showAttention =
     !startOpen(steps) ||

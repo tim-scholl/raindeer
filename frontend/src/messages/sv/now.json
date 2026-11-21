@@ -34,7 +34,8 @@
   "attention": {
     "title": "Behöver din uppmärksamhet",
     "empty": "Inget behöver din uppmärksamhet just nu.",
-    "openDocument": "Öppna dokumentet"
+    "openDocument": "Öppna dokumentet",
+    "dismiss": "Avfärda"
   },
   "expected": {
     "label": "Väntas varje månad",

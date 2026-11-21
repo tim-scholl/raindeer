@@ -327,6 +327,32 @@ describe("Benefits", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("links each card with a calculation to how we know its amount, and no other", async () => {
+    serve({
+      benefits: [
+        withTrace.benefits[0]!,
+        // No trace, and one the rules refused: nothing to trace.
+        filled.benefits[1]!,
+        { ...filled.benefits[2]!, trace: refusedTrace },
+      ],
+    });
+    renderIn("en", <Benefits />);
+    const card = (name: string) =>
+      screen.getByRole("heading", { name }).closest("li")!;
+    await screen.findByRole("heading", { name: "housing allowance" });
+    const link = within(card("housing allowance")).getByRole("link", {
+      name: "How we know this: housing allowance",
+    });
+    expect(link.textContent).toBe("How we know this");
+    expect(link.getAttribute("href")).toBe(
+      `/benefits/${withTrace.benefits[0]!.id}/lineage`,
+    );
+    for (const name of ["social assistance", "general support"])
+      expect(
+        within(card(name)).queryByRole("link", { name: /How we know this/ }),
+      ).toBeNull();
+  });
+
   it("opens how a benefit was calculated and checks the decision against it, every value from the response", async () => {
     serve(withTrace);
     const { container } = renderIn("en", <Benefits />);

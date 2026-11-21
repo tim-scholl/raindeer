@@ -1,0 +1,77 @@
+# Showcase: the live stack
+
+A second rAIndeer stack beside the replayed demo, so the showcase can show the solution with no
+recording: live model calls for the agents and for reading documents. Planned and approved by the
+owner on 2026-11-21. Committed on `phase-13/quick-wins`, so it reaches `main` with phase 13's
+pull request (owner, 2026-11-21: the dev and test databases are at phase 13's migration 0014,
+which a branch from `main` lacks).
+
+Decisions (owner, 2026-11-21, all as recommended):
+- A task file of its own (L.1); no ADR: a second database in the existing
+  Postgres, not a new service.
+- `RAINDEER_SYNTHETIC_DATA_ONLY=true` on the live stack, so scans and photos are read too; the
+  rule is that only TEST letters are uploaded, by the presenter. Sign-up stays open, so a
+  visitor's real photo would leave unredacted: the runbook says so. Corrected at review
+  (2026-11-21): with `RAINDEER_INTAKE_IMAGE_PATH=ocr`, scans and photos go only to `raindeer-ocr`,
+  approved for unredacted images (ADR-0017), so they are read with or without the flag; it
+  matters only for the vision path, which this stack doesn't use. Kept as approved; the owner
+  may drop it.
+- The frontend as a production build (`next build`, `next start -p 3200`).
+- The owner adds the three 3200 URIs to Keycloak's `raindeer-web` client in the admin console (no
+  realm delete); the realm file gets the same URIs.
+- No reset recipe: its accounts are real sign-ups; the database can be dropped after the event.
+
+## L.1 Run a live stack beside the demo
+Status: done (2026-11-21)
+Depends on: owner: Keycloak's `raindeer-web` client accepts `http://localhost:3200`
+Suggested model: opus medium
+
+- `just live`: the API on 8200, the worker, and the frontend on 3200 (a production build), on the
+  database `raindeer_live`, with no fixed clock, no cassettes and the replay mode `live`.
+- In `live` itself: creates `raindeer_live` (with `vector`) if it's missing, as the `postgres` user in
+  the container, then migrates it; on first use syncs the corpus from the recorded fixtures and
+  seeds the parameters. The database URL is the configured one with the database name swapped.
+- The readiness check (`raindeer.evals.demo ready`) takes the API's and the frontend's URLs, so
+  both stacks use it.
+- `init.sh` creates `raindeer_live` on a fresh volume; the realm file lists the 3200 URIs.
+- The runbook's "The live stack", the ports in `docs/local-environment.md`, the owner's Keycloak
+  step in `docs/owner-checklist.md`.
+
+Files: `justfile`, `backend/src/raindeer/evals/demo.py`, its tests,
+`infra/compose/postgres/init.sh`, `infra/keycloak/realm-raindeer.json`, `docs/showcase.md`,
+`docs/local-environment.md`, `docs/owner-checklist.md`.
+
+Done when:
+- [x] `just lint test` passes; the readiness check's URL options are tested (the owner had the
+  full suite green on the phase 13 branch; for this change Ruff, format and mypy on what it
+  touched, `test_demo.py` and `test_realm_sign_in.py` 21 passed, ShellCheck on `init.sh` and on
+  the rendered recipe)
+- [x] `just live` starts beside `just demo`, and both answer: the demo on 3100 replayed, the live
+  stack on 3200 (2026-11-21: `/health` and `/auth/error` 200 on all four ports; the demo's
+  readiness check found exactly one worker in `raindeer`)
+- [x] A new account signs up on 3200 and a TEST letter from `evals/fixtures` is read live; the
+  spend is noted from the gateway's counter — signed up and read live 2026-11-21 (below); the
+  counter read 26.6684 USD (owner, 2026-11-21), against 26.6581 at task 9.6, so the check cost
+  at most 0.0103 USD (anything else since 9.6 included); 32.1692 USD left under the cap
+- [x] The runbook says how to start it, which letters to use, what it costs, and to use one
+  browser profile per stack (`docs/showcase.md`, "The live stack")
+
+Notes:
+- Committed on `phase-13/quick-wins` (owner, 2026-11-21) after a branch from `main` couldn't
+  run `just demo` or the backend tests: the dev and test databases are at phase 13's 0014.
+- First start: `raindeer_live` created, migrated, the corpus synced from the fixtures and 46
+  parameters seeded, no model call; later starts skip them. The frontend build once failed on
+  stale `.next/dev/types` left by a branch switch (removed; `next dev` writes them again).
+- Live check (2026-11-21): a throwaway account `live.testi.3b4ace@example.com` signed up on
+  3200 in the in-app browser and reached the welcome page; `aleksi-payslip-2026-09.scan.pdf`
+  uploaded for it through the API (`POST /v1/uploads` on 8200): one `/v1/ocr` and two
+  `/v1/chat/completions` calls on the gateway, all 200, no cassette miss or refusal, read as a
+  payslip on `ocr_hosted` with 0 issues. The account stays in the shared realm; delete it in the
+  admin console when no longer needed.
+- Review (`reviewer`): nothing blocking. Applied: the cookie reason (signing in on one stack
+  signs the other in as the same account), the privacy wording (scans go to the approved OCR
+  alias whatever the flag), the clock and cassettes emptied over `.env`, each psql result
+  assigned before its test, `CREATE EXTENSION` on every start, `next start` on the loopback, the
+  port message, a runbook line for an interrupted first start.
+- Not verified: an upload through the UI's file picker on 3200 (the in-app browser can't attach
+  files); a live answer from the chat or What if on this stack.

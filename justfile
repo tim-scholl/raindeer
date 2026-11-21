@@ -69,7 +69,7 @@ demo: _demo-data up migrate _demo-realm _demo-seed (_demo "replay" "frontend")
 
 # Compose binds data/ beside the compose file, so `just up` from another checkout (a worktree)
 # would recreate Postgres and SeaweedFS on that checkout's empty data/ (task 9.4)
-_demo-data:
+_demo-data ports="8100 3100":
     #!/usr/bin/env bash
     set -euo pipefail
     cd {{ quote(justfile_directory()) }}
@@ -83,9 +83,9 @@ _demo-data:
         exit 1
     fi
     # Another server on the demo's ports would answer the readiness check in its place.
-    for port in 8100 3100; do
+    for port in {{ ports }}; do
         if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
-            echo "demo: port $port is taken; stop \`just api\`, \`pnpm dev\` or an earlier demo first" >&2
+            echo "demo: port $port is taken; stop what runs there first (\`just api\`, \`pnpm dev\`, an earlier demo or live stack)" >&2
             exit 1
         fi
     done
@@ -119,6 +119,71 @@ demo-record: (_demo "record")
 # models, recorded to a temporary folder so the committed cassettes stay as they are. Costs money.
 # Run the demo with the agents live on the gateway's mapping, at http://localhost:3100
 demo-live: _demo-data _demo-realm _demo-seed (_demo "record" "frontend" "scratch")
+
+# The showcase's live stack beside the demo (task L.1, docs/showcase.md): its own database
+# (raindeer_live), the API on 8200, the worker and a production build of the frontend on 3200,
+# with every model call live (reading documents too), today's date and nothing recorded. Costs money.
+# Run a second stack with live models and live document reading at http://localhost:3200
+[working-directory('backend')]
+live: (_demo-data "8200 3200") up _demo-realm
+    #!/usr/bin/env bash
+    set -euo pipefail
+    TMPDIR=${TMPDIR:-/tmp}
+    psql() {
+        docker compose -f {{ quote(justfile_directory() / "infra/compose/docker-compose.yml") }} \
+            exec -T postgres psql -U postgres -v ON_ERROR_STOP=1 -qtA "$@"
+    }
+    # Its own database: the worker's queue lives in the app database, and a second worker there
+    # would take the demo's jobs. init.sh creates it on a fresh volume; this, on an existing one.
+    # Each query assigned first, so a failing psql stops the recipe (set -e skips `[ "$(…)" ]`).
+    found=$(psql -d postgres -c "SELECT 1 FROM pg_database WHERE datname = 'raindeer_live'")
+    if [ -z "$found" ]; then
+        echo "live: creating the database raindeer_live"
+        psql -d postgres -c "CREATE DATABASE raindeer_live OWNER raindeer" \
+            -c "REVOKE CONNECT ON DATABASE raindeer_live FROM PUBLIC"
+    fi
+    psql -d raindeer_live -c "CREATE EXTENSION IF NOT EXISTS vector"
+    # The configured URL with the database swapped, never printed; the shell's value wins over
+    # the .env file in every `uv run` below.
+    RAINDEER_DATABASE_URL=$({{ uv_run }} python -c 'import os, urllib.parse as p; u = p.urlsplit(os.environ["RAINDEER_DATABASE_URL"]); print(p.urlunsplit(u._replace(path="/raindeer_live")))')
+    export RAINDEER_DATABASE_URL
+    {{ uv_run }} alembic upgrade head
+    # On first use: the corpus from the recorded fixtures (its embeddings replayed, no model call),
+    # then its parameters.
+    sections=$(psql -d raindeer_live -c 'SELECT count(*) FROM section_versions')
+    if [ "$sections" = 0 ]; then
+        {{ uv_run }} python -m raindeer.corpus --fixtures
+    fi
+    parameters=$(psql -d raindeer_live -c 'SELECT count(*) FROM parameters')
+    if [ "$parameters" = 0 ]; then
+        {{ uv_run }} python -m raindeer.corpus --parameters
+    fi
+    # Live over any .env: the clock and the cassettes emptied (an empty value is unset). Every
+    # alias external, as the demo's, so text to the hosted models is redacted; scans and photos
+    # go unredacted to raindeer-ocr only, approved for it (ADR-0017). The runbook: TEST letters
+    # only, uploaded by the presenter.
+    export RAINDEER_FIXED_NOW='' RAINDEER_LLM_CASSETTES='' RAINDEER_LLM_AGENT_CASSETTES='' \
+        RAINDEER_LLM_REPLAY_MODE=live RAINDEER_SYNTHETIC_DATA_ONLY=true \
+        RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr,raindeer-scenario \
+        RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr \
+        RAINDEER_APP_URL=http://localhost:3200
+    # Next reads these over the frontend's .env files.
+    export RAINDEER_WEB_ORIGIN=http://localhost:3200 RAINDEER_API_URL=http://127.0.0.1:8200
+    log="${TMPDIR%/}/raindeer-live-next.log"
+    echo "live: building the frontend; it logs to $log"
+    (cd ../frontend && pnpm build > "$log" 2>&1) || { echo "live: the frontend build failed; see $log" >&2; exit 1; }
+    trap 'kill $(jobs -p) 2>/dev/null' EXIT
+    {{ uv_run }} python -m raindeer.worker &
+    worker=$!
+    {{ uv_run }} uvicorn --factory raindeer.api.app:create_app --host 127.0.0.1 --port 8200 &
+    api=$!
+    # On the loopback only, as the API: the paid stack stays off the venue's network.
+    (cd ../frontend && exec node_modules/.bin/next start -H 127.0.0.1 -p 3200 >> "$log" 2>&1) &
+    web=$!
+    {{ uv_run }} python -m raindeer.evals.demo ready --api-url http://127.0.0.1:8200 --web-url http://localhost:3200
+    while kill -0 "$worker" 2>/dev/null && kill -0 "$api" 2>/dev/null && kill -0 "$web" 2>/dev/null; do sleep 1; done
+    echo "live: a process stopped; the live stack is down" >&2
+    exit 1
 
 [working-directory('backend')]
 _demo mode frontend="" agents="committed":

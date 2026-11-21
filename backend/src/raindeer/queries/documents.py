@@ -62,6 +62,9 @@ class DocumentItem(ViewModel):
 
 class DocumentsView(ViewModel):
     documents: list[DocumentItem]
+    # Failed documents the user took off Now (`dismiss_document`, task 13.1). Beside the items,
+    # not in them: `DocumentItem` is what the agents' `get_document` serves.
+    attention_dismissed_ids: list[UUID]
 
 
 class MissingValueItem(ViewModel):
@@ -108,9 +111,14 @@ def _document_item(ctx: ViewContext, document: Document) -> DocumentItem:
 
 async def load_documents(ctx: ViewContext) -> DocumentsView:
     """Most recently received first."""
-    documents = await ctx.repo(DocumentRepository).list()
+    repository = ctx.repo(DocumentRepository)
+    documents = await repository.list()
     documents.sort(key=lambda d: (d.received_at, d.id), reverse=True)
-    return DocumentsView(documents=[_document_item(ctx, d) for d in documents])
+    dismissed = await repository.attention_dismissed()
+    return DocumentsView(
+        documents=[_document_item(ctx, d) for d in documents],
+        attention_dismissed_ids=[d.id for d in documents if d.id in dismissed],
+    )
 
 
 async def load_document(ctx: ViewContext, document_id: UUID) -> DocumentDetail:

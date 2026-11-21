@@ -34,7 +34,8 @@
   "attention": {
     "title": "Vaatii huomiotasi",
     "empty": "Mikään ei vaadi huomiotasi juuri nyt.",
-    "openDocument": "Avaa asiakirja"
+    "openDocument": "Avaa asiakirja",
+    "dismiss": "Ohita"
   },
   "expected": {
     "label": "Kuukaudessa odotettavissa",

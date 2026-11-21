@@ -199,3 +199,5 @@ Nothing else is published: ClickHouse, Redis and SeaweedFS's master, volume and 
 | Open WebUI (container port 8080) | 3001 | `just up-full` (profile `workbench`) |
 | API (FastAPI, uvicorn) | 8100 | `just api` |
 | Web (Next.js dev server) | 3100 | `pnpm dev` in `frontend/` |
+| Live stack's API (database `raindeer_live`) | 8200 | `just live` |
+| Live stack's web (Next.js production build) | 3200 | `just live` |

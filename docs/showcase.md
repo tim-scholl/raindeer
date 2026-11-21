@@ -1,8 +1,19 @@
 # Showcase runbook
 
 How to run the rAIndeer demo for an audience: the setup, the script, the reset, what to do when
-a step fails, and the live fallback. Task 9.4 (`docs/tasks/phase-9.md`), ADR-0027 and its
-amendment of 2026-11-18.
+a step fails, the live fallback and the live stack. Task 9.4 (`docs/tasks/phase-9.md`), ADR-0027
+and its amendment of 2026-11-18.
+
+Two stacks can run side by side, each in its own terminal and browser profile:
+
+| | Replayed demo | Live stack |
+| --- | --- | --- |
+| Start | `just demo` (fallback: `just demo-live`) | `just live` |
+| Address | `http://localhost:3100` | `http://localhost:3200` |
+| Models | Replayed from recordings, free (`demo-live`: the agents live) | Every call live, reading documents too; costs money |
+| Date | Fixed: 5 October 2026 | Today |
+| Accounts | `aino.testi`, `eero.testi`, `anna.testi`, `iida.testi` | New sign-ups, empty files |
+| Use for | The script below | Anything, with TEST letters ("The live stack") |
 
 The demo is the Aleksi story (`frontend/e2e/aleksi.spec.ts`), a TEST persona, on the demo clock
 **5 October 2026, 09:00**. Every agent answer (the explanation, the chat, the appeal's letter, the
@@ -37,12 +48,13 @@ three before it starts and `just demo-reset` seeds them again (`evals/personas/l
 ## Setup
 
 Once, before the day:
-- The main checkout (not a worktree) on the branch with phase 9, with `infra/compose/.env` and
-  the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
+- The main checkout (not a worktree) on `main` (until phase 13 is merged:
+  `phase-13/quick-wins`), with `infra/compose/.env` and the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
   data in `data/` beside the compose file, and a worktree's is empty.
 - The realm `raindeer` with the test users `aino.testi@example.com`, `eero.testi@example.com`,
   `anna.testi@example.com` and `iida.testi@example.com` (`docs/owner-checklist.md`). Their password is `KEYCLOAK_TEST_USER_PASSWORD` in
-  `infra/compose/.env`; keep it in the password manager for the sign-in.
+  `infra/compose/.env`; keep it in the password manager for the sign-in. For the live stack its
+  `raindeer-web` client also accepts `http://localhost:3200` (done 2026-11-21).
 - Chrome or Chromium: the document's page shows the PDF in the browser's own viewer.
 - The two documents to upload, from `evals/fixtures/documents/`:
   `aleksi-housing-allowance-revised.pdf` (the decision) and `aleksi-payslip-2026-09.pdf`.
@@ -67,6 +79,9 @@ Before each showcase:
    Now card, the Benefits card, the preview and the What if block); they only read, so the files
    stay as seeded.
 4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
+5. The live stack, if it's shown: `just live` in a third terminal. It builds the frontend (a
+   minute or two) and prints `demo ready: http://localhost:3200`. Open it in a **second Chrome
+   profile**, never beside 3100 in the same one ("The live stack").
 
 From a stopped stack the setup takes about five minutes: `just demo` about 40 seconds to
 `demo ready`, the warm-up about two minutes, the reset a few seconds (task 9.6's rehearsal). The
@@ -199,6 +214,25 @@ The limits as for the others: no agent answer was recorded on this file. The car
 model income from abroad, the special rules for the year studies start or end, or months with
 only a student loan (the card says so); the figures are Kela's rules, not a decision of Kela's.
 
+## Quick wins
+
+Four small features of phase 13 that need no model and no recording (`docs/tasks/phase-13.md`;
+`frontend/e2e/quick-wins.spec.ts` walks the first three, read-only). They work on the files
+above; use English. The corpus must be synced on the dev database (`just corpus-sync`), or the
+law's sections have no wording to open.
+
+| Where to click | What to say |
+| --- | --- |
+| `eero.testi`: Benefits, the housing allowance card, "How we know this" | "Every amount can be traced back." The graph runs left to right: his Kela letter and answers, the facts in his file with who confirmed them and when, the law (938/2014) and the rule values, the calculation steps, the amount, and last the decision checked. The housing allowance is the decision's amount (412.00 euros); our own calculation differs, which is why "Show the finding" opens the card from Now. Hover or tab to a box to light up what feeds it; on a phone the columns stack and each box says in words what it comes from |
+| `anna.testi`: Benefits, "Social assistance", "Our calculation for October 2026", then the link "1412/1997, section 9" | The sheet lists every wording of the section, and by default compares with the previous one: underlined text was added, struck-through text was removed, in the law's own words. "We show what the law says, not what it means for you" |
+| The same, "1412/1997, section 7 a" | "A newer wording applies from" 1 December 2026: this is the wording in force on the demo day, and "See what changed" shows the next one. The picker compares any two wordings |
+| `anna.testi`: Timeline, "Download calendar (.ics)" | One file, `raindeer-calendar.ics`, with the dates she has confirmed: the tracked deadline, any active obligation and any reply awaited, as all-day events without alarms. Each event has a stable UID, so calendars that support updates can match them. Proposed deadlines are left out on purpose |
+| A file with a failed document (`iida.testi`: Now, the attention list), "Dismiss" | The document leaves Now but stays on Documents with its Retry; a new failure shows on Now again. This writes: do it last and reset after. Don't press Retry in a replayed demo, no intake answer was recorded for it |
+
+The limits as for the others: the lineage and the diffs read the file and the corpus, so they
+are free in replay. The graph covers benefit amounts only; deadlines and the study grant have no
+lineage yet.
+
 ## Reset between runs
 
 `just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's
@@ -223,6 +257,9 @@ which is fine.
 | A document stays "Being read" or fails | Only the two documents above are recorded for intake. Reset and start again |
 | `RAINDEER_E2E_REUSE_SERVER=1, but nothing answers at http://localhost:3100` | The check ran before the demo was ready, or the demo is down: start `just demo`, wait for `demo ready`, run the check again |
 | A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 3) before the audience |
+| 3100 shows another account than the one you signed in with | The same browser profile signed in on 3200 too: the stacks share the session cookie. Sign out, close the window, and use a separate profile for 3200 |
+| `live: the frontend build failed` | Its log is `raindeer-live-next.log` in the temporary folder; a stale `.next/dev/types` after a branch switch is the usual cause: delete that folder and start `just live` again |
+| Keycloak says "Invalid parameter: redirect_uri" on 3200 | The `raindeer-web` client doesn't accept 3200 yet (`docs/owner-checklist.md`, the live stack's item) |
 
 ## The live fallback
 
@@ -242,6 +279,28 @@ Live answers differ from the recording and from run to run. The chat may answer 
 proposing to track the deadline: then press "Track deadline" on the decision's page instead of
 Accept. Any text can be typed in live mode, so the script is a guide, not a constraint. Expect
 each answer to take up to a minute.
+
+## The live stack
+
+Shows the solution with nothing recorded: the agents and the reading of documents call the
+showcase models live, on today's date, on its own database `raindeer_live` (task L.1,
+`docs/tasks/showcase-live.md`). Start it with setup step 5. Before it, check the gateway's
+mapping and the balance as for the live fallback: both stacks share the one gateway and budget.
+
+- **Its own browser profile.** Both stacks use the same session cookie on `localhost`, so in
+  one profile, signing in on one signs you in on the other as the same account.
+- **Sign up** on its sign-in page; a new account starts empty. The demo's users can sign in
+  too, with an empty file here.
+- **Only TEST letters, uploaded by the presenter**: `evals/fixtures/documents/`, or letters made
+  up for the day. Scans and photos go unredacted to the approved OCR model (zero data
+  retention, ADR-0017); everything else goes redacted to the other hosted models. Sign-up is
+  open: never let a visitor upload a real letter.
+- **It costs money**: every document read and every answer is a live call. Reading one scanned
+  payslip cost at most 0.01 USD (task L.1). Read the gateway's spend after the day.
+
+Readings and answers differ from run to run and can take up to a minute. There is no reset;
+after the event `raindeer_live` can be dropped by hand. If the first start was cut short while
+syncing the corpus, drop `raindeer_live` and start again.
 
 ## Recording again
 

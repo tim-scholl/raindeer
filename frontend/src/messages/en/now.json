@@ -34,7 +34,8 @@
   "attention": {
     "title": "Needs your attention",
     "empty": "Nothing needs your attention right now.",
-    "openDocument": "Open the document"
+    "openDocument": "Open the document",
+    "dismiss": "Dismiss"
   },
   "expected": {
     "label": "Expected each month",

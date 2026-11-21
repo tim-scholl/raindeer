@@ -26,5 +26,9 @@
     "superseded": "Ersatt av ett nyare beslut"
   },
   "received": "Mottaget {date}",
-  "openDocument": "Öppna dokumentet"
+  "openDocument": "Öppna dokumentet",
+  "calendar": {
+    "download": "Ladda ner kalender (.ics)",
+    "empty": "Inget att lägga i en kalender ännu: ingen följd tidsfrist, ingen aktiv skyldighet och inget väntat svar."
+  }
 }

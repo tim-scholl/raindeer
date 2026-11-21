@@ -8,12 +8,12 @@ from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from raindeer.db.codec import to_json_value
 from raindeer.db.models import Base
-from raindeer.db.repositories._base import CaseRepository
+from raindeer.db.repositories._base import CaseRepository, NotFoundError
 from raindeer.domain.chat import ChatAgent
 from raindeer.domain.fact_keys import ProvenanceKind
 from raindeer.domain.findings import FindingKind
@@ -54,6 +54,31 @@ class DocumentRepository(CaseRepository[Document]):
     async def get_by_sha256(self, sha256: str) -> Document | None:
         """This user's document with this keyed file hash (unique per user, ADR-0015)."""
         return await self._one(self._select().where(self.table.c.sha256 == sha256))
+
+    async def attention_dismissed(self) -> dict[UUID, datetime]:
+        """The documents the user took off Now and when (task 13.1), kept apart from the domain
+        `Document` so what the agents' tools serve doesn't change."""
+        statement = select(self.table.c.id, self.table.c.attention_dismissed_at).where(
+            self.table.c.user_id == self.user_id,
+            self.table.c.attention_dismissed_at.is_not(None),
+        )
+        result = await self._session.execute(statement)
+        return {row.id: row.attention_dismissed_at for row in result}
+
+    async def set_attention_dismissed(self, id: UUID, at: datetime | None) -> None:
+        """Set (or, with None, clear) the mark. Raises NotFoundError for another user's row."""
+        result = await self._session.execute(
+            update(self.table)
+            .where(self.table.c.id == id, self.table.c.user_id == self.user_id)
+            .values(attention_dismissed_at=at)
+            .returning(self.table.c.id)
+        )
+        if result.first() is None:
+            raise NotFoundError(f"no {self.table.name} row {id} for this user")
+
+    def _to_model(self, row: dict[str, Any]) -> Document:
+        row.pop("attention_dismissed_at", None)
+        return super()._to_model(row)
 
 
 class ExtractionRepository(CaseRepository[Extraction]):

@@ -950,7 +950,7 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             seeded = await seed_review(services, user_id, DocumentType.KELA_DECISION)
             decisions = [{"decision_id": str(d.id), "action": "confirm"} for d in seeded.decisions]
             return {"document_id": str(seeded.document.id), "decisions": decisions}
-        case "retry_document":
+        case "retry_document" | "dismiss_document":
             document = await seed_document(services, user_id, DocumentStatus.FAILED)
             return {"document_id": str(document.id)}
         case "request_explanation":

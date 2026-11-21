@@ -60,7 +60,12 @@ def test_nothing_needs_mail_and_the_dev_realm_stays_local() -> None:
     assert realm["verifyEmail"] is False
     assert realm["resetPasswordAllowed"] is False
     [web] = [c for c in realm["clients"] if c["clientId"] == "raindeer-web"]
-    assert web["redirectUris"] == ["http://localhost:3100/*"]
+    # The demo on 3100 and the showcase's live stack on 3200 (task L.1), both local.
+    assert web["redirectUris"] == ["http://localhost:3100/*", "http://localhost:3200/*"]
+    assert web["webOrigins"] == ["http://localhost:3100", "http://localhost:3200"]
+    assert web["attributes"]["post.logout.redirect.uris"] == (
+        "http://localhost:3100/*##http://localhost:3200/*"
+    )
 
 
 def test_the_theme_extends_keycloak_v2_with_the_three_locales() -> None:

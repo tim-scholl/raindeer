@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
-import { expectOnlyValues, renderIn, violations } from "@/test-utils";
+import { locales } from "@/i18n/locale";
+import { expectOnlyValues, messages, renderIn, violations } from "@/test-utils";
 
 import { Timeline } from "./timeline";
 
@@ -447,5 +448,149 @@ describe("Timeline", () => {
     ).toBeTruthy();
     const axis = await screen.findByRole("list", { name: "Aikajanasi" });
     within(axis).getByRole("heading", { level: 2, name: "lokakuu 2026" });
+  });
+});
+
+/** The calendar download: the blob handed to the link, read as text, and the file name. */
+function captureDownload() {
+  const blobs: Blob[] = [];
+  const names: string[] = [];
+  URL.createObjectURL = vi.fn((blob: Blob) => {
+    blobs.push(blob);
+    return "blob:test";
+  });
+  URL.revokeObjectURL = vi.fn();
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+  return { blobs, names, click };
+}
+
+const asText = (blob: Blob) =>
+  new Promise<string>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsText(blob);
+  });
+
+describe("Timeline's calendar file", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.useFakeTimers({
+      toFake: ["Date"],
+      now: new Date("2026-10-05T07:08:09Z"),
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("saves raindeer-calendar.ics with an event for each confirmed date", async () => {
+    serve(() => full);
+    const { blobs, names, click } = captureDownload();
+    renderIn("en", <Timeline />);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Download calendar (.ics)" }),
+    );
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    expect(names).toEqual(["raindeer-calendar.ics"]);
+    expect(blobs[0].type).toMatch(/^text\/calendar/);
+    const text = await asText(blobs[0]);
+    expect(text.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
+    // The finished deadline stays out: the tracked one, the obligation and the awaited reply go in.
+    const lines = text.split("\r\n");
+    expect(lines.filter((line) => line === "BEGIN:VEVENT")).toHaveLength(3);
+    expect(lines).toContain(`UID:deadline-${deadline.id}@raindeer`);
+    expect(lines).not.toContain(`UID:deadline-${done.id}@raindeer`);
+    expect(lines).toContain(`UID:obligation-${obligation.id}@raindeer`);
+    expect(lines).toContain(`UID:draft-${reply.id}@raindeer`);
+    expect(lines).toContain("DTSTART;VALUE=DATE:20261023");
+    expect(lines).toContain("DTSTAMP:20261005T070809Z");
+    expect(lines.filter((line) => line.startsWith("SUMMARY:"))).toEqual([
+      "SUMMARY:Appeal",
+      "SUMMARY:Report your income",
+      "SUMMARY:Reconsideration request",
+    ]);
+    expect(URL.createObjectURL).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [
+      "fi",
+      "Lataa kalenteri (.ics)",
+      ["Valitus", "Tulojen ilmoittaminen", "Oikaisuvaatimus"],
+    ],
+    [
+      "sv",
+      "Ladda ner kalender (.ics)",
+      ["Besvär", "Anmäl dina inkomster", "Begäran om omprövning"],
+    ],
+  ] as const)("titles the events in %s", async (locale, label, titles) => {
+    serve(() => full);
+    const { blobs, click } = captureDownload();
+    renderIn(locale, <Timeline />);
+    await userEvent.click(await screen.findByRole("button", { name: label }));
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    const lines = (await asText(blobs[0])).split("\r\n");
+    expect(lines.filter((line) => line.startsWith("SUMMARY:"))).toEqual(
+      titles.map((title) => `SUMMARY:${title}`),
+    );
+  });
+
+  it("says there is nothing to export instead of the button when no entry has a confirmed date", async () => {
+    serve(() => ({
+      ...tracked,
+      entries: [{ ...deadline, status: "proposed" as const }, done],
+    }));
+    const { container } = renderIn("en", <Timeline />);
+    await screen.findByRole("list", { name: "Your timeline" });
+    expect(
+      screen.queryByRole("button", { name: /Download calendar/ }),
+    ).toBeNull();
+    screen.getByText(messages.en.timeline.calendar.empty);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("offers neither on an empty timeline", async () => {
+    serve(() => ({ ...tracked, entries: [], events: [] }));
+    renderIn("en", <Timeline />);
+    await screen.findByRole("heading", {
+      level: 2,
+      name: "Nothing on your timeline yet",
+    });
+    expect(
+      screen.queryByRole("button", { name: /Download calendar/ }),
+    ).toBeNull();
+    expect(screen.queryByText(messages.en.timeline.calendar.empty)).toBeNull();
+  });
+
+  describe.each(locales)("in %s", (locale) => {
+    it("renders the button with no serious axe violation at 1280 and 360 px in both themes", async () => {
+      vi.useRealTimers();
+      serve(() => full);
+      const { container } = renderIn(locale, <Timeline />);
+      await screen.findByRole("button", {
+        name: messages[locale].timeline.calendar.download,
+      });
+      const width = window.innerWidth;
+      try {
+        for (const theme of ["light", "dark"]) {
+          document.documentElement.dataset.theme = theme;
+          for (const size of [1280, 360]) {
+            window.innerWidth = size;
+            await act(async () => {
+              window.dispatchEvent(new Event("resize"));
+            });
+            expect(await violations(container)).toEqual([]);
+          }
+        }
+      } finally {
+        window.innerWidth = width;
+        delete document.documentElement.dataset.theme;
+      }
+    }, 30_000);
   });
 });

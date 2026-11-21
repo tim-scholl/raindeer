@@ -26,5 +26,9 @@
     "superseded": "Korvattu uudemmalla päätöksellä"
   },
   "received": "Vastaanotettu {date}",
-  "openDocument": "Avaa asiakirja"
+  "openDocument": "Avaa asiakirja",
+  "calendar": {
+    "download": "Lataa kalenteri (.ics)",
+    "empty": "Kalenteriin ei ole vielä mitään vietävää: ei seurattavaa määräaikaa, voimassa olevaa velvoitetta eikä odotettua vastausta."
+  }
 }

@@ -873,6 +873,76 @@
         }
       }
     },
+    "/v1/commands/dismiss_document": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Dismiss Document",
+        "operationId": "dismiss_document",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "403": {
+            "description": "Actor not permitted"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "409": {
+            "description": "Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/commands/dismiss_fact": {
       "post": {
         "tags": [
@@ -1839,6 +1909,60 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/v1/benefits/{benefit_id}/lineage": {
+      "get": {
+        "tags": [
+          "views"
+        ],
+        "summary": "Get Benefit Lineage",
+        "operationId": "get_benefit_lineage",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "benefit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Benefit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineageView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "Object missing or owned by another user"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/timeline": {
@@ -2958,6 +3082,117 @@
         }
       }
     },
+    "/v1/corpus/section-versions/{section_version_id}/versions": {
+      "get": {
+        "tags": [
+          "corpus"
+        ],
+        "summary": "List Section Versions",
+        "operationId": "list_section_versions",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "section_version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionVersions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "No such section version"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/corpus/section-versions/{section_version_id}/diff": {
+      "get": {
+        "tags": [
+          "corpus"
+        ],
+        "summary": "Get Section Version Diff",
+        "operationId": "get_section_version_diff",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "section_version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Section Version Id"
+            }
+          },
+          {
+            "name": "against",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Against"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SectionVersionDiff"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          },
+          "404": {
+            "description": "No such section version"
+          },
+          "422": {
+            "description": "The other version is of another section or another language"
+          }
+        }
+      }
+    },
     "/v1/uploads": {
       "post": {
         "tags": [
@@ -3204,6 +3439,61 @@
           "value"
         ],
         "title": "AmountCorrection"
+      },
+      "AmountNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "amount",
+            "title": "Kind"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BenefitStatus"
+          },
+          "amount_monthly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedDatePeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "object",
+          "benefit_code",
+          "status",
+          "amount_monthly",
+          "period"
+        ],
+        "title": "AmountNode",
+        "description": "The card's amount and period, as `GET /v1/benefits` serves them."
       },
       "AnswerOnboarding": {
         "properties": {
@@ -6121,6 +6411,49 @@
         "title": "DecisionField",
         "description": "Decision fields a user can correct in a document review (ADR-0016)."
       },
+      "DecisionNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "decision",
+            "title": "Kind"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionSummary"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ProvenanceEvent"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "object",
+          "decision",
+          "origin",
+          "confirmed_by"
+        ],
+        "title": "DecisionNode"
+      },
       "DecisionStatus": {
         "type": "string",
         "enum": [
@@ -6240,6 +6573,33 @@
         ],
         "title": "DeliveryMethodCorrection"
       },
+      "DiffKind": {
+        "type": "string",
+        "enum": [
+          "equal",
+          "insert",
+          "delete"
+        ],
+        "title": "DiffKind"
+      },
+      "DiffRun": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DiffKind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "DiffRun"
+      },
       "DiscardDraft": {
         "properties": {
           "draft_id": {
@@ -6269,6 +6629,21 @@
           "deadline_id"
         ],
         "title": "DismissDeadline"
+      },
+      "DismissDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "DismissDocument"
       },
       "DismissFact": {
         "properties": {
@@ -6664,12 +7039,21 @@
             },
             "type": "array",
             "title": "Documents"
+          },
+          "attention_dismissed_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Attention Dismissed Ids"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "documents"
+          "documents",
+          "attention_dismissed_ids"
         ],
         "title": "DocumentsView"
       },
@@ -9043,6 +9427,61 @@
         "title": "ExternalParameterSource",
         "description": "A parameter from outside the corpus (a decree, an act not in the registry, Kela's page),\nwith the committed snapshot its quote is checked in (ADR-0021 amendment 2026-11-10)."
       },
+      "ExternalSourceNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "external_source",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          },
+          "published": {
+            "type": "string",
+            "format": "date",
+            "title": "Published"
+          },
+          "read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Read On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "url",
+          "page_url",
+          "published",
+          "read_on"
+        ],
+        "title": "ExternalSourceNode",
+        "description": "A source outside the corpus: a decree, an act, Kela's page (as `TraceExternalSource`)."
+      },
       "Extraction": {
         "properties": {
           "id": {
@@ -9518,6 +9957,119 @@
         ],
         "title": "FactItem"
       },
+      "FactNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "fact",
+            "title": "Kind"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyValue"
+              },
+              {
+                "$ref": "#/components/schemas/IntegerValue"
+              },
+              {
+                "$ref": "#/components/schemas/BooleanValue"
+              },
+              {
+                "$ref": "#/components/schemas/DateValue"
+              },
+              {
+                "$ref": "#/components/schemas/PeriodValue"
+              },
+              {
+                "$ref": "#/components/schemas/CodeValue"
+              }
+            ],
+            "title": "Value",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "boolean": "#/components/schemas/BooleanValue",
+                "code": "#/components/schemas/CodeValue",
+                "date": "#/components/schemas/DateValue",
+                "integer": "#/components/schemas/IntegerValue",
+                "money": "#/components/schemas/MoneyValue",
+                "period": "#/components/schemas/PeriodValue"
+              }
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ProvenanceEvent"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "object",
+          "key",
+          "value",
+          "status",
+          "provenance",
+          "valid_from",
+          "valid_to",
+          "origin",
+          "confirmed_by"
+        ],
+        "title": "FactNode"
+      },
       "FactSource": {
         "type": "string",
         "enum": [
@@ -9859,6 +10411,42 @@
           "income_limit_at_risk"
         ],
         "title": "FindingKind"
+      },
+      "FindingNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "finding",
+            "title": "Kind"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "finding_kind": {
+            "$ref": "#/components/schemas/FindingKind"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FindingStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "object",
+          "finding_kind",
+          "severity",
+          "status"
+        ],
+        "title": "FindingNode"
       },
       "FindingStatus": {
         "type": "string",
@@ -10407,6 +10995,218 @@
         ],
         "title": "LegalCitationView",
         "description": "A section version, as served on `as_of`; its label and statute number come from the\ncorpus, never from the model."
+      },
+      "LineageEdge": {
+        "properties": {
+          "from_id": {
+            "type": "string",
+            "title": "From Id"
+          },
+          "to_id": {
+            "type": "string",
+            "title": "To Id"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/LineageRelation"
+          },
+          "input_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Name"
+          },
+          "subsection": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subsection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from_id",
+          "to_id",
+          "relation",
+          "input_name",
+          "subsection"
+        ],
+        "title": "LineageEdge"
+      },
+      "LineageNode": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SourceNode"
+          },
+          {
+            "$ref": "#/components/schemas/FactNode"
+          },
+          {
+            "$ref": "#/components/schemas/DecisionNode"
+          },
+          {
+            "$ref": "#/components/schemas/ParameterNode"
+          },
+          {
+            "$ref": "#/components/schemas/SectionNode"
+          },
+          {
+            "$ref": "#/components/schemas/ExternalSourceNode"
+          },
+          {
+            "$ref": "#/components/schemas/StepNode"
+          },
+          {
+            "$ref": "#/components/schemas/AmountNode"
+          },
+          {
+            "$ref": "#/components/schemas/ReproductionNode"
+          },
+          {
+            "$ref": "#/components/schemas/FindingNode"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "amount": "#/components/schemas/AmountNode",
+            "decision": "#/components/schemas/DecisionNode",
+            "external_source": "#/components/schemas/ExternalSourceNode",
+            "fact": "#/components/schemas/FactNode",
+            "finding": "#/components/schemas/FindingNode",
+            "parameter": "#/components/schemas/ParameterNode",
+            "reproduction": "#/components/schemas/ReproductionNode",
+            "section": "#/components/schemas/SectionNode",
+            "source": "#/components/schemas/SourceNode",
+            "step": "#/components/schemas/StepNode"
+          }
+        }
+      },
+      "LineageReason": {
+        "type": "string",
+        "enum": [
+          "no_trace",
+          "not_computed"
+        ],
+        "title": "LineageReason",
+        "description": "Why there is little to show."
+      },
+      "LineageRelation": {
+        "type": "string",
+        "enum": [
+          "source_of",
+          "replaced_by",
+          "input_of",
+          "parameter_of",
+          "states",
+          "rule_of",
+          "result_of",
+          "estimate_of",
+          "decided",
+          "basis_of",
+          "compared",
+          "recomputed_from",
+          "raised"
+        ],
+        "title": "LineageRelation",
+        "description": "What `from_id` is to `to_id`."
+      },
+      "LineageView": {
+        "properties": {
+          "benefit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Benefit Id"
+          },
+          "benefit_code": {
+            "$ref": "#/components/schemas/BenefitCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BenefitStatus"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
+          },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineageReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trace_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/LineageNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/LineageEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "benefit_id",
+          "benefit_code",
+          "status",
+          "month",
+          "rules_version",
+          "reason",
+          "trace_reason",
+          "assumptions",
+          "nodes",
+          "edges"
+        ],
+        "title": "LineageView"
       },
       "Locale": {
         "type": "string",
@@ -11375,6 +12175,85 @@
         "title": "PaidAmountView",
         "description": "What an active decision pays in the month."
       },
+      "ParameterNode": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParameterUnit"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TraceCorpusSource"
+              },
+              {
+                "$ref": "#/components/schemas/TraceExternalSource"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "corpus": "#/components/schemas/TraceCorpusSource",
+                "external": "#/components/schemas/TraceExternalSource"
+              }
+            }
+          },
+          "assumed_unchanged": {
+            "type": "boolean",
+            "title": "Assumed Unchanged"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "parameter",
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "valid_from",
+          "valid_to",
+          "source",
+          "assumed_unchanged",
+          "id",
+          "kind"
+        ],
+        "title": "ParameterNode",
+        "description": "A rule parameter as the trace served it; `source` says where it is written."
+      },
       "ParameterUnit": {
         "type": "string",
         "enum": [
@@ -11894,6 +12773,70 @@
         ],
         "title": "ReminderItem",
         "description": "A reminder sent in the app (ADR-0019); `id` is the notification's."
+      },
+      "ReproductionNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "reproduction",
+            "title": "Kind"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "per_day": {
+            "type": "boolean",
+            "title": "Per Day"
+          },
+          "decision_amount": {
+            "$ref": "#/components/schemas/SourcedMoney"
+          },
+          "calculated_amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "differs": {
+            "type": "boolean",
+            "title": "Differs"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "decision",
+          "month",
+          "per_day",
+          "decision_amount",
+          "calculated_amount",
+          "differs",
+          "missing"
+        ],
+        "title": "ReproductionNode",
+        "description": "The latest decision recomputed for the first month of its period (the reproduction)."
       },
       "ReproductionView": {
         "properties": {
@@ -13189,6 +14132,76 @@
         ],
         "title": "SectionCitation"
       },
+      "SectionNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "section",
+            "title": "Kind"
+          },
+          "section_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Version Id"
+          },
+          "statute_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Key"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "section_version_id",
+          "statute_id",
+          "section_key",
+          "label"
+        ],
+        "title": "SectionNode",
+        "description": "A section of a statute. `section_version_id` is what the section sheet opens; None when\nthe corpus holds no wording for the month (a cited rule only)."
+      },
       "SectionVersionDetail": {
         "properties": {
           "id": {
@@ -13318,6 +14331,164 @@
         ],
         "title": "SectionVersionDetail"
       },
+      "SectionVersionDiff": {
+        "properties": {
+          "heading": {
+            "items": {
+              "$ref": "#/components/schemas/DiffRun"
+            },
+            "type": "array",
+            "title": "Heading"
+          },
+          "subsections": {
+            "items": {
+              "$ref": "#/components/schemas/SubsectionDiff"
+            },
+            "type": "array",
+            "title": "Subsections"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed"
+          },
+          "statute_id": {
+            "type": "string",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "older": {
+            "$ref": "#/components/schemas/SectionVersionSummary"
+          },
+          "newer": {
+            "$ref": "#/components/schemas/SectionVersionSummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "heading",
+          "subsections",
+          "changed",
+          "statute_id",
+          "section_key",
+          "label",
+          "language",
+          "older",
+          "newer"
+        ],
+        "title": "SectionVersionDiff",
+        "description": "The word-level difference from the older of two wordings of a section to the newer, by\n`valid_from`: `delete` is what the newer one no longer says, `insert` what it adds."
+      },
+      "SectionVersionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "temporary": {
+            "type": "boolean",
+            "title": "Temporary"
+          },
+          "repealed": {
+            "type": "boolean",
+            "title": "Repealed"
+          },
+          "validity_uncertain": {
+            "type": "boolean",
+            "title": "Validity Uncertain"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "valid_from",
+          "valid_to",
+          "temporary",
+          "repealed",
+          "validity_uncertain",
+          "superseded_at"
+        ],
+        "title": "SectionVersionSummary",
+        "description": "One wording of a section: when it applies and how sure the corpus is."
+      },
+      "SectionVersions": {
+        "properties": {
+          "statute_id": {
+            "type": "string",
+            "title": "Statute Id"
+          },
+          "section_key": {
+            "type": "string",
+            "title": "Section Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/SectionVersionSummary"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statute_id",
+          "section_key",
+          "label",
+          "language",
+          "versions"
+        ],
+        "title": "SectionVersions",
+        "description": "Every wording of one section in one language, oldest first (task 13.2)."
+      },
       "SentDateCorrection": {
         "properties": {
           "field": {
@@ -13431,6 +14602,57 @@
         ],
         "title": "SlotUnit",
         "description": "How the frontend formats an integer or money slot; dates and periods need none."
+      },
+      "SourceNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "source",
+            "title": "Kind"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FactSource"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "document_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "object",
+          "document_type",
+          "event"
+        ],
+        "title": "SourceNode",
+        "description": "Where a value reached the file. `object` is what opens: the document for a document\nsource (shared by every fact and decision read from it), otherwise the fact whose provenance\ndrawer tells it. `event` is the creating event of a source that isn't a document."
       },
       "SourcedAwareDatetime": {
         "properties": {
@@ -13572,6 +14794,48 @@
           "status"
         ],
         "title": "StatusUpdate"
+      },
+      "StepNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "step",
+            "title": "Kind"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/TraceInputView"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/TraceFigure"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "position",
+          "inputs",
+          "result"
+        ],
+        "title": "StepNode"
       },
       "StepOperation": {
         "type": "string",
@@ -14020,6 +15284,42 @@
         ],
         "title": "StudyAidViewReason",
         "description": "Why the view has no limit: the card doesn't apply, or the engine's reason."
+      },
+      "SubsectionChange": {
+        "type": "string",
+        "enum": [
+          "unchanged",
+          "changed",
+          "added",
+          "removed"
+        ],
+        "title": "SubsectionChange"
+      },
+      "SubsectionDiff": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "change": {
+            "$ref": "#/components/schemas/SubsectionChange"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/DiffRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "change",
+          "runs"
+        ],
+        "title": "SubsectionDiff"
       },
       "TextRun": {
         "properties": {

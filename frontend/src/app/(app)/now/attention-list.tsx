@@ -12,8 +12,10 @@ import {
 } from "@/app/(app)/documents/document-status";
 import { DraftSummaryCard, linkClass } from "@/components/objects/entry-cards";
 import { FindingCard } from "@/components/objects/finding-card";
+import { Button } from "@/components/ui/button";
 import { LeavingList } from "@/components/ui/leaving-list";
 import type { components } from "@/lib/api/schema";
+import { errorKey, useCommand } from "@/lib/api/use-command";
 
 import { Section } from "./section";
 
@@ -21,11 +23,13 @@ type S = components["schemas"];
 
 /**
  * The documents that need the user and have no finding saying so: being read, read but without
- * their review finding in the view yet, or failed with something to do (a retry).
+ * their review finding in the view yet, or failed with something to do (a retry) and not taken off
+ * Now by the user (`dismissed`, from `GET /v1/documents`; a retry clears it).
  */
 export function documentsNeedingAttention(
   documents: S["DocumentItem"][],
   findings: S["FindingItem"][],
+  dismissed: readonly string[],
 ): S["DocumentItem"][] {
   const reviewed = new Set(
     findings.flatMap((finding) =>
@@ -38,7 +42,9 @@ export function documentsNeedingAttention(
     (document) =>
       processing(document) ||
       (document.status === "extracted" && !reviewed.has(document.id)) ||
-      (document.status === "failed" && document.actions.length > 0),
+      (document.status === "failed" &&
+        document.actions.length > 0 &&
+        !dismissed.includes(document.id)),
   );
 }
 
@@ -103,11 +109,46 @@ function DocumentRow({ document }: { document: S["DocumentItem"] }) {
         <h3 id={id} className="type-item first-letter:uppercase">
           <DocumentName document={document} />
         </h3>
-        <DocumentStatus document={document} />
+        <DocumentStatus
+          document={document}
+          extraActions={
+            document.status === "failed" && (
+              <DismissButton documentId={document.id} />
+            )
+          }
+        />
         <Link href={`/documents/${document.id}`} className={linkClass}>
           {t("openDocument")}
         </Link>
       </div>
     </article>
+  );
+}
+
+/** Takes a failed document off Now; it stays on Documents with its retry. */
+function DismissButton({ documentId }: { documentId: string }) {
+  const t = useTranslations("now.attention");
+  const tErrors = useTranslations("errors");
+  const command = useCommand("dismiss_document");
+  return (
+    <>
+      <Button
+        variant="outline"
+        disabled={command.isPending}
+        onClick={() =>
+          // A refusal shows below the button.
+          command
+            .mutateAsync({ document_id: documentId })
+            .catch(() => undefined)
+        }
+      >
+        {t("dismiss")}
+      </Button>
+      {command.isError && (
+        <p role="alert" className="basis-full text-sm text-destructive">
+          {tErrors(errorKey(command.error))}
+        </p>
+      )}
+    </>
   );
 }

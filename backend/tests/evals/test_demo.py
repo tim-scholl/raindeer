@@ -16,6 +16,7 @@ from raindeer.evals.demo import (
     SeededUser,
     delete_account_request,
     live_workers,
+    main,
     reset_demo,
     wait_ready,
     worker_reason,
@@ -169,3 +170,33 @@ def test_a_seed_that_finds_the_file_unexpected_is_a_demo_error() -> None:
 
     with pytest.raises(DemoError, match=r"eero\.testi@example\.com: 2 proposed deadlines"):
         reset_demo(delete=lambda user: None, seed=unexpected)
+
+
+def _recorded_ready(monkeypatch: pytest.MonkeyPatch) -> list[tuple[float, str, str]]:
+    calls: list[tuple[float, str, str]] = []
+
+    async def fake_ready(timeout: float, api_url: str, web_url: str) -> None:
+        calls.append((timeout, api_url, web_url))
+
+    monkeypatch.setattr("raindeer.evals.demo.ready", fake_ready)
+    return calls
+
+
+def test_ready_checks_the_demo_stack_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls = _recorded_ready(monkeypatch)
+    assert main(["ready"]) == 0
+    assert calls == [(180.0, "http://127.0.0.1:8100", "http://localhost:3100")]
+    assert capsys.readouterr().out == "demo ready: http://localhost:3100\n"
+
+
+def test_ready_checks_the_stack_at_the_urls_given(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # `just live` (task L.1): the second stack on its own ports.
+    calls = _recorded_ready(monkeypatch)
+    argv = ["ready", "--api-url", "http://127.0.0.1:8200", "--web-url", "http://localhost:3200"]
+    assert main(argv) == 0
+    assert calls == [(180.0, "http://127.0.0.1:8200", "http://localhost:3200")]
+    assert capsys.readouterr().out == "demo ready: http://localhost:3200\n"

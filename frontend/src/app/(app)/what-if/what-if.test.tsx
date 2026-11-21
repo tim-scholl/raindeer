@@ -896,6 +896,15 @@ describe("What if", () => {
       const path = new URL(request.url).pathname;
       if (!path.startsWith("/api/v1/corpus/section-versions/"))
         return base(request);
+      // A section with no other version: the sheet offers no comparison.
+      if (path.endsWith("/versions"))
+        return Response.json({
+          statute_id: "938/2014",
+          section_key: "20",
+          label: "20 §",
+          language: "fin",
+          versions: [],
+        } satisfies S["SectionVersions"]);
       const id = path.split("/").at(-1)!;
       fetched.push(id);
       return Response.json({

@@ -320,5 +320,60 @@
       "recovery": "Kela would recover",
       "nothing": "Nothing"
     }
+  },
+  "lineage": {
+    "link": "How we know this",
+    "linkLabel": "How we know this: {benefit}",
+    "title": "How we know this",
+    "intro": "Where the amount comes from: your documents and answers, the facts in your file, the law and its values, and each step the rules took.",
+    "back": "Back to Benefits",
+    "loading": "Loading where the amount comes from…",
+    "graph": "Where the amount comes from, column by column",
+    "columns": {
+      "sources": "Sources",
+      "facts": "Facts and decisions",
+      "law": "Law and rule values",
+      "steps": "Calculation steps",
+      "amount": "The amount",
+      "check": "The decision checked"
+    },
+    "kind": {
+      "source": "Source",
+      "document": "Document",
+      "fact": "Fact",
+      "decision": "Decision",
+      "parameter": "Rule value",
+      "section": "Law",
+      "external_source": "Outside source",
+      "step": "Step {position}",
+      "amount": "Amount",
+      "reproduction": "Decision check",
+      "finding": "Finding"
+    },
+    "source": {
+      "onboarding_answer": "Your answer when setting up",
+      "correction": "Your correction",
+      "document": "A document",
+      "document_review": "Your check of a document",
+      "agent_proposal": "An assistant's suggestion",
+      "unknown": "Source not known"
+    },
+    "from": "From: {names}",
+    "usedBy": "Used by: {names}",
+    "relation": {
+      "compare": "{name} (for comparison)",
+      "earlier": "{name} (earlier value)",
+      "later": "{name} (the value that replaced it)"
+    },
+    "amountDecided": "This is the decision's amount. Our calculation is shown for comparison only.",
+    "noAmount": "No amount",
+    "period": "Period: {period}",
+    "openCard": "See it on Benefits",
+    "openFinding": "Show the finding",
+    "notOnNow": "This finding is no longer open on Now.",
+    "reason": {
+      "no_trace": "There is no calculation of this benefit in your file yet, so there is nothing to trace.",
+      "not_computed": "The rules didn't calculate an amount for this benefit, so there is nothing to trace."
+    }
   }
 }

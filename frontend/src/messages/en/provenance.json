@@ -114,6 +114,37 @@
     "uncertain": "Validity not confirmed",
     "superseded": "A newer version exists",
     "finlex": "Open in Finlex",
-    "finlexToday": "Finlex shows the law as in force today."
+    "finlexToday": "Finlex shows the law as in force today.",
+    "versions": {
+      "title": "Versions of this section",
+      "current": "Shown above"
+    },
+    "compare": {
+      "title": "Changes in the wording",
+      "label": "Compare with",
+      "choose": "Choose a version",
+      "previous": "previous version",
+      "option": "{range} ({note})",
+      "newerLine": "A newer wording applies from {date}.",
+      "newerAction": "See what changed"
+    },
+    "diff": {
+      "title": "Changes from the version in force from {older} to the version in force from {newer}",
+      "unchanged": "The wording is the same in both versions.",
+      "legend": "Added text is underlined. Removed text is struck through.",
+      "byPosition": "Subsections are compared by their position in the section.",
+      "subsection": "Subsection {number}",
+      "change": {
+        "unchanged": "Unchanged",
+        "changed": "Changed",
+        "added": "Added",
+        "removed": "Removed"
+      },
+      "insertedStart": "Added text:",
+      "insertedEnd": "End of added text.",
+      "deletedStart": "Removed text:",
+      "deletedEnd": "End of removed text.",
+      "error": "The comparison couldn't be loaded. Try again later."
+    }
   }
 }
