@@ -320,5 +320,60 @@
       "recovery": "FPA skulle återkräva",
       "nothing": "Ingenting"
     }
+  },
+  "lineage": {
+    "link": "Så vet vi det",
+    "linkLabel": "Så vet vi det: {benefit}",
+    "title": "Så vet vi det",
+    "intro": "Var beloppet kommer ifrån: dina dokument och svar, uppgifterna i din akt, lagen och dess värden och varje steg som reglerna tog.",
+    "back": "Tillbaka till förmånerna",
+    "loading": "Laddar var beloppet kommer ifrån…",
+    "graph": "Var beloppet kommer ifrån, kolumn för kolumn",
+    "columns": {
+      "sources": "Källor",
+      "facts": "Uppgifter och beslut",
+      "law": "Lag och regelvärden",
+      "steps": "Beräkningens steg",
+      "amount": "Beloppet",
+      "check": "Beslutet kontrollerat"
+    },
+    "kind": {
+      "source": "Källa",
+      "document": "Dokument",
+      "fact": "Uppgift",
+      "decision": "Beslut",
+      "parameter": "Regelvärde",
+      "section": "Lag",
+      "external_source": "Extern källa",
+      "step": "Steg {position}",
+      "amount": "Belopp",
+      "reproduction": "Kontroll av beslutet",
+      "finding": "Iakttagelse"
+    },
+    "source": {
+      "onboarding_answer": "Ditt svar när du kom i gång",
+      "correction": "Din korrigering",
+      "document": "Ett dokument",
+      "document_review": "Din kontroll av ett dokument",
+      "agent_proposal": "En assistents förslag",
+      "unknown": "Okänd källa"
+    },
+    "from": "Bygger på: {names}",
+    "usedBy": "Används i: {names}",
+    "relation": {
+      "compare": "{name} (som jämförelse)",
+      "earlier": "{name} (tidigare värde)",
+      "later": "{name} (värdet som ersatte det här)"
+    },
+    "amountDecided": "Det här är beslutets belopp. Vår beräkning visas bara som jämförelse.",
+    "noAmount": "Inget belopp",
+    "period": "Period: {period}",
+    "openCard": "Se det under Förmåner",
+    "openFinding": "Visa iakttagelsen",
+    "notOnNow": "Den här iakttagelsen är inte längre öppen under Nu.",
+    "reason": {
+      "no_trace": "Det finns ännu ingen beräkning av den här förmånen i din akt, så det finns inget att spåra.",
+      "not_computed": "Reglerna räknade inte ut något belopp för den här förmånen, så det finns inget att spåra."
+    }
   }
 }

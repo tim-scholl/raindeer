@@ -247,7 +247,7 @@ Notes:
 - Texts to sign off, `provenance.section.*` (en; fi and sv in the message files): "Versions of this section", "Shown above", "Changes in the wording", "Compare with", "Choose a version", "previous version", "A newer wording applies from {date}.", "See what changed", "Changes from the version in force from {older} to the version in force from {newer}", "The wording is the same in both versions.", "Added text is underlined. Removed text is struck through.", "Subsections are compared by their position in the section.", "Subsection {number}", "Unchanged/Changed/Added/Removed", "Added text:"/"End of added text.", "Removed text:"/"End of removed text.", "The comparison couldn't be loaded. Try again later."
 
 ## 13.5 How we know this: the lineage graph
-Status: todo
+Status: done (2026-11-21)
 Model: opus high
 Owns: frontend/src/components/lineage/ (new), frontend/src/app/(app)/benefits/[id]/lineage/
   (new route), frontend/src/app/(app)/benefits/benefits.tsx (the card's link),
@@ -267,11 +267,14 @@ Checks: `pnpm exec vitest run src/components/lineage "src/app/(app)/benefits" sr
   ADR-0032.
 
 Done when:
-- [ ] Vitest: a document-sourced amount, an onboarding fact, a reproduction that differs with its
+- [x] Vitest: a document-sourced amount, an onboarding fact, a reproduction that differs with its
   finding, a benefit without a trace (its reason, no graph), the nodes' links, the stacked layout;
   axe at 1280 and 360 px in both themes; every new key in fi, sv and en
 
 Notes:
+- Evidence: lineage, benefits and messages 6 files, 58 passed (graph 7, lineage-graph 8, page 7, the card's link; axe at 1280/360 in both themes in en, fi, sv; `expectOnlyValues` R6); colour, motion, trace, provenance, objects 185 passed; typecheck, lint, format clean. Deviation: `lineage-graph.test.tsx` written right after the component. Not checked in a real browser (connector placement, sideways scroll, contrast): `quick-wins.spec.ts`.
+- Decisions: the link only on cards whose trace computed; decisions in the facts column, the reproduction and finding in a last "The decision checked" column; the finding opens its `FindingCard` in a sheet from `GET /v1/now` (fallback text when no longer open); a step opens nothing; the amount and reproduction link to `/benefits#benefit-{code}`; `estimate_of` and `replaced_by` dashed, with a note that the amount is the decision's.
+- Texts to sign off, `benefits.lineage.*` (en; fi and sv in the message files): "How we know this", the intro, "Back to Benefits", the loading and graph labels, the six column names, the eleven node kinds, the six source names, "From: {names}", "Used by: {names}", the three relation qualifiers, "This is the decision's amount. Our calculation is shown for comparison only.", "No amount", "Period: {period}", "See it on Benefits", "Show the finding", "This finding is no longer open on Now.", and the `no_trace` and `not_computed` reasons.
 
 ## 13.6 The calendar file
 Status: todo

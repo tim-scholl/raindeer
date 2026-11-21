@@ -320,5 +320,60 @@
       "recovery": "Kela perisi takaisin",
       "nothing": "Ei mitään"
     }
+  },
+  "lineage": {
+    "link": "Mistä tämä tiedetään",
+    "linkLabel": "Mistä tämä tiedetään: {benefit}",
+    "title": "Mistä tämä tiedetään",
+    "intro": "Mistä summa tulee: asiakirjasi ja vastauksesi, kansiosi tiedot, laki ja sen arvot sekä jokainen sääntöjen laskuvaihe.",
+    "back": "Takaisin etuuksiin",
+    "loading": "Ladataan, mistä summa tulee…",
+    "graph": "Mistä summa tulee, sarake kerrallaan",
+    "columns": {
+      "sources": "Lähteet",
+      "facts": "Tiedot ja päätökset",
+      "law": "Laki ja säännön arvot",
+      "steps": "Laskennan vaiheet",
+      "amount": "Summa",
+      "check": "Päätöksen tarkistus"
+    },
+    "kind": {
+      "source": "Lähde",
+      "document": "Asiakirja",
+      "fact": "Tieto",
+      "decision": "Päätös",
+      "parameter": "Säännön arvo",
+      "section": "Laki",
+      "external_source": "Ulkoinen lähde",
+      "step": "Vaihe {position}",
+      "amount": "Summa",
+      "reproduction": "Päätöksen tarkistus",
+      "finding": "Havainto"
+    },
+    "source": {
+      "onboarding_answer": "Vastauksesi aloittaessasi",
+      "correction": "Korjauksesi",
+      "document": "Asiakirja",
+      "document_review": "Tarkistuksesi asiakirjasta",
+      "agent_proposal": "Avustajan ehdotus",
+      "unknown": "Lähde ei ole tiedossa"
+    },
+    "from": "Pohjana: {names}",
+    "usedBy": "Käytetään kohdassa: {names}",
+    "relation": {
+      "compare": "{name} (vertailuksi)",
+      "earlier": "{name} (aiempi arvo)",
+      "later": "{name} (arvo, joka korvasi tämän)"
+    },
+    "amountDecided": "Tämä on päätöksen summa. Laskelmamme näkyy vain vertailuksi.",
+    "noAmount": "Ei summaa",
+    "period": "Ajanjakso: {period}",
+    "openCard": "Katso Etuudet-sivulta",
+    "openFinding": "Näytä havainto",
+    "notOnNow": "Tämä havainto ei ole enää avoinna Nyt-sivulla.",
+    "reason": {
+      "no_trace": "Kansiossasi ei ole vielä laskelmaa tästä etuudesta, joten jäljitettävää ei ole.",
+      "not_computed": "Säännöt eivät laskeneet tälle etuudelle summaa, joten jäljitettävää ei ole."
+    }
   }
 }
