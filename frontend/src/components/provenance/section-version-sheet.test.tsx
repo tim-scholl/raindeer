@@ -325,8 +325,8 @@ describe("SectionVersionSheet", () => {
       // The temporary wording and the open one both cover 2022-12-31; the permanent one is chosen.
       const gap = versionsOf(
         [
-          summary(1, "2020-01-01", "2023-06-01", { temporary: true }),
-          summary(2, "2020-01-01", null),
+          summary(1, "2020-01-01", null),
+          summary(2, "2020-01-01", "2023-06-01", { temporary: true }),
           summary(3, "2023-01-01", null),
         ].sort(byOrder),
       );
@@ -335,14 +335,30 @@ describe("SectionVersionSheet", () => {
         { section: { ...sectionVersion, id: vid(3) } },
       );
       await within(dialog).findByText(/Changes from/);
-      expect(diffs).toEqual([vid(2)]);
+      expect(diffs).toEqual([vid(1)]);
+    });
+
+    it("prefers the wording that ended on the shown one's first day to one still in force that day before", async () => {
+      const wordings = versionsOf(
+        [
+          summary(1, "2018-01-01", "2023-01-01"),
+          summary(2, "2020-01-01", null),
+          summary(3, "2023-01-01", null),
+        ].sort(byOrder),
+      );
+      const { dialog, diffs } = await open(
+        { versions: wordings, diff: () => diffOf(early) },
+        { section: { ...sectionVersion, id: vid(3) } },
+      );
+      await within(dialog).findByText(/Changes from/);
+      expect(diffs).toEqual([vid(1)]);
     });
 
     it("falls back to the latest earlier wording, a permanent one first, when none was in force the day before", async () => {
       const apart = versionsOf([
         summary(1, "2010-01-01", "2011-01-01"),
-        summary(5, "2012-01-01", "2013-01-01", { temporary: true }),
-        summary(6, "2012-01-01", "2013-01-01"),
+        summary(5, "2012-01-01", "2013-01-01"),
+        summary(6, "2012-01-01", "2013-01-01", { temporary: true }),
         summary(3, "2023-01-01", null),
       ]);
       const { dialog, diffs } = await open(
@@ -350,7 +366,7 @@ describe("SectionVersionSheet", () => {
         { section: { ...sectionVersion, id: vid(3) } },
       );
       await within(dialog).findByText(/Changes from/);
-      expect(diffs).toEqual([vid(6)]);
+      expect(diffs).toEqual([vid(5)]);
     });
 
     it("names the permanent wording as the newer one when a temporary one starts the same day", async () => {

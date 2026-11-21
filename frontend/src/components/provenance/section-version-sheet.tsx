@@ -358,7 +358,10 @@ function permanentFirst(candidates: Summary[], end: "first" | "last") {
   const tied = candidates.filter(
     (version) => version.valid_from === edge.valid_from,
   );
-  return tied.find((version) => !version.temporary) ?? edge;
+  const permanent = (version: Summary) => !version.temporary;
+  return (
+    (end === "first" ? tied.find(permanent) : tied.findLast(permanent)) ?? edge
+  );
 }
 
 /**
@@ -380,8 +383,7 @@ function previousOf(versions: Summary[], shown: Summary): Summary | undefined {
     ),
   ];
   for (const tier of tiers) {
-    const pick =
-      tier.filter((version) => !version.temporary).at(-1) ?? tier.at(-1);
+    const pick = tier.findLast((version) => !version.temporary) ?? tier.at(-1);
     if (pick) return pick;
   }
   return permanentFirst(earlier, "last");
