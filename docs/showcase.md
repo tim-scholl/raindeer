@@ -1,8 +1,19 @@
 # Showcase runbook
 
 How to run the rAIndeer demo for an audience: the setup, the script, the reset, what to do when
-a step fails, and the live fallback. Task 9.4 (`docs/tasks/phase-9.md`), ADR-0027 and its
-amendment of 2026-11-18.
+a step fails, the live fallback and the live stack. Task 9.4 (`docs/tasks/phase-9.md`), ADR-0027
+and its amendment of 2026-11-18.
+
+Two stacks can run side by side, each in its own terminal and browser profile:
+
+| | Replayed demo | Live stack |
+| --- | --- | --- |
+| Start | `just demo` (fallback: `just demo-live`) | `just live` |
+| Address | `http://localhost:3100` | `http://localhost:3200` |
+| Models | Replayed from recordings, free (`demo-live`: the agents live) | Every call live, reading documents too; costs money |
+| Date | Fixed: 5 October 2026 | Today |
+| Accounts | `aino.testi`, `eero.testi`, `anna.testi`, `iida.testi` | New sign-ups, empty files |
+| Use for | The script below | Anything, with TEST letters ("The live stack") |
 
 The demo is the Aleksi story (`frontend/e2e/aleksi.spec.ts`), a TEST persona, on the demo clock
 **5 October 2026, 09:00**. Every agent answer (the explanation, the chat, the appeal's letter, the
@@ -37,12 +48,13 @@ three before it starts and `just demo-reset` seeds them again (`evals/personas/l
 ## Setup
 
 Once, before the day:
-- The main checkout (not a worktree) on the branch with phase 9, with `infra/compose/.env` and
-  the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
+- The main checkout (not a worktree) on `main` (until phase 13 is merged:
+  `phase-13/quick-wins`), with `infra/compose/.env` and the frontend's `.env` in place. `just demo` refuses to run from a worktree: Compose keeps the
   data in `data/` beside the compose file, and a worktree's is empty.
 - The realm `raindeer` with the test users `aino.testi@example.com`, `eero.testi@example.com`,
   `anna.testi@example.com` and `iida.testi@example.com` (`docs/owner-checklist.md`). Their password is `KEYCLOAK_TEST_USER_PASSWORD` in
-  `infra/compose/.env`; keep it in the password manager for the sign-in.
+  `infra/compose/.env`; keep it in the password manager for the sign-in. For the live stack its
+  `raindeer-web` client also accepts `http://localhost:3200` (done 2026-11-21).
 - Chrome or Chromium: the document's page shows the PDF in the browser's own viewer.
 - The two documents to upload, from `evals/fixtures/documents/`:
   `aleksi-housing-allowance-revised.pdf` (the decision) and `aleksi-payslip-2026-09.pdf`.
@@ -67,6 +79,9 @@ Before each showcase:
    Now card, the Benefits card, the preview and the What if block); they only read, so the files
    stay as seeded.
 4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
+5. The live stack, if it's shown: `just live` in a third terminal. It builds the frontend (a
+   minute or two) and prints `demo ready: http://localhost:3200`. Open it in a **second Chrome
+   profile**, never beside 3100 in the same one ("The live stack").
 
 From a stopped stack the setup takes about five minutes: `just demo` about 40 seconds to
 `demo ready`, the warm-up about two minutes, the reset a few seconds (task 9.6's rehearsal). The
@@ -242,6 +257,9 @@ which is fine.
 | A document stays "Being read" or fails | Only the two documents above are recorded for intake. Reset and start again |
 | `RAINDEER_E2E_REUSE_SERVER=1, but nothing answers at http://localhost:3100` | The check ran before the demo was ready, or the demo is down: start `just demo`, wait for `demo ready`, run the check again |
 | A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 3) before the audience |
+| 3100 shows another account than the one you signed in with | The same browser profile signed in on 3200 too: the stacks share the session cookie. Sign out, close the window, and use a separate profile for 3200 |
+| `live: the frontend build failed` | Its log is `raindeer-live-next.log` in the temporary folder; a stale `.next/dev/types` after a branch switch is the usual cause: delete that folder and start `just live` again |
+| Keycloak says "Invalid parameter: redirect_uri" on 3200 | The `raindeer-web` client doesn't accept 3200 yet (`docs/owner-checklist.md`, the live stack's item) |
 
 ## The live fallback
 
@@ -264,40 +282,25 @@ each answer to take up to a minute.
 
 ## The live stack
 
-A second stack beside the demo shows the solution with nothing recorded: the agents and the
-reading of documents call the showcase models live, on today's date (task L.1,
-`docs/tasks/showcase-live.md`). It runs at `http://localhost:3200`, on its own database
-(`raindeer_live`), while `just demo` or `just demo-live` keeps `http://localhost:3100`.
+Shows the solution with nothing recorded: the agents and the reading of documents call the
+showcase models live, on today's date, on its own database `raindeer_live` (task L.1,
+`docs/tasks/showcase-live.md`). Start it with setup step 5. Before it, check the gateway's
+mapping and the balance as for the live fallback: both stacks share the one gateway and budget.
 
-Before it:
-- Keycloak's `raindeer-web` client accepts `http://localhost:3200` (`docs/owner-checklist.md`).
-- The gateway runs the showcase mapping and the balance is checked, as for the live fallback.
-  Both stacks share the one gateway and its budget.
+- **Its own browser profile.** Both stacks use the same session cookie on `localhost`, so in
+  one profile, signing in on one signs you in on the other as the same account.
+- **Sign up** on its sign-in page; a new account starts empty. The demo's users can sign in
+  too, with an empty file here.
+- **Only TEST letters, uploaded by the presenter**: `evals/fixtures/documents/`, or letters made
+  up for the day. Scans and photos go unredacted to the approved OCR model (zero data
+  retention, ADR-0017); everything else goes redacted to the other hosted models. Sign-up is
+  open: never let a visitor upload a real letter.
+- **It costs money**: every document read and every answer is a live call. Reading one scanned
+  payslip cost at most 0.01 USD (task L.1). Read the gateway's spend after the day.
 
-Start it in its own terminal, from the main checkout, once `just demo` is up:
-`just live`. The first start creates the database, syncs the corpus from the recorded fixtures
-(no model call) and seeds the parameters; every start builds the frontend (a minute or two)
-and prints `demo ready: http://localhost:3200`. Ctrl-C stops its processes.
-
-While it runs:
-- **One browser profile per stack.** Both frontends set the same session cookie on
-  `localhost` with the same key, and a browser doesn't separate cookies by port: signing in on
-  one stack signs the other in as the same account, and signing out signs both out. A visitor
-  who signed up on 3200 would then be the one shown on 3100, with an empty file instead of the
-  demo user's. Use a second Chrome profile, or a private window, for 3200.
-- **Sign up** on its sign-in page: a new account starts with an empty case file. The demo's
-  test users can sign in too, with an empty file here.
-- **Only TEST letters, uploaded by the presenter**: the documents in `evals/fixtures/documents/`,
-  or letters made up for the day. Scans and photos go unredacted to the approved OCR model (zero
-  data retention, ADR-0017); the text read from them, and everything else, goes redacted to the
-  other hosted models. Sign-up is open, so never let a visitor upload a real letter.
-- **It costs money**: every document read (OCR, extraction) and every answer is a live call.
-  Read the gateway's spend after the day.
-
-Live readings and answers differ from run to run, and each can take up to a minute. There is
-no reset: its accounts are real sign-ups. After the event the database can be dropped by hand.
-If the first start was cut short while syncing the corpus, drop `raindeer_live` and start again:
-a later start finds the corpus there and doesn't finish it.
+Readings and answers differ from run to run and can take up to a minute. There is no reset;
+after the event `raindeer_live` can be dropped by hand. If the first start was cut short while
+syncing the corpus, drop `raindeer_live` and start again.
 
 ## Recording again
 
