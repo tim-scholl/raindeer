@@ -32,7 +32,7 @@ Phase done when:
   next due dates and the submitted drafts' reply dates as all-day events (Vitest)
 - [x] The lineage page, the section sheet's diff, the calendar button and the dismiss button render
   in fi, sv and en with no serious axe violation at 1280 and 360 px in both themes (Vitest;
-  `quick-wins.spec.ts` written and listed, run by the owner after the run; jsdom checks no contrast)
+  `quick-wins.spec.ts` passed on the running demo, owner, 2026-11-21; jsdom checks no contrast)
 - [x] No recorded request changed: `git diff --stat 0daa711 -- evals/fixtures/llm` is empty, and
   the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`)
 - [x] `just lint test` green on the final branch; the reviewer's phase pass has no blocking finding (full run green at `50c71df`; after it only frontend files and one docs line changed, and `just lint` and Vitest are green at `6f3c1bd`; the phase pass's one blocking finding fixed in `64c3001` and its fix reviewed)
@@ -323,12 +323,12 @@ Checks: `uv run pytest tests/integration/test_phase13_flow.py tests/integration/
 
 Done when:
 - [x] The flow test passes; `test_seed.py` still passes for every persona
-- [x] `quick-wins.spec.ts` compiles (`playwright test --list`); run by the owner after the run
+- [x] `quick-wins.spec.ts` compiles (`playwright test --list`); passed on the running demo (owner, 2026-11-21, 2 passed)
 
 Notes:
 - Evidence: `test_phase13_flow.py` (2 tests) and `test_seed.py` 9 passed; Ruff clean; `playwright test --list` lists 2 tests; lint, format, tsc clean. The flow test syncs 938/2014, 1412/1997 and 48/2026 from the recorded Finlex fixtures, seeds the parameters, Eero (`seed_late_stage`) and Jari (`seed_persona`) at 2026-10-05T06:00Z, inside a rolled-back transaction; no seed or persona file changed.
 - Jari's §9 is cited through a `rule_of` edge (his trace's basic amount is an external parameter); §9's previous wording in the test is the one ending where the cited one begins.
-- `quick-wins.spec.ts` (read-only, asserts no non-GET request) not run; its locators come from the en messages and components. The runbook's "Quick wins" section added before "Reset between runs"; its Dismiss row not checked in the demo; the checklist's phase 13 items left as they are.
+- `quick-wins.spec.ts` (read-only, asserts no non-GET request) passed on the running demo (owner, 2026-11-21, 2 passed); its locators come from the en messages and components. The runbook's "Quick wins" section added before "Reset between runs"; its Dismiss row not checked in the demo; the checklist's phase 13 items left as they are.
 
 Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole phase diff (from
 the run's merge commit to `HEAD`) against the phase criteria and `AGENTS.md`; the run summary;
@@ -398,9 +398,7 @@ Run 2026-11-21, one session, Opus 5.5 orchestrating in fast mode; ready for revi
 - Decisions: six in the log; the owner confirms one: the calendar's `DTEND` under R6.
 - Owner review: the new texts in fi, sv and en in the Notes of 13.1 and 13.4 to 13.6 (R4); no
   legal value, parameter or deadline rule was added.
-- Owner actions: check `just migrate` reports nothing to do; run
-  `RAINDEER_E2E_REUSE_SERVER=1 just e2e quick-wins --project=default` against the running demo;
-  push and open the pull request.
-- Not verified: `quick-wins.spec.ts` not run (connector placement, sideways scroll and contrast
-  in a real browser, the calendar download); no calendar client import tried; the runbook's
+- Owner actions: check `just migrate` reports nothing to do; push and open the pull request.
+- `quick-wins.spec.ts` passed on the running demo (owner, 2026-11-21, 2 passed).
+- Not verified: no calendar client import tried; the runbook's
   Dismiss row not checked in the demo; tests written after the code in 13.3 and part of 13.5.
