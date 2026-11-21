@@ -56,3 +56,46 @@ types for the name and hits, a bounded body, a README warning that `--lan` has n
 the nits: `id` as the last sort key, JSON-only posts, the `--lan` IP hint, a message when the
 server can't be reached, a README line on changing `--throws` mid-event. The reviewer's smoke
 run wrote four rows into the local database; they were gone before the commit.
+
+## 99.2 Two boards: 3 throws and 5 throws
+Status: done
+Depends on: 99.1
+Suggested model: sonnet medium
+
+Asked by the owner on 2026-11-21: choose 3 or 5 throws at the start; the two are separate
+leaderboards; the board can show either one; the player decides which one to play; each board's
+scores can be reset on its own.
+
+- Two fixed boards (`BOARDS = (3, 5)`); `--throws` is gone. A row's board is the length of its
+  hits, so the database needs no migration and earlier rows land on the 5-throw board.
+- The API takes `?throws=3|5` for the list, the CSV and the reset; a reset without it is refused,
+  so one click can't clear both boards.
+- Nicknames are unique per board: the same player can try both.
+- `/` shows one board with a 3/5 switch (buttons, the 3 and 5 keys, `/?throws=3`); `/score` starts
+  with the player's pick, and its list, CSV and reset follow the pick.
+
+Files: `leaderboard/server.py`, `leaderboard/static/{index.html,score.html,style.css}`,
+`leaderboard/README.md`.
+
+Done when:
+- [x] The scorekeeper picks 3 or 5 throws per player, and the throw buttons follow the pick
+  (screenshots at 1280 px and in a 390 px frame)
+- [x] The board shows either board and switches with the buttons, the keys or `?throws=`
+  (screenshot of `/?throws=3` at 1512×982)
+- [x] Scores stay on their own board, and a reset clears only the board it names (curl on a copy
+  of the database: after resetting the 3-throw board, the 5-throw board kept all its rows; a reset
+  without `?throws=` gives 400)
+- [x] Earlier rows show on the 5-throw board with no migration (a copy of the live database: its
+  2 rows on the 5-throw board, 0 on the 3-throw one)
+- [x] A nickname can be on each board once: the same name on the other board is accepted, and a
+  clash on the same board gives 409
+- [x] Ruff, the Ruff format check and `mypy --strict` pass; both pages' scripts pass `node --check`
+
+Notes: smoke runs used a copy of the leaderboard in the scratchpad, so the owner's live database
+wasn't written to.
+Review (reviewer, 2026-11-21): nothing blocking; applied: `?throws=` parsed by an exact lookup
+(a Unicode digit such as `%C2%B3` crashed the request), the list defaults to the 5-throw board
+when a page from before this change sends no `?throws=` (the reset stays strict), the "saved"
+message names the board the player was saved to, a failed list refresh no longer reads as
+"Not saved", and Cmd/Ctrl/Alt+3 no longer switch the board. Left: rows from an earlier
+`--throws` run with another count are invisible (the live database has none).

@@ -13,10 +13,13 @@
     <header>
       <div>
         <div class="wordmark">r<b>AI</b>ndeer</div>
-        <p class="eyebrow" style="margin-top:1.2em">Paper toss · Leaderboard</p>
+        <p class="eyebrow" style="margin-top:1.2em" id="eyebrow">Paper toss · Leaderboard</p>
         <h1>Who has the best aim?</h1>
       </div>
-      <p class="rules muted" id="rules"></p>
+      <div class="side">
+        <div class="seg" id="switch" role="group" aria-label="Which board to show"></div>
+        <p class="rules muted" id="rules"></p>
+      </div>
     </header>
 
     <section class="podium" id="podium" aria-label="Top three"></section>
@@ -35,6 +38,7 @@
       if (text !== undefined) n.textContent = text;
       return n;
     };
+    const $ = (id) => document.getElementById(id);
     const dots = (hits) => {
       const d = el("span", "dots");
       d.setAttribute("aria-label", `${hits.filter(Boolean).length} of ${hits.length} hits`);
@@ -43,25 +47,36 @@
     };
     const pts = (n) => `${n} pt${n === 1 ? "" : "s"}`;
 
+    // The board on screen: ?throws=3 or ?throws=5 in the address, switched with the buttons or the 3 and 5 keys.
+    let boards = [3, 5];
+    let throws = Number(new URLSearchParams(location.search).get("throws")) || 5;
     let lastJson = "";
     let lastMaxId = null;
 
-    async function load() {
-      const config = await (await fetch("/api/config")).json();
-      const max = (config.throws * (config.throws + 1)) / 2;
-      document.getElementById("rules").textContent =
-        `${config.throws} throws, each one a step further back. ` +
+    function show(n) {
+      if (!boards.includes(n)) return;
+      throws = n;
+      history.replaceState(null, "", `?throws=${n}`);
+      lastJson = "";
+      lastMaxId = null; // no "just now" glow for rows that were already there
+      const max = (n * (n + 1)) / 2;
+      $("eyebrow").textContent = `Paper toss · ${n}-throw leaderboard`;
+      $("rules").textContent =
+        `${n} throws, each one a step further back. ` +
         `A hit from step k scores k points, ${max} at most. Ties go to the furthest hit.`;
+      $("switch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
+      refresh();
     }
 
     async function refresh() {
+      const n = throws;
       let players;
       try {
-        const res = await fetch("/api/scores", { cache: "no-store" });
-        players = await res.json();
+        players = await (await fetch(`/api/scores?throws=${n}`, { cache: "no-store" })).json();
       } catch {
         return; // server restarting: keep the last board on screen
       }
+      if (n !== throws) return; // switched boards while this was loading
       const json = JSON.stringify(players);
       if (json === lastJson) return;
       lastJson = json;
@@ -70,8 +85,8 @@
       const freshId = lastMaxId !== null && maxId > lastMaxId ? maxId : null;
       lastMaxId = maxId;
 
-      const podium = document.getElementById("podium");
-      const rows = document.getElementById("rows");
+      const podium = $("podium");
+      const rows = $("rows");
       podium.replaceChildren();
       rows.replaceChildren();
 
@@ -98,15 +113,30 @@
       });
 
       const fresh = players.find((p) => p.id === freshId);
-      const latest = document.getElementById("latest");
+      const latest = $("latest");
       if (fresh) latest.textContent = `Just now: ${fresh.name}, ${pts(fresh.score)}, place #${fresh.rank} of ${players.length}`;
       else if (players.length) latest.textContent = `${players.length} player${players.length === 1 ? "" : "s"} so far`;
       else latest.textContent = "";
     }
 
-    load();
-    refresh();
-    setInterval(refresh, 2000);
+    document.addEventListener("keydown", (e) => {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) show(Number(e.key)); // Cmd+3 still switches browser tabs
+    });
+
+    (async () => {
+      try {
+        boards = (await (await fetch("/api/config")).json()).boards;
+      } catch {}
+      boards.forEach((n) => {
+        const b = el("button", "", `${n} throws`);
+        b.type = "button";
+        b.dataset.n = n;
+        b.onclick = () => show(n);
+        $("switch").append(b);
+      });
+      show(boards.includes(throws) ? throws : boards[boards.length - 1]);
+      setInterval(refresh, 2000);
+    })();
   </script>
 </body>
 </html>

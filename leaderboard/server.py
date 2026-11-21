@@ -3,6 +3,9 @@
 Standard library only. Run `just leaderboard` or `python3 leaderboard/server.py`, then open
 http://127.0.0.1:8200 (the big-screen board) and http://127.0.0.1:8200/score (the scorekeeper).
 Scores live in leaderboard/data/leaderboard.db (git-ignored), so they survive a restart.
+
+There are two separate boards, one for 3 throws and one for 5; each player picks one. A row's
+board is the length of its hits, so the table needs no extra column.
 """
 
 from __future__ import annotations
@@ -11,18 +14,19 @@ import argparse
 import csv
 import io
 import json
+import re
 import sqlite3
 import time
 from contextlib import closing, suppress
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 DB_PATH = HERE / "data" / "leaderboard.db"
 MAX_NAME = 24
-
-THROWS = 5  # set from --throws at start-up
+BOARDS = (3, 5)  # throws per player on each board
 
 
 def connect() -> sqlite3.Connection:
@@ -38,7 +42,7 @@ def init_db() -> None:
             """CREATE TABLE IF NOT EXISTS players (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
-                hits TEXT NOT NULL,      -- one '1' or '0' per throw; throw k is from spot k
+                hits TEXT NOT NULL,      -- one '1' or '0' per throw; its length is the board
                 score INTEGER NOT NULL,  -- a hit from spot k scores k points
                 furthest INTEGER NOT NULL,
                 created_at REAL NOT NULL
@@ -47,15 +51,17 @@ def init_db() -> None:
 
 
 def nickname_key(name: str) -> str:
-    """Nicknames are unique regardless of case and spacing: "Rita", "rita" and " RITA " clash."""
+    """Nicknames are unique on a board regardless of case and spacing: "Rita" and " rita " clash."""
     return " ".join(name.split()).casefold()
 
 
-def ranked() -> list[dict[str, object]]:
-    """Best score first; ties go to the furthest hit, then to whoever got there first."""
+def ranked(throws: int) -> list[dict[str, object]]:
+    """One board, best score first; ties go to the furthest hit, then to whoever was first."""
     with closing(connect()) as conn:
         rows = conn.execute(
-            "SELECT * FROM players ORDER BY score DESC, furthest DESC, created_at ASC, id ASC"
+            "SELECT * FROM players WHERE length(hits) = ?"
+            " ORDER BY score DESC, furthest DESC, created_at ASC, id ASC",
+            (throws,),
         ).fetchall()
     return [
         {
@@ -87,34 +93,50 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def board(self, default: int | None = None) -> int | None:
+        """The board named by `?throws=3` or `?throws=5`; `default` if missing, None if unknown."""
+        values = parse_qs(urlsplit(self.path).query).get("throws")
+        if values is None:
+            return default
+        return {str(n): n for n in BOARDS}.get(values[0])
+
     def do_GET(self) -> None:
-        path = self.path.split("?", 1)[0]
+        path = urlsplit(self.path).path
         if path == "/api/config":
-            self.send_json(200, {"throws": THROWS})
-        elif path == "/api/scores":
-            self.send_json(200, ranked())
-        elif path == "/api/scores.csv":
-            out = io.StringIO()
-            writer = csv.writer(out)
-            writer.writerow(["rank", "name", "score", "furthest_hit", "hits", "time"])
-            for p in ranked():
-                hits = "".join("x" if h else "-" for h in p["hits"])  # type: ignore[attr-defined]
-                when = time.strftime("%Y-%m-%d %H:%M", time.localtime(p["created_at"]))  # type: ignore[arg-type]
-                name = str(p["name"])
-                if name[:1] in ("=", "+", "-", "@"):
-                    name = "'" + name  # keep spreadsheets from reading a nickname as a formula
-                writer.writerow([p["rank"], name, p["score"], p["furthest"], hits, when])
-            data = out.getvalue().encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/csv; charset=utf-8")
-            self.send_header("Content-Disposition", 'attachment; filename="leaderboard.csv"')
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+            self.send_json(200, {"boards": list(BOARDS)})
+        elif path in ("/api/scores", "/api/scores.csv"):
+            throws = self.board(default=BOARDS[-1])  # a page from before the two boards sends none
+            if throws is None:
+                self.send_json(400, {"error": f"pick a board: ?throws={BOARDS[0]} or {BOARDS[1]}"})
+            elif path == "/api/scores":
+                self.send_json(200, ranked(throws))
+            else:
+                self.send_csv(throws)
         else:
             if path == "/score":
                 self.path = "/score.html"
             super().do_GET()
+
+    def send_csv(self, throws: int) -> None:
+        out = io.StringIO()
+        writer = csv.writer(out)
+        writer.writerow(["rank", "name", "score", "furthest_hit", "hits", "time"])
+        for p in ranked(throws):
+            hits = "".join("x" if h else "-" for h in p["hits"])  # type: ignore[attr-defined]
+            when = time.strftime("%Y-%m-%d %H:%M", time.localtime(p["created_at"]))  # type: ignore[arg-type]
+            name = str(p["name"])
+            if name[:1] in ("=", "+", "-", "@"):
+                name = "'" + name  # keep spreadsheets from reading a nickname as a formula
+            writer.writerow([p["rank"], name, p["score"], p["furthest"], hits, when])
+        data = out.getvalue().encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/csv; charset=utf-8")
+        self.send_header(
+            "Content-Disposition", f'attachment; filename="leaderboard-{throws}-throws.csv"'
+        )
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_POST(self) -> None:
         if self.path != "/api/scores":
@@ -138,15 +160,19 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(400, {"error": "bad request"})
             return
         name = " ".join(raw_name.split())[:MAX_NAME].strip()
-        if not name or len(hits) != THROWS or not all(isinstance(h, bool) for h in hits):
-            self.send_json(400, {"error": f"a name and {THROWS} throws are needed"})
+        if not name or len(hits) not in BOARDS or not all(isinstance(h, bool) for h in hits):
+            self.send_json(400, {"error": f"a name and {BOARDS[0]} or {BOARDS[1]} throws"})
             return
+        throws = len(hits)
         score = sum(k for k, hit in enumerate(hits, start=1) if hit)
         furthest = max((k for k, hit in enumerate(hits, start=1) if hit), default=0)
         with closing(connect()) as conn, conn:
-            # One save at a time, so the same nickname can't slip in twice.
+            # One save at a time, so the same nickname can't slip onto a board twice.
             conn.execute("BEGIN IMMEDIATE")
-            taken = {nickname_key(r[0]) for r in conn.execute("SELECT name FROM players")}
+            taken = {
+                nickname_key(r[0])
+                for r in conn.execute("SELECT name FROM players WHERE length(hits) = ?", (throws,))
+            }
             cur = None
             if nickname_key(name) not in taken:
                 cur = conn.execute(
@@ -156,35 +182,41 @@ class Handler(SimpleHTTPRequestHandler):
                 )
         if cur is None:
             self.send_json(
-                409, {"error": f"“{name}” is already on the board, pick another nickname"}
+                409,
+                {
+                    "error": f"“{name}” is already on the {throws}-throw board,"
+                    " pick another nickname"
+                },
             )
             return
-        entry = next((p for p in ranked() if p["id"] == cur.lastrowid), {"name": name})
+        entry = next((p for p in ranked(throws) if p["id"] == cur.lastrowid), {"name": name})
         self.send_json(201, entry)
 
     def do_DELETE(self) -> None:
-        path = self.path.split("?", 1)[0]
-        with closing(connect()) as conn, conn:
-            if path == "/api/scores":
-                conn.execute("DELETE FROM players")
-            elif path.startswith("/api/scores/") and path.rsplit("/", 1)[1].isdigit():
-                conn.execute("DELETE FROM players WHERE id = ?", (int(path.rsplit("/", 1)[1]),))
-            else:
-                self.send_json(404, {"error": "not found"})
+        path = urlsplit(self.path).path
+        if path == "/api/scores":
+            throws = self.board()  # a reset clears one board, never both at once
+            if throws is None:
+                self.send_json(400, {"error": f"pick a board: ?throws={BOARDS[0]} or {BOARDS[1]}"})
                 return
+            with closing(connect()) as conn, conn:
+                conn.execute("DELETE FROM players WHERE length(hits) = ?", (throws,))
+        elif path.startswith("/api/scores/") and re.fullmatch(r"[0-9]+", path.rsplit("/", 1)[1]):
+            with closing(connect()) as conn, conn:
+                conn.execute("DELETE FROM players WHERE id = ?", (int(path.rsplit("/", 1)[1]),))
+        else:
+            self.send_json(404, {"error": "not found"})
+            return
         self.send_json(200, {"ok": True})
 
 
 def main() -> None:
-    global THROWS
     parser = argparse.ArgumentParser(description="rAIndeer paper toss leaderboard")
     parser.add_argument("--port", type=int, default=8200)
-    parser.add_argument("--throws", type=int, default=5, choices=range(1, 11), metavar="N")
     parser.add_argument(
         "--lan", action="store_true", help="listen on all interfaces, to score from a phone"
     )
     args = parser.parse_args()
-    THROWS = args.throws
     init_db()
     host = "0.0.0.0" if args.lan else "127.0.0.1"
     server = ThreadingHTTPServer((host, args.port), Handler)
@@ -195,7 +227,7 @@ def main() -> None:
         print(
             "From a phone: use this laptop's IP address (`ipconfig getifaddr en0`) for 127.0.0.1."
         )
-    print(f"{THROWS} throws per player. Data: {DB_PATH}. Ctrl+C to stop.")
+    print(f"Boards: {BOARDS[0]} and {BOARDS[1]} throws. Data: {DB_PATH}. Ctrl+C to stop.")
     with suppress(KeyboardInterrupt):
         server.serve_forever()
 

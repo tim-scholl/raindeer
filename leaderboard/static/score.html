@@ -15,11 +15,14 @@
         <div class="wordmark">r<b>AI</b>ndeer</div>
         <h1>Paper toss · Scorekeeper</h1>
       </div>
-      <a href="/" target="_blank">Open the board ↗</a>
+      <a href="/" target="_blank" id="open-board">Open the board ↗</a>
     </header>
 
     <form class="card" id="form" autocomplete="off">
-      <label for="name">Player's nickname</label>
+      <p class="eyebrow" style="margin:0 0 0.6rem">The player picks a board</p>
+      <div class="seg" id="switch" role="group" aria-label="Board"></div>
+
+      <label for="name" style="margin-top:1.25rem">Player's nickname</label>
       <input type="text" id="name" maxlength="24" placeholder="A nickname is enough" required>
 
       <p class="eyebrow" style="margin-top:1.25rem">Tap the throws that went in</p>
@@ -34,10 +37,10 @@
 
     <section class="card">
       <div class="actions" style="margin-top:0">
-        <h2 style="margin:0;font-size:1.2rem">All players</h2>
+        <h2 style="margin:0;font-size:1.2rem" id="list-title">Players</h2>
         <div class="tools">
-          <a class="btn ghost" href="/api/scores.csv">Export CSV</a>
-          <button class="btn danger" type="button" id="reset">Reset all</button>
+          <a class="btn ghost" href="/api/scores.csv?throws=5" id="csv">Export CSV</a>
+          <button class="btn danger" type="button" id="reset">Reset this board</button>
         </div>
       </div>
       <div class="table-wrap"><table>
@@ -55,9 +58,10 @@
       return n;
     };
     const $ = (id) => document.getElementById(id);
-    let throws = 5;
+    let boards = [3, 5];
+    let throws = 5; // the board picked for the current player
     let hits = [];
-    let taken = new Set(); // nicknames already on the board; the server has the final say
+    let taken = new Set(); // nicknames already on this board; the server has the final say
     const key = (name) => name.trim().split(/\s+/).join(" ").toLocaleLowerCase();
 
     function checkName() {
@@ -65,7 +69,7 @@
       const clash = name.trim() !== "" && taken.has(key(name));
       $("save").disabled = clash;
       $("name").setAttribute("aria-invalid", String(clash));
-      $("msg").textContent = clash ? `“${name.trim()}” is already on the board. Pick another nickname.` : "";
+      $("msg").textContent = clash ? `“${name.trim()}” is already on the ${throws}-throw board. Pick another nickname.` : "";
     }
 
     function renderThrows() {
@@ -83,6 +87,18 @@
       $("total").textContent = `${total} point${total === 1 ? "" : "s"}`;
     }
 
+    function pickBoard(n) {
+      throws = n;
+      hits = Array(n).fill(false);
+      $("switch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
+      $("list-title").textContent = `${n}-throw board`;
+      $("csv").href = `/api/scores.csv?throws=${n}`;
+      $("open-board").href = `/?throws=${n}`;
+      $("save").textContent = `Save to the ${n}-throw board`;
+      renderThrows();
+      refreshList();
+    }
+
     function resetForm() {
       hits = Array(throws).fill(false);
       $("name").value = "";
@@ -91,7 +107,9 @@
     }
 
     async function refreshList() {
-      const players = await (await fetch("/api/scores", { cache: "no-store" })).json();
+      const n = throws;
+      const players = await (await fetch(`/api/scores?throws=${n}`, { cache: "no-store" })).json();
+      if (n !== throws) return; // the board was switched while this was loading
       taken = new Set(players.map((p) => key(p.name)));
       const list = $("list");
       list.replaceChildren();
@@ -100,7 +118,7 @@
         const del = el("button", "btn ghost del", "Delete");
         del.type = "button";
         del.onclick = async () => {
-          if (!confirm(`Delete ${p.name} (${p.score} points)?`)) return;
+          if (!confirm(`Delete ${p.name} (${p.score} points) from the ${n}-throw board?`)) return;
           await fetch(`/api/scores/${p.id}`, { method: "DELETE" });
           refreshList();
         };
@@ -115,7 +133,7 @@
         );
         list.append(tr);
       });
-      if ($("name").value) checkName();
+      checkName();
     }
 
     $("form").onsubmit = async (e) => {
@@ -123,6 +141,8 @@
       const name = $("name").value.trim();
       if (!name) return;
       $("save").disabled = true;
+      const n = hits.length; // the board this player is saved to, even if the pick changes meanwhile
+      let saved = "";
       try {
         const res = await fetch("/api/scores", {
           method: "POST",
@@ -131,22 +151,28 @@
         });
         const body = await res.json();
         if (!res.ok) throw new Error(body.error || "Saving failed");
-        $("msg").textContent = `Saved: ${body.name}, ${body.score} points, place #${body.rank}.`;
+        saved = `Saved on the ${n}-throw board: ${body.name}, ${body.score} points, place #${body.rank}.`;
         resetForm();
-        refreshList();
       } catch (err) {
         $("msg").textContent = `Not saved: ${err.message}`;
+        $("save").disabled = false;
+        return;
+      }
+      try {
+        await refreshList(); // its own failure is reported by the handler below, not as "Not saved"
+        $("msg").textContent = saved;
       } finally {
         $("save").disabled = false;
       }
     };
 
     $("reset").onclick = async () => {
-      if (!confirm("Delete every player from the leaderboard? This cannot be undone.")) return;
+      const n = throws;
+      if (!confirm(`Delete every player from the ${n}-throw board? The other board stays. This cannot be undone.`)) return;
       if (!confirm("Really? Export the CSV first if you want to keep the results.")) return;
-      await fetch("/api/scores", { method: "DELETE" });
-      $("msg").textContent = "Leaderboard reset.";
-      refreshList();
+      await fetch(`/api/scores?throws=${n}`, { method: "DELETE" });
+      await refreshList();
+      $("msg").textContent = `The ${n}-throw board is reset.`;
     };
 
     // A request that fails outright (server stopped) would otherwise fail silently.
@@ -157,9 +183,16 @@
     $("name").oninput = checkName;
 
     (async () => {
-      throws = (await (await fetch("/api/config")).json()).throws;
-      resetForm();
-      refreshList();
+      boards = (await (await fetch("/api/config")).json()).boards;
+      boards.forEach((n) => {
+        const b = el("button", "", `${n} throws`);
+        b.type = "button";
+        b.dataset.n = n;
+        b.onclick = () => pickBoard(n);
+        $("switch").append(b);
+      });
+      pickBoard(boards[boards.length - 1]);
+      $("name").focus();
     })();
   </script>
 </body>
