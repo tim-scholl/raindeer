@@ -126,6 +126,14 @@
       "title": "Our calculation differs from the decision: {benefit}",
       "body": "For {month}, the decision gives {decision} {perDay, select, true {a day} other {a month}}. Our calculation from the decision's own basis gives {calculated} {perDay, select, true {a day} other {a month}}. The decision is what applies; our calculation is an estimate.",
       "link": "Open the decision"
+    },
+    "income_limit_at_risk": {
+      "title": "Your earnings may pass the study grant limit for {year}",
+      "body": "Counted income for {year} is projected at {counted}, which is {excess} over the limit of {limit}. Kela would recover {recovery} for {count, plural, one {one month} other {# months}} of grant. This is an estimate.",
+      "month": "{month} ({action, select, cancel {cancel} other {return}})",
+      "giveUp": "{count, plural, one {Give up one month} other {Give up # months}} to stay within the limit: {months}.",
+      "returnBy": "Return date: {date}",
+      "link": "See the study grant on Benefits"
     }
   },
   "entry": {

@@ -87,7 +87,23 @@
     "traceFirst": "The amount first changes in {month}.",
     "traceSame": "The inputs first change in {month}. The amount stays the same.",
     "traceWithout": "How this was calculated without the change",
-    "traceWith": "How this was calculated with the change"
+    "traceWith": "How this was calculated with the change",
+    "student": {
+      "title": "Study grant income limit",
+      "intro": "With this change's pay, {pay}, counted in every month of {year} that isn't recorded yet:",
+      "caption": "Study grant income limit for {year}, without and with the change",
+      "counted": "Income counted for {year}",
+      "limit": "Limit",
+      "excess": "Over the limit",
+      "recovery": "Kela would recover",
+      "nothing": "Nothing",
+      "recover": "Kela would recover {amount} for {count, plural, one {one month} other {# months}} of grant.",
+      "safe": "Nothing would be recovered: the income counted stays within the limit, including Kela's tolerance.",
+      "giveUp": "To avoid it, {count, plural, one {give up one month} other {give up # months}}: {months}.",
+      "month": "{month} ({action, select, cancel {cancel} other {return}})",
+      "varies": "The pay in this change differs from month to month, so it can't be put into the limit check as one figure. Try different amounts on the Benefits page.",
+      "link": "Open the study grant on Benefits"
+    }
   },
   "changes": {
     "title": "What changes",

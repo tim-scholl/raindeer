@@ -7,11 +7,12 @@ import {
   Coins,
   FileSearch,
   FileText,
+  GraduationCap,
   Lightbulb,
   Scale,
   type LucideIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -34,6 +35,7 @@ const icon: Record<S["FindingKind"], LucideIcon> = {
   agent_proposal: CircleAlert,
   document_review: FileSearch,
   calculation_differs: Calculator,
+  income_limit_at_risk: GraduationCap,
 };
 
 const tone: Record<S["Severity"], string> = {
@@ -95,6 +97,7 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
 } {
   const t = useTranslations("objects");
   const format = useValueFormat();
+  const list = useFormatter();
   switch (payload.kind) {
     case "new_decision": {
       const benefit = t(`benefit.${payload.benefit_code}`);
@@ -235,6 +238,52 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
           </>
         ),
       };
+    // Every figure and date is the study aid engine's, as the finding stored it (ADR-0034).
+    case "income_limit_at_risk": {
+      const year = String(payload.year);
+      const count = payload.give_up.length;
+      const months = list.list(
+        payload.give_up.map((m) =>
+          t("finding.income_limit_at_risk.month", {
+            month: format.month(m.month),
+            action: m.action,
+          }),
+        ),
+        { type: "conjunction" },
+      );
+      return {
+        title: t("finding.income_limit_at_risk.title", { year }),
+        body: t("finding.income_limit_at_risk.body", {
+          year,
+          counted: format.amount(payload.counted_total),
+          excess: format.amount(payload.excess),
+          limit: format.amount(payload.limit),
+          recovery: format.amount(payload.recovery_total),
+          count: payload.recovered_months.length,
+        }),
+        more: (
+          <>
+            <span>
+              <ProvenanceBadge kind="estimated" />
+            </span>
+            {count > 0 && (
+              <p className="text-sm leading-normal text-secondary-foreground">
+                {t("finding.income_limit_at_risk.giveUp", { count, months })}
+              </p>
+            )}
+            <p className="flex flex-wrap items-center gap-2 text-sm leading-normal text-secondary-foreground">
+              {t("finding.income_limit_at_risk.returnBy", {
+                date: format.date(payload.return_by),
+              })}
+              <ProvenanceBadge kind="calculated" of={payload.deadline} />
+            </p>
+            <Link href="/benefits#study-aid" className={linkClass}>
+              {t("finding.income_limit_at_risk.link")}
+            </Link>
+          </>
+        ),
+      };
+    }
   }
 }
 

@@ -110,6 +110,30 @@ export const findings = {
     },
     { severity: "info" },
   ),
+  // Iida's file at the demo clock: three months to give up, the last of them already paid.
+  income_limit_at_risk: finding(
+    {
+      kind: "income_limit_at_risk",
+      year: 2026,
+      counted_total: eur(2740000),
+      limit: eur(2236400),
+      excess: eur(503600),
+      recovered_months: ["2026-12-01", "2026-11-01", "2026-10-01"],
+      recovery_total: eur(185560),
+      give_up: [
+        { month: "2026-12-01", aid: eur(57538), action: "cancel" },
+        { month: "2026-11-01", aid: eur(57538), action: "cancel" },
+        { month: "2026-10-01", aid: eur(57538), action: "return" },
+      ],
+      return_by: "2027-04-30",
+      deadline: { type: "deadline", id: ids.deadline },
+      rules_version: "2026-11-21",
+    },
+    {
+      actions: ["track_deadline", "dismiss_deadline"],
+      actions_on: { type: "deadline", id: ids.deadline },
+    },
+  ),
 } satisfies Record<S["FindingKind"], S["FindingItem"]>;
 
 export const deadlineEntry: S["DeadlineEntry"] = {

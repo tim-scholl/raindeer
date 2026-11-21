@@ -223,7 +223,7 @@ Done when:
 - [ ] Amounts and dates only from the API; no amount computed in the frontend
 
 ## 12.4 The Now card and the What if block
-Status: not started
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: frontend/src/components/objects/finding-card.tsx, frontend/src/components/objects/fixtures.ts,
   frontend/src/app/(app)/what-if/result.tsx (a student block), frontend/src/messages/{en,fi,sv}/objects.json
@@ -240,8 +240,14 @@ Checks: `pnpm exec vitest run src/components/objects src/app/(app)/what-if src/m
   scenario engine and its result stay as they are (R1).
 
 Done when:
-- [ ] Vitest for the finding card and the What if block (at risk / not / not a student)
-- [ ] Every new key in fi, sv and en
+- [x] Vitest for the finding card and the What if block (at risk / not / not a student): `finding-card.test.tsx`, `result-student.test.tsx` (11 tests, axe at 1280/360 px in both themes); 156 passed
+- [x] Every new key in fi, sv and en (`messages.test.ts`)
+
+Notes:
+- Checks: the task's Vitest set 156 passed, `pnpm typecheck` clean (12.2's 3 errors gone), `pnpm lint` clean. Not seen in a browser.
+- Texts for sign-off (R4), 20 keys per locale: `objects.json` `finding.income_limit_at_risk.{title,body,month,giveUp,returnBy,link}`, `whatIf.json` `result.student.{title,intro,caption,counted,limit,excess,recovery,nothing,recover,safe,giveUp,month,varies,link}`; sv says "FPA" as the sv messages do.
+- The card links to `/benefits#study-aid` (12.3 gives its card that id); "estimated" badge fixed (the payload has no provenance). The What if block passes the scenario's `scenario_wages` that differ from the baseline as `expected_earned` when there is one amount; several amounts → a note and a link, no preview; only when the view `applies`, has no reason and is for the result's month. Query keys `["study-aid"]`, `["study-aid-preview", cents]`.
+- `StudyAidView` carries no return date, so the What if block shows none; the Now card shows it from its payload.
 
 Parallel: 12.3 and 12.4 own disjoint files; run them one after the other in this checkout (a
 worktree's setup costs more than these tasks save).
