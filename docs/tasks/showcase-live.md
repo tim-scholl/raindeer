@@ -22,7 +22,7 @@ Decisions (owner, 2026-11-21, all as recommended):
 - No reset recipe: its accounts are real sign-ups; the database can be dropped after the event.
 
 ## L.1 Run a live stack beside the demo
-Status: in progress
+Status: done (2026-11-21)
 Depends on: owner: Keycloak's `raindeer-web` client accepts `http://localhost:3200`
 Suggested model: opus medium
 
@@ -49,10 +49,10 @@ Done when:
 - [x] `just live` starts beside `just demo`, and both answer: the demo on 3100 replayed, the live
   stack on 3200 (2026-11-21: `/health` and `/auth/error` 200 on all four ports; the demo's
   readiness check found exactly one worker in `raindeer`)
-- [ ] A new account signs up on 3200 and a TEST letter from `evals/fixtures` is read live; the
+- [x] A new account signs up on 3200 and a TEST letter from `evals/fixtures` is read live; the
   spend is noted from the gateway's counter — signed up and read live 2026-11-21 (below); the
-  spend is left to the owner: the gateway's counter needs its master key, which the agent
-  doesn't read
+  counter read 26.6684 USD (owner, 2026-11-21), against 26.6581 at task 9.6, so the check cost
+  at most 0.0103 USD (anything else since 9.6 included); 32.1692 USD left under the cap
 - [x] The runbook says how to start it, which letters to use, what it costs, and to use one
   browser profile per stack (`docs/showcase.md`, "The live stack")
 
