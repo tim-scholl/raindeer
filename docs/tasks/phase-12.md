@@ -153,7 +153,7 @@ Notes:
 - Known limits for the owner: the aid entered (grant plus housing supplement) all comes off `income.other_monthly` though Kela deducts only the opintoraha (tulot page); an `expected_earned` override is ignored when no month is estimated (12.2's preview should reject it). Decisions in the log.
 
 ## 12.2 The command, the views, the finding and the deadline
-Status: not started
+Status: done (2026-11-21)
 Model: sonnet high
 Owns: backend/src/raindeer/commands/record_study_aid.py, backend/src/raindeer/commands/__init__.py,
   backend/src/raindeer/commands/recompute_benefits.py, backend/src/raindeer/commands/_benefits.py,
@@ -181,12 +181,18 @@ Checks: the new and touched test files (`uv run pytest <files> -q`), `tests/test
   `2026-11-21`; the provenance sheet shows its source.
 
 Done when:
-- [ ] Each command refusal (a month outside the year, a negative amount, more than twelve months)
-  has a test; the facts supersede per month
-- [ ] On a file at risk, one finding and one proposed deadline due on 30 April of the following
-  year; recompute twice gives no duplicate; tracking the deadline goes through `track_deadline`
-- [ ] A non-student and a student without aid months get no finding; the views say why
-- [ ] `backend/openapi.json` and `schema.d.ts` regenerated; no cassette file changed
+- [x] Each command refusal (a month outside the year, a negative amount, more than twelve months)
+  has a test; the facts supersede per month (`test_commands_record_study_aid.py`)
+- [x] On a file at risk, one finding and one proposed deadline due on 30 April of the following
+  year; recompute twice gives no duplicate; tracking the deadline goes through `track_deadline` (`test_commands_study_aid_finding.py`, 12 tests, on the test database)
+- [x] A non-student and a student without aid months get no finding; the views say why (`test_queries_study_aid.py`, `test_queries_study_aid_view.py`; 125 passed with the touched query and command tests on the test database)
+- [x] `backend/openapi.json` and `schema.d.ts` regenerated; no cassette file changed (`git status -- evals/fixtures/llm` clean)
+
+Notes:
+- Checks: Ruff, mypy clean; the engines, domain and openapi tests 1861 passed; the new command, finding and query tests 125 passed on the test database. `pnpm typecheck` red on 3 errors until 12.4: the exhaustive `Record<FindingKind>` in `finding-card.tsx` and `fixtures.ts` (12.4's files), so 12.4 runs before Checkpoint A (log).
+- Outside Owns: `queries/now.py` (the card's payload, Track and Dismiss), `queries/provenance.py` (`FIXED_DATE_RULES`), and existing tests (findings, deadline sources, registry, matrix, command support, now, api).
+- API: `GET /v1/study-aid?year=` → {today, year, applies, reason, result}; `POST /v1/study-aid/preview` 422 `not_an_aid_month` / `no_estimated_month` (closes 12.1's ignored-override gap). Kela's `LegalSource` has `statute_id` "kela.fi", no anchor.
+- Needs owner review: `study_aid.voluntary_return`, 30 April of the following year, not rolled, from the palautus page: "Edelliseltä vuodelta saatu opintotuki täytyy palauttaa viimeistään huhtikuun 30. päivä." Product choices in the log.
 
 Checkpoint A (after 12.2): the full `just lint test`; the reviewer on 12.1 and 12.2's diff.
 `STATUS.md` updated.
@@ -278,6 +284,10 @@ confirm)
 - 2026-11-21, 12.1 — Equal months to give up: earliest / latest first — **latest first** among planned, then among paid (D11's "latest paid"). Kela's Leevi returns January and February; the engine gives May and April, same 558,00 and limit. Reversible: yes. Owner to confirm: yes.
 - 2026-11-21, 12.1 — Parameters for a year after 2026 (valid to 2027-01-01): none / carried forward — **carried forward, marked estimated** in the trace. Reversible: yes. Owner to confirm: yes.
 - 2026-11-21, 12.1 — The estimate for current and later months: the latest confirmed earned income up to the clock's month, 0 if none; giving up a month doesn't change counted income; if every aid month isn't enough, all are given up. Reversible: yes. Owner to confirm: no.
+- 2026-11-21, 12.2 — The finding: severity ATTENTION (as `deadline_found`); keyed by year, payload updated in place; a year the user answered or the system withdrew isn't raised again; a still-proposed deadline is dismissed with the finding, a tracked one stays; recompute looks at this year and, until 30 April, last year. Reversible: yes. Owner to confirm: yes.
+- 2026-11-21, 12.2 — "Student": confirmed `situation.main` = student today; the views answer `applies: false`, `not_a_student` otherwise. Reversible: yes. Owner to confirm: no.
+- 2026-11-21, 12.2 — An `expected_earned` preview with no estimated month: ignore / reject — **reject, 422 `no_estimated_month`**. Reversible: yes. Owner to confirm: no.
+- 2026-11-21, run — The new finding kind turns the frontend typecheck red until 12.4 (exhaustive records in 12.4's files): stub them in 12.2 / run 12.4 before Checkpoint A — **12.4 before Checkpoint A**, so the checkpoint covers 12.1, 12.2 and 12.4, and 12.3 follows it; no stub, no change to the split. Reversible: yes. Owner to confirm: no.
 
 ## Run summary
 

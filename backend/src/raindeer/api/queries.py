@@ -10,13 +10,14 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import structlog
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
 from raindeer.api.deps import Principal, get_command_services, get_principal
 from raindeer.commands._framework import CommandServices
 from raindeer.commands._scenarios import ScenarioRequest, ScenarioRequestError
 from raindeer.domain.kinds import Locale
 from raindeer.domain.refs import ObjectType
+from raindeer.engines.deadlines.calendar import FIRST_YEAR, LAST_YEAR
 from raindeer.queries._view import ViewContext, ViewNotFoundError, open_view
 from raindeer.queries.benefits import BenefitsView, load_benefits
 from raindeer.queries.catalog import CatalogView
@@ -41,6 +42,13 @@ from raindeer.queries.scenarios import (
     load_scenario,
     load_scenarios,
     preview_scenario,
+)
+from raindeer.queries.study_aid import (
+    StudyAidPreviewRequest,
+    StudyAidRequestError,
+    StudyAidView,
+    load_study_aid,
+    preview_study_aid,
 )
 from raindeer.queries.timeline import TimelineView, load_timeline
 from raindeer.storage import StorageError
@@ -205,6 +213,41 @@ async def get_scenario(
 ) -> ScenarioDetail:
     async with _view(services, principal) as ctx:
         return await load_scenario(ctx, scenario_id)
+
+
+@router.get("/study-aid", operation_id="get_study_aid")
+async def get_study_aid(
+    principal: Signed_in,
+    services: Services,
+    year: Annotated[int | None, Query(ge=FIRST_YEAR, le=LAST_YEAR - 1)] = None,
+) -> StudyAidView:
+    """The study grant's income limit for a calendar year (this year by default): `applies` is
+    false unless the user is a student (ADR-0034)."""
+    async with _view(services, principal) as ctx:
+        return await load_study_aid(ctx, year)
+
+
+@router.post(
+    "/study-aid/preview",
+    operation_id="preview_study_aid",
+    responses={
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "description": "A month given up without aid, or pay no month would use, named in `loc`"
+        }
+    },
+)
+async def post_study_aid_preview(
+    body: StudyAidPreviewRequest, principal: Signed_in, services: Services
+) -> StudyAidView:
+    """The year as it would be with the expected pay for the estimated months and the months
+    given up, stored nowhere and without an event (a read with a body, like the scenario
+    preview)."""
+    async with _view(services, principal) as ctx:
+        try:
+            return await preview_study_aid(ctx, body)
+        except StudyAidRequestError as error:
+            detail = [{"loc": ["body", *error.loc], "type": error.type}]
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail) from None
 
 
 @router.get("/drafts", operation_id="list_drafts")

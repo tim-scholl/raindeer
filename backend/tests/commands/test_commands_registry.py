@@ -57,6 +57,8 @@ EXPECTED_POLICIES: dict[str, tuple[frozenset[ActorKind], AgentMode]] = {
     # The cross-check job only (ADR-0016).
     "record_crosscheck": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     "record_extraction": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
+    # The student's own entry of their study aid (ADR-0034, 2).
+    "record_study_aid": (frozenset({USER}), AgentMode.FORBIDDEN),
     # The drafter job only (task 7.14).
     "record_draft_text": (frozenset({SYSTEM}), AgentMode.FORBIDDEN),
     # The explainer job only (ADR-0024).

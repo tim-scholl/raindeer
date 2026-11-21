@@ -940,6 +940,8 @@ async def command_input(services: CommandServices, user_id: UUID, name: str) -> 
             return answers
         case "update_preferences":
             return {"locale": "en"}
+        case "record_study_aid":
+            return {"year": 2026, "months": [{"month": "2026-09-01", "amount": {"cents": 57538}}]}
         case "export_case_file":
             return {}
         case "delete_account":

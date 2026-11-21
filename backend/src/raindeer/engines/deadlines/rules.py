@@ -7,22 +7,27 @@ rule has an id, its parameters and the statute sections it follows (`sources.py`
 version doesn't change stored deadlines. The table is listed under "Needs owner review" in
 `STATUS.md` until signed off; a lawyer's review comes before staging.
 
+One rule isn't from a statute: the study aid's return date, as Kela's page states it
+(`FIXED_DATE_RULES`, ADR-0034, 5).
+
 Kela's own instructions agree: an appeal within 37 days of posting a decision or sending it
 electronically (kela.fi/paatoksesta-valittaminen; kela.fi/paatoksesta-valittaminen-toimeentulotuki,
 updated 26.8.2026), i.e. served on the 7th day plus 30 days.
 """
 
+from datetime import date
 from typing import Annotated
 
 from pydantic import Field
 
 from raindeer.domain.base import DomainModel
 from raindeer.domain.drafts import DraftType
-from raindeer.domain.kinds import AppealType, Authority, BenefitCode, DeliveryMethod
+from raindeer.domain.kinds import AppealType, Authority, BenefitCode, DeadlineKind, DeliveryMethod
 from raindeer.engines.deadlines import sources
 from raindeer.engines.deadlines.sources import LegalSource
 
-TABLE_VERSION = "2026-10-17"
+# 2026-11-21: the study aid's return date (`FIXED_DATE_RULES`, ADR-0034, 5).
+TABLE_VERSION = "2026-11-21"
 
 # The rule id of a window taken from the letter because the table has no row for the decision.
 LETTER_PERIOD_RULE_ID = "appeal.letter_period"
@@ -59,6 +64,18 @@ class ReplyRule(DomainModel):
     id: str
     draft_type: DraftType
     months: Annotated[int, Field(ge=1)]
+    sources: Annotated[tuple[LegalSource, ...], Field(min_length=1)]
+
+
+class FixedDateRule(DomainModel):
+    """A deadline the authority gives as a calendar date in a later year than the one it is
+    about (`years_after`). Not rolled to a business day: the date is the authority's own."""
+
+    id: str
+    kind: DeadlineKind
+    month: Annotated[int, Field(ge=1, le=12)]
+    day: Annotated[int, Field(ge=1, le=31)]
+    years_after: Annotated[int, Field(ge=0)]
     sources: Annotated[tuple[LegalSource, ...], Field(min_length=1)]
 
 
@@ -150,6 +167,18 @@ REPLY_RULES: tuple[ReplyRule, ...] = (
     ),
 )
 
+# Study aid of a year is returned by 30 April of the next (Kela, read 2026-11-21): the student's
+# own step to avoid a recovery, so a kind `other` deadline.
+STUDY_AID_RETURN = FixedDateRule(
+    id="study_aid.voluntary_return",
+    kind=DeadlineKind.OTHER,
+    month=4,
+    day=30,
+    years_after=1,
+    sources=(sources.KELA_STUDY_AID_RETURN,),
+)
+FIXED_DATE_RULES: tuple[FixedDateRule, ...] = (STUDY_AID_RETURN,)
+
 _DELIVERY = {(rule.authority, rule.method): rule for rule in DELIVERY_RULES}
 _WINDOWS = {(w.authority, w.benefit, w.appeal_type): w for w in APPEAL_WINDOWS}
 _REPLIES = {rule.draft_type: rule for rule in REPLY_RULES}
@@ -181,3 +210,9 @@ def appeal_window(
 def reply_rule(draft_type: DraftType) -> ReplyRule | None:
     """The table's reply period for `draft_type`, or None when it has none."""
     return _REPLIES.get(draft_type)
+
+
+def fixed_due_date(rule: FixedDateRule, year: int) -> date:
+    """The rule's date for what happened in `year`: 30 April of `year + 1` for the study aid.
+    Raises ValueError for a date the calendar doesn't have."""
+    return date(year + rule.years_after, rule.month, rule.day)

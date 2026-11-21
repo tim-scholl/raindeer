@@ -9,7 +9,10 @@ reviewed parameter period (D14, D15), then in one transaction:
   from its own basis (D13; decision log 6.6), and a `possible_entitlement` finding (info) per
   benefit the user may be eligible for, with the cross-check's rules (ADR-0016 amendment
   2026-10-13): no second one while one is open, none again once the user answered it, and an
-  open one the system dismisses when it no longer holds.
+  open one the system dismisses when it no longer holds;
+- for a student, an `income_limit_at_risk` finding (attention) per year whose projected income
+  is above the study grant's limit and tolerance, with the proposed return deadline it points to
+  (`_settle_income_limit`; ADR-0034, 4 and 5; phase 12 D12).
 
 Two findings are the same when they rest on the same objects, as in `record_crosscheck`: a
 decision's finding by the objects of the calculation and the month, a possible entitlement by
@@ -17,31 +20,58 @@ the objects of the estimate and the benefit. The amounts aren't part of it: when
 changes but the objects don't, the open finding's payload is updated in place, and one the user
 answered isn't raised again. A correction makes a new fact, so it gives a new key; a key withdrawn
 by the system stays answered.
+
+The study aid's finding is one per calendar year (the year is its key), so its payload is brought
+up to date in place and keeps its deadline; the year is looked at this year and, until its return
+date (30 April), last year. Withdrawn when the excess falls to the tolerance, when the year is
+no longer looked at or the user stops being a student: a deadline still proposed is dismissed
+with it, a tracked one stays. A year the user answered (track or dismiss) isn't raised again.
 """
 
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
+from datetime import date
 
 import structlog
 
-from raindeer.commands._benefits import load_case_file, write_benefits
+from raindeer.commands._benefits import (
+    is_student,
+    load_case_file,
+    study_aid_result,
+    study_aid_years,
+    write_benefits,
+)
 from raindeer.commands._case import lock_case_file, touched_at
+from raindeer.commands._deadlines import (
+    DISMISS_DEADLINE,
+    deadline_ref,
+    propose_study_aid_return,
+    settle,
+)
 from raindeer.commands._findings import finding_ref, resolve_finding
 from raindeer.commands._framework import CommandContext, CommandInput, command
-from raindeer.db.repositories import FindingRepository
+from raindeer.db.repositories import DeadlineRepository, FindingRepository
 from raindeer.db.repositories.corpus import CorpusRepository
 from raindeer.domain.actors import ActorKind
+from raindeer.domain.corpus import ServedParameter
 from raindeer.domain.findings import (
     CalculationDiffersPayload,
     FindingKind,
+    IncomeLimitAtRiskPayload,
     PossibleEntitlementPayload,
     Severity,
+    StudyAidGiveUpAction,
+    StudyAidGiveUpMonth,
 )
 from raindeer.domain.ids import new_id
+from raindeer.domain.lifecycles import DEADLINE_LIFECYCLE
 from raindeer.domain.models import Finding
 from raindeer.domain.refs import ObjectRef, ObjectType, ResultRef
-from raindeer.domain.statuses import BenefitStatus, FindingStatus
+from raindeer.domain.statuses import BenefitStatus, DeadlineStatus, FindingStatus
+from raindeer.engines.deadlines.rules import STUDY_AID_RETURN, fixed_due_date
+from raindeer.engines.rules import study_aid
 from raindeer.engines.rules.assess import Assessment, Reproduction, assess, trace_sources
+from raindeer.engines.rules.case_inputs import CaseFile
 from raindeer.engines.rules.params import REFERENCE_TABLES
 
 logger = structlog.get_logger(__name__)
@@ -69,6 +99,7 @@ async def recompute_benefits(ctx: CommandContext, input: RecomputeBenefits) -> S
     refs = await write_benefits(ctx, assessment)
     refs += await _settle(ctx, FindingKind.CALCULATION_DIFFERS, _differences(assessment))
     refs += await _settle(ctx, FindingKind.POSSIBLE_ENTITLEMENT, _entitlements(assessment))
+    refs += await _settle_income_limit(ctx, case, parameters)
     return refs
 
 
@@ -176,3 +207,112 @@ def _finding(ctx: CommandContext, raised: _Raised) -> Finding:
         related_objects=raised.related,
         status=FindingStatus.NEW,
     )
+
+
+def _years_at_risk(
+    case: CaseFile, parameters: list[ServedParameter], today: date
+) -> dict[int, study_aid.StudyAidResult]:
+    """The years a student's projected income is above the limit and the tolerance, with the
+    engine's result; none for anyone else, a year without aid months or without parameters."""
+    if not is_student(case, today):
+        return {}
+    results = (study_aid_result(case, parameters, today, y) for y in study_aid_years(today))
+    return {
+        r.year: r
+        for r in results
+        if r.excess is not None and r.tolerance is not None and r.excess > r.tolerance
+    }
+
+
+def _at_risk_payload(
+    result: study_aid.StudyAidResult, deadline: ObjectRef
+) -> IncomeLimitAtRiskPayload:
+    if (
+        result.limit is None
+        or result.excess is None
+        or result.recovery is None
+        or result.give_up is None
+    ):
+        raise ValueError("a refused year has no figures to raise a finding with")
+    return IncomeLimitAtRiskPayload(
+        year=result.year,
+        counted_total=result.projection,
+        limit=result.limit,
+        excess=result.excess,
+        recovered_months=result.recovery.months,
+        recovery_total=result.recovery.total,
+        give_up=tuple(
+            StudyAidGiveUpMonth(
+                month=m.month, aid=m.aid, action=StudyAidGiveUpAction(m.action.value)
+            )
+            for m in result.give_up.months
+        ),
+        return_by=fixed_due_date(STUDY_AID_RETURN, result.year),
+        deadline=deadline,
+        rules_version=study_aid.VERSION,
+    )
+
+
+async def _settle_income_limit(
+    ctx: CommandContext, case: CaseFile, parameters: list[ServedParameter]
+) -> list[ResultRef]:
+    """One open `income_limit_at_risk` finding per year at risk, each with its proposed return
+    deadline: an open one is brought up to date (keeping its deadline) or withdrawn, a year the
+    user already answered is left alone, a new year gets a deadline and a finding."""
+    risks = _years_at_risk(case, parameters, ctx.today)
+    findings = FindingRepository(ctx.session, ctx.cipher)
+    kind = FindingKind.INCOME_LIMIT_AT_RISK
+    refs: list[ResultRef] = []
+    kept: set[int] = set()
+    for finding in await findings.list_new_of_kind_for_update(kind):
+        payload = finding.payload
+        if not isinstance(payload, IncomeLimitAtRiskPayload):
+            continue
+        result = risks.get(payload.year)
+        if result is None or payload.year in kept:
+            refs += await _withdraw(ctx, finding, payload)
+            continue
+        kept.add(payload.year)
+        current = _at_risk_payload(result, payload.deadline)
+        if payload != current:
+            updated = finding.evolve(payload=current, updated_at=touched_at(ctx, finding))
+            await findings.update(updated)
+            refs.append(finding_ref(updated))
+    answered = {
+        f.payload.year
+        for f in await findings.list_of_kind(kind)
+        if f.status is not FindingStatus.NEW and isinstance(f.payload, IncomeLimitAtRiskPayload)
+    }
+    for year, result in risks.items():
+        if year in kept or year in answered:
+            continue
+        deadline = await propose_study_aid_return(ctx, year)
+        about = ObjectRef(type=ObjectType.DEADLINE, id=deadline.id)
+        added = Finding(
+            id=new_id(),
+            user_id=ctx.user_id,
+            origin_event_id=ctx.event_id,
+            created_at=ctx.now,
+            updated_at=ctx.now,
+            kind=kind,
+            # A date to act on, like a deadline found.
+            severity=Severity.ATTENTION,
+            payload=_at_risk_payload(result, about),
+            related_objects=(about,),
+            status=FindingStatus.NEW,
+        )
+        await findings.add(added)
+        refs += [deadline_ref(deadline), finding_ref(added)]
+    return refs
+
+
+async def _withdraw(
+    ctx: CommandContext, finding: Finding, payload: IncomeLimitAtRiskPayload
+) -> list[ResultRef]:
+    """Take a finding that no longer holds out of the inbox. Its deadline, if still proposed, is
+    dismissed with it (dismissing the deadline clears the card); a tracked one is the user's."""
+    deadline = await DeadlineRepository(ctx.session, ctx.cipher).get_for_update(payload.deadline.id)
+    if deadline is not None and deadline.status is DeadlineStatus.PROPOSED:
+        status = DEADLINE_LIFECYCLE.transition(deadline.status, DeadlineStatus.DISMISSED)
+        return await settle(ctx, DISMISS_DEADLINE, deadline, status)
+    return [finding_ref(await resolve_finding(ctx, finding, FindingStatus.DISMISSED))]

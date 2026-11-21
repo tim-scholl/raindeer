@@ -1,9 +1,9 @@
 """What the deadline commands share: proposing deadlines, the status change, the agent's
 proposal, the inbox and the reminders.
 
-A deadline's date and rule come from the deadline engine and are never changed here; these
-commands only propose it or move its status. When the user resolves a deadline, the findings
-that asked for that leave the inbox (ADR-0008).
+A deadline's date and rule come from the deadline engine (or its rules table) and are never
+changed here; these commands only propose it or move its status. When the user resolves a
+deadline, the findings that asked for that leave the inbox (ADR-0008).
 """
 
 from collections.abc import Sequence
@@ -17,7 +17,12 @@ from raindeer.commands._case import lock_case_file, touched_at
 from raindeer.commands._findings import add_system_finding, finding_ref, resolve_finding
 from raindeer.commands._framework import CommandContext, record_proposal
 from raindeer.db.repositories import DeadlineRepository, FindingRepository, NotFoundError
-from raindeer.domain.findings import AgentProposalPayload, DeadlineFoundPayload, Severity
+from raindeer.domain.findings import (
+    AgentProposalPayload,
+    DeadlineFoundPayload,
+    IncomeLimitAtRiskPayload,
+    Severity,
+)
 from raindeer.domain.ids import new_id
 from raindeer.domain.lifecycles import DEADLINE_LIFECYCLE
 from raindeer.domain.models import Deadline, Decision, Finding
@@ -29,6 +34,7 @@ from raindeer.engines.deadlines.appeal import (
     NoDeadlineReason,
     appeal_deadline,
 )
+from raindeer.engines.deadlines.rules import STUDY_AID_RETURN, TABLE_VERSION, fixed_due_date
 
 logger = structlog.get_logger(__name__)
 
@@ -117,6 +123,32 @@ async def _propose(
     return [deadline_ref(deadline), finding_ref(finding)]
 
 
+async def propose_study_aid_return(ctx: CommandContext, year: int) -> Deadline:
+    """Propose the date by which `year`'s study aid can be returned (the rules table's fixed
+    date, ADR-0034, 5). The caller adds the finding that points to it."""
+    rule = STUDY_AID_RETURN
+    due = fixed_due_date(rule, year)
+    deadline = Deadline(
+        id=new_id(),
+        user_id=ctx.user_id,
+        origin_event_id=ctx.event_id,
+        created_at=ctx.now,
+        updated_at=ctx.now,
+        kind=rule.kind,
+        due_date=due,
+        rule_id=rule.id,
+        rule_inputs={
+            "table_version": TABLE_VERSION,
+            "aid_year": year,
+            "last_day": due.isoformat(),
+            "assumptions": [],
+        },
+        status=DeadlineStatus.PROPOSED,
+    )
+    await DeadlineRepository(ctx.session, ctx.cipher).add(deadline)
+    return deadline
+
+
 def _decision_ref(decision: Decision) -> ObjectRef:
     return ObjectRef(type=ObjectType.DECISION, id=decision.id)
 
@@ -173,8 +205,8 @@ async def _sync_reminders(
 def _asked_for(finding: Finding, about: ObjectRef) -> str | None:
     """The deadline command this finding asks the user for, if it is about this deadline."""
     payload = finding.payload
-    if isinstance(payload, DeadlineFoundPayload):
-        # The card the deadline engine leaves: it waits for "Track".
+    if isinstance(payload, DeadlineFoundPayload | IncomeLimitAtRiskPayload):
+        # The card the deadline engine (or the study aid's recompute) leaves: it waits for "Track".
         return TRACK_DEADLINE if payload.deadline == about else None
     if isinstance(payload, AgentProposalPayload) and payload.command in _PROPOSABLE:
         return payload.command if payload.input == {"deadline_id": str(about.id)} else None

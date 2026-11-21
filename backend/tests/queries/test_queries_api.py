@@ -30,6 +30,7 @@ LIST_PATHS = [
     "/v1/scenarios",
     "/v1/drafts",
     "/v1/file",
+    "/v1/study-aid",
     "/v1/catalog",
     "/v1/me",
 ]
@@ -58,6 +59,14 @@ EMPTY = {
     "/v1/scenarios": {"scenarios": []},
     "/v1/drafts": {"drafts": []},
     "/v1/file": {"facts": []},
+    # The year is the test clock's: not a student, so the card doesn't apply (ADR-0034).
+    "/v1/study-aid": {
+        "today": TODAY.isoformat(),
+        "year": TODAY.year,
+        "applies": False,
+        "reason": "not_a_student",
+        "result": None,
+    },
 }
 
 # Any recorded cassettes: the demo replays from a directory of them (ADR-0027).

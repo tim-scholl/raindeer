@@ -310,6 +310,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commands/record_study_aid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Study Aid */
+        post: operations["record_study_aid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commands/request_explanation": {
         parameters: {
             query?: never;
@@ -620,6 +637,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study-aid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Study Aid
+         * @description The study grant's income limit for a calendar year (this year by default): `applies` is
+         *     false unless the user is a student (ADR-0034).
+         */
+        get: operations["get_study_aid"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study-aid/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Study Aid Preview
+         * @description The year as it would be with the expected pay for the estimated months and the months
+         *     given up, stored nowhere and without an event (a read with a body, like the scenario
+         *     preview).
+         */
+        post: operations["preview_study_aid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/drafts": {
         parameters: {
             query?: never;
@@ -897,6 +957,12 @@ export interface components {
             /** Command */
             command: string;
         };
+        /**
+         * AidStatus
+         * @description An aid month up to the clock's is paid, a later one planned (D9).
+         * @enum {string}
+         */
+        AidStatus: "paid" | "planned";
         /** AmountCorrection */
         AmountCorrection: {
             /**
@@ -3403,7 +3469,7 @@ export interface components {
             kind: components["schemas"]["FindingKind"];
             severity: components["schemas"]["Severity"];
             /** Payload */
-            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalPayload"] | components["schemas"]["DocumentReviewPayload"] | components["schemas"]["CalculationDiffersPayload"];
+            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalPayload"] | components["schemas"]["DocumentReviewPayload"] | components["schemas"]["CalculationDiffersPayload"] | components["schemas"]["IncomeLimitAtRiskPayload"];
             /** Title */
             title: string | null;
             /** Body */
@@ -3425,7 +3491,7 @@ export interface components {
             kind: components["schemas"]["FindingKind"];
             severity: components["schemas"]["Severity"];
             /** Payload */
-            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalView"] | components["schemas"]["DocumentReviewPayload"] | components["schemas"]["CalculationDiffersPayload"];
+            payload: components["schemas"]["NewDecisionPayload"] | components["schemas"]["IncomeMismatchPayload"] | components["schemas"]["DeadlineFoundPayload"] | components["schemas"]["PossibleEntitlementPayload"] | components["schemas"]["RuleChangePayload"] | components["schemas"]["AgentProposalView"] | components["schemas"]["DocumentReviewPayload"] | components["schemas"]["CalculationDiffersPayload"] | components["schemas"]["IncomeLimitAtRiskPayload"];
             /** Title */
             title: string | null;
             /** Body */
@@ -3445,7 +3511,7 @@ export interface components {
          * FindingKind
          * @enum {string}
          */
-        FindingKind: "new_decision" | "income_mismatch" | "deadline_found" | "possible_entitlement" | "rule_change" | "agent_proposal" | "document_review" | "calculation_differs";
+        FindingKind: "new_decision" | "income_mismatch" | "deadline_found" | "possible_entitlement" | "rule_change" | "agent_proposal" | "document_review" | "calculation_differs" | "income_limit_at_risk";
         /**
          * FindingStatus
          * @enum {string}
@@ -3504,6 +3570,32 @@ export interface components {
              */
             draft_id: string;
         };
+        /**
+         * GiveUpAction
+         * @description A planned month is cancelled in advance; a paid one returned by 30 April next year.
+         * @enum {string}
+         */
+        GiveUpAction: "cancel" | "return";
+        /** GiveUpMonthView */
+        GiveUpMonthView: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            aid: components["schemas"]["Money"];
+            action: components["schemas"]["GiveUpAction"];
+        };
+        /**
+         * GiveUpView
+         * @description The fewest months to cancel or return, in the order to pick them, and the limit after.
+         */
+        GiveUpView: {
+            /** Months */
+            months: components["schemas"]["GiveUpMonthView"][];
+            aid: components["schemas"]["Money"];
+            limit_after: components["schemas"]["SourcedMoney"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -3522,6 +3614,12 @@ export interface components {
              */
             database: "ok" | "unavailable";
         };
+        /**
+         * IncomeBasis
+         * @description Where a month's earned income comes from (D10).
+         * @enum {string}
+         */
+        IncomeBasis: "confirmed" | "not_recorded" | "estimated" | "expected";
         /** IncomeBasisCorrection */
         IncomeBasisCorrection: {
             /**
@@ -3530,6 +3628,38 @@ export interface components {
              */
             field: "income_basis_monthly";
             value: components["schemas"]["MoneyInput"] | null;
+        };
+        /**
+         * IncomeLimitAtRiskPayload
+         * @description The projected income of a calendar year is above the study grant's limit and the
+         *     tolerance: what Kela would recover and the fewest months to cancel or return (ADR-0034,
+         *     phase 12 D12). The amounts are the study aid engine's at the time of the finding; the
+         *     Benefits card shows the live ones. The proposed deadline is the return date.
+         */
+        IncomeLimitAtRiskPayload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "income_limit_at_risk";
+            /** Year */
+            year: number;
+            counted_total: components["schemas"]["Money"];
+            limit: components["schemas"]["Money"];
+            excess: components["schemas"]["Money"];
+            /** Recovered Months */
+            recovered_months: string[];
+            recovery_total: components["schemas"]["Money"];
+            /** Give Up */
+            give_up: components["schemas"]["StudyAidGiveUpMonth"][];
+            /**
+             * Return By
+             * Format: date
+             */
+            return_by: string;
+            deadline: components["schemas"]["ObjectRef"];
+            /** Rules Version */
+            rules_version: string;
         };
         /** IncomeMismatchPayload */
         IncomeMismatchPayload: {
@@ -4116,6 +4246,28 @@ export interface components {
          * @enum {string}
          */
         ReceivedVia: "upload" | "email";
+        /**
+         * RecordStudyAid
+         * @description Up to twelve months of one calendar year; months left out keep what is recorded. The
+         *     year's return date falls in the next, so the last year the calendar knows is out.
+         */
+        RecordStudyAid: {
+            /** Year */
+            year: number;
+            /** Months */
+            months: components["schemas"]["StudyAidMonthAmount"][];
+        };
+        /**
+         * RecoveryView
+         * @description What Kela would recover: the months, latest first, their aid and the surcharge.
+         */
+        RecoveryView: {
+            /** Months */
+            months: string[];
+            aid: components["schemas"]["SourcedMoney"];
+            surcharge: components["schemas"]["SourcedMoney"];
+            total: components["schemas"]["SourcedMoney"];
+        };
         /** Referral */
         Referral: {
             /** Code */
@@ -4765,6 +4917,145 @@ export interface components {
          * @enum {string}
          */
         StepOperation: "add" | "subtract" | "multiply" | "divide" | "minimum" | "maximum" | "round";
+        /**
+         * StudyAidAssumption
+         * @description A documented assumption listed in the trace; each code is an i18n key.
+         * @enum {string}
+         */
+        StudyAidAssumption: "earned_income_estimated" | "missing_earned_income_counted_as_none" | "no_income_from_abroad" | "parameters_assumed_unchanged" | "studies_all_year";
+        /**
+         * StudyAidGiveUpAction
+         * @description A planned aid month is cancelled in advance; a paid one is returned by the return date
+         *     (mirrors the study aid engine's own action, which `domain` can't import).
+         * @enum {string}
+         */
+        StudyAidGiveUpAction: "cancel" | "return";
+        /** StudyAidGiveUpMonth */
+        StudyAidGiveUpMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            aid: components["schemas"]["Money"];
+            action: components["schemas"]["StudyAidGiveUpAction"];
+        };
+        /**
+         * StudyAidMonthAmount
+         * @description One month's aid (the study grant and housing supplement together); zero removes it.
+         */
+        StudyAidMonthAmount: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            amount: components["schemas"]["MoneyInput"];
+        };
+        /**
+         * StudyAidMonthView
+         * @description One payment month. `*_fact` is the fact a value was read from (for an estimated month's
+         *     pay, the month it is estimated from); None when none was recorded.
+         */
+        StudyAidMonthView: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            earned: components["schemas"]["SourcedMoney"];
+            earned_basis: components["schemas"]["IncomeBasis"];
+            earned_fact: components["schemas"]["ObjectRef"] | null;
+            other: components["schemas"]["SourcedMoney"];
+            other_fact: components["schemas"]["ObjectRef"] | null;
+            aid: components["schemas"]["SourcedMoney"];
+            aid_fact: components["schemas"]["ObjectRef"] | null;
+            aid_status: components["schemas"]["AidStatus"] | null;
+            /** Given Up */
+            given_up: boolean;
+            counted: components["schemas"]["SourcedMoney"];
+        };
+        /**
+         * StudyAidPreviewRequest
+         * @description A what-if: the expected monthly pay for the months estimated, and aid months given up.
+         *     Without either, the preview is the view.
+         */
+        StudyAidPreviewRequest: {
+            /** Year */
+            year?: number | null;
+            expected_earned?: components["schemas"]["MoneyInput"] | null;
+            /** Given Up */
+            given_up?: string[];
+        };
+        /**
+         * StudyAidReason
+         * @description Why the year's limit wasn't computed.
+         * @enum {string}
+         */
+        StudyAidReason: "no_aid_months" | "missing_parameter";
+        /**
+         * StudyAidResultView
+         * @description The year at the clock's month. The figures are None exactly when the trace has a reason.
+         */
+        StudyAidResultView: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Months */
+            months: components["schemas"]["StudyAidMonthView"][];
+            /** Aid Months */
+            aid_months: number;
+            counted_so_far: components["schemas"]["SourcedMoney"];
+            estimate: components["schemas"]["SourcedMoney"] | null;
+            projection: components["schemas"]["SourcedMoney"];
+            limit: components["schemas"]["SourcedMoney"] | null;
+            tolerance: components["schemas"]["SourcedMoney"] | null;
+            headroom: components["schemas"]["SourcedMoney"] | null;
+            excess: components["schemas"]["SourcedMoney"] | null;
+            recovery: components["schemas"]["RecoveryView"] | null;
+            give_up: components["schemas"]["GiveUpView"] | null;
+            provenance: components["schemas"]["ProvenanceKind"];
+            trace: components["schemas"]["StudyAidTraceView"];
+        };
+        /** StudyAidTraceView */
+        StudyAidTraceView: {
+            /** Year */
+            year: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Rules Version */
+            rules_version: string;
+            /** Steps */
+            steps: components["schemas"]["TraceStepView"][];
+            /** Assumptions */
+            assumptions: components["schemas"]["StudyAidAssumption"][];
+            reason: components["schemas"]["StudyAidReason"] | null;
+        };
+        /** StudyAidView */
+        StudyAidView: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Year */
+            year: number;
+            /** Applies */
+            applies: boolean;
+            reason: components["schemas"]["StudyAidViewReason"] | null;
+            result: components["schemas"]["StudyAidResultView"] | null;
+        };
+        /**
+         * StudyAidViewReason
+         * @description Why the view has no limit: the card doesn't apply, or the engine's reason.
+         * @enum {string}
+         */
+        StudyAidViewReason: "not_a_student" | "no_aid_months" | "missing_parameter";
         /** TextRun */
         TextRun: {
             /**
@@ -6214,6 +6505,69 @@ export interface operations {
             };
         };
     };
+    record_study_aid: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordStudyAid"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Actor not permitted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object missing or owned by another user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid transition, idempotency conflict, an outdated proposal, or a life event not started yet or with a change in a past month */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     request_explanation: {
         parameters: {
             query?: never;
@@ -7063,6 +7417,82 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_study_aid: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyAidView"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_study_aid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyAidPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyAidView"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A month given up without aid, or pay no month would use, named in `loc` */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
