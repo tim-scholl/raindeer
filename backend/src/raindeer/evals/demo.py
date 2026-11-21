@@ -155,7 +155,7 @@ def delete_account_request(api_url: str, token: str) -> urllib.request.Request:
     )
 
 
-async def ready(timeout: float) -> None:
+async def ready(timeout: float, api_url: str, web_url: str) -> None:
     settings = get_settings()
     engine = create_engine(settings)
 
@@ -166,8 +166,8 @@ async def ready(timeout: float) -> None:
     try:
         failing = await wait_ready(
             {
-                "api": _status_check(f"{API_URL}/health"),
-                "frontend": _status_check(f"{WEB_URL}/auth/error"),
+                "api": _status_check(f"{api_url}/health"),
+                "frontend": _status_check(f"{web_url}/auth/error"),
                 "worker": worker,
             },
             timeout,
@@ -177,7 +177,7 @@ async def ready(timeout: float) -> None:
     if failing:
         raise DemoError("; ".join(f"{name}: {reason}" for name, reason in failing.items()))
     for path in WARM_PATHS:
-        await asyncio.to_thread(http_status, f"{WEB_URL}{path}")
+        await asyncio.to_thread(http_status, f"{web_url}{path}")
 
 
 def reset(username: str) -> None:
@@ -229,6 +229,9 @@ def main(argv: Sequence[str]) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     ready_parser = commands.add_parser("ready", help="wait until the demo stack answers")
     ready_parser.add_argument("--timeout", type=float, default=180.0)
+    # `just live` (task L.1) checks its own stack; the worker check reads the configured database.
+    ready_parser.add_argument("--api-url", default=API_URL)
+    ready_parser.add_argument("--web-url", default=WEB_URL)
     seeded = ", ".join(user.username for user in SEEDED_USERS)
     commands.add_parser("seed", help=f"seed {seeded} (task 9.8)")
     commands.add_parser(
@@ -237,8 +240,8 @@ def main(argv: Sequence[str]) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "ready":
-            asyncio.run(ready(args.timeout))
-            print(f"demo ready: {WEB_URL}")
+            asyncio.run(ready(args.timeout, args.api_url, args.web_url))
+            print(f"demo ready: {args.web_url}")
         elif args.command == "seed":
             seed_users()
             print(f"demo seeded: {', '.join(user.username for user in SEEDED_USERS)}")

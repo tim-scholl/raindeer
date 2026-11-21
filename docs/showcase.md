@@ -262,6 +262,43 @@ proposing to track the deadline: then press "Track deadline" on the decision's p
 Accept. Any text can be typed in live mode, so the script is a guide, not a constraint. Expect
 each answer to take up to a minute.
 
+## The live stack
+
+A second stack beside the demo shows the solution with nothing recorded: the agents and the
+reading of documents call the showcase models live, on today's date (task L.1,
+`docs/tasks/showcase-live.md`). It runs at `http://localhost:3200`, on its own database
+(`raindeer_live`), while `just demo` or `just demo-live` keeps `http://localhost:3100`.
+
+Before it:
+- Keycloak's `raindeer-web` client accepts `http://localhost:3200` (`docs/owner-checklist.md`).
+- The gateway runs the showcase mapping and the balance is checked, as for the live fallback.
+  Both stacks share the one gateway and its budget.
+
+Start it in its own terminal, from the main checkout, once `just demo` is up:
+`just live`. The first start creates the database, syncs the corpus from the recorded fixtures
+(no model call) and seeds the parameters; every start builds the frontend (a minute or two)
+and prints `demo ready: http://localhost:3200`. Ctrl-C stops its processes.
+
+While it runs:
+- **One browser profile per stack.** Both frontends set the same session cookie on
+  `localhost` with the same key, and a browser doesn't separate cookies by port: signing in on
+  one stack signs the other in as the same account, and signing out signs both out. A visitor
+  who signed up on 3200 would then be the one shown on 3100, with an empty file instead of the
+  demo user's. Use a second Chrome profile, or a private window, for 3200.
+- **Sign up** on its sign-in page: a new account starts with an empty case file. The demo's
+  test users can sign in too, with an empty file here.
+- **Only TEST letters, uploaded by the presenter**: the documents in `evals/fixtures/documents/`,
+  or letters made up for the day. Scans and photos go unredacted to the approved OCR model (zero
+  data retention, ADR-0017); the text read from them, and everything else, goes redacted to the
+  other hosted models. Sign-up is open, so never let a visitor upload a real letter.
+- **It costs money**: every document read (OCR, extraction) and every answer is a live call.
+  Read the gateway's spend after the day.
+
+Live readings and answers differ from run to run, and each can take up to a minute. There is
+no reset: its accounts are real sign-ups. After the event the database can be dropped by hand.
+If the first start was cut short while syncing the corpus, drop `raindeer_live` and start again:
+a later start finds the corpus there and doesn't finish it.
+
 ## Recording again
 
 The committed cassettes are the recording on the showcase mapping (ADR-0027, amendment
