@@ -3030,7 +3030,7 @@
               "$ref": "#/components/schemas/OnboardingAnswer"
             },
             "type": "array",
-            "maxItems": 16,
+            "maxItems": 17,
             "title": "Answers"
           }
         },

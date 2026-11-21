@@ -33,8 +33,11 @@ from raindeer.domain.ids import new_id
 
 NOW_ISO = "2026-11-10T09:00:00+00:00"
 REVIEWED_ON = date(2026, 11, 10)
+# The study aid's rows (phase 12, D8): reviewed and read on the day of phase 12's planning.
+STUDY_AID_REVIEWED_ON = date(2026, 11, 21)
 OPEN = None
 Y2026 = (date(2026, 1, 1), date(2027, 1, 1))
+Y2025_2026 = (date(2025, 1, 1), date(2027, 1, 1))
 YLEISTUKI_OPEN = (date(2026, 5, 1), OPEN)
 
 
@@ -122,6 +125,18 @@ D12: dict[tuple[str, date], tuple[Decimal, str, date | None]] = {
         "percent",
         (date(2026, 3, 1), OPEN),
     ),
+    # Phase 12, D8: Kela's 2025-2026 figures of the study grant's income limit.
+    **_same(
+        [
+            "study_aid.aid_month_limit",
+            "study_aid.other_month_limit",
+            "study_aid.limit_tolerance",
+        ],
+        ["1118", "3355", "374"],
+        "eur",
+        Y2025_2026,
+    ),
+    **_same(["study_aid.recovery_surcharge"], ["7.5"], "percent", Y2025_2026),
 }
 
 # Which rows cite the corpus, by statute and section key; every other row is external.
@@ -143,6 +158,7 @@ SNAPSHOTS = {
     "yleistuki.days_per_month": "finlex/2002-1290/fin@20260629.xml.gz",
     "yleistuki.earned_income_rate": "finlex/2002-1290/fin@20260629.xml.gz",
     "toimeentulotuki": "kela/toimeentulotuki-ohje.txt",
+    "study_aid": "kela/opintotuki-tulot-korkeakoulu.txt",
 }
 GROUP_HEADINGS = {
     1: "Espoo, Helsinki, Kauniainen ja Vantaa",
@@ -153,6 +169,10 @@ GROUP_HEADINGS = {
 }
 
 
+def _reviewed_on(name: str) -> date:
+    return STUDY_AID_REVIEWED_ON if name.startswith("study_aid.") else REVIEWED_ON
+
+
 def test_the_seed_file_is_d12_reviewed_by_the_owner() -> None:
     seed = load_seed()
 
@@ -160,9 +180,10 @@ def test_the_seed_file_is_d12_reviewed_by_the_owner() -> None:
         (entry.name, entry.valid_from): (entry.value, entry.unit.value, entry.valid_to)
         for entry in seed.parameters
     }
-    assert len(rows) == len(seed.parameters) == 42
+    assert len(rows) == len(seed.parameters) == 46
     assert rows == D12
-    assert {(e.reviewed_by, e.reviewed_on) for e in seed.parameters} == {("owner", REVIEWED_ON)}
+    for entry in seed.parameters:
+        assert (entry.reviewed_by, entry.reviewed_on) == ("owner", _reviewed_on(entry.name))
 
 
 def test_each_row_cites_d12s_source() -> None:
@@ -175,7 +196,7 @@ def test_each_row_cites_d12s_source() -> None:
         assert source.kind is ParameterSourceKind.EXTERNAL, entry.name
         snapshot = SNAPSHOTS.get(entry.name) or SNAPSHOTS[entry.name.split(".")[0]]
         assert source.snapshot == snapshot, entry.name
-        assert source.read_on == REVIEWED_ON, entry.name
+        assert source.read_on == _reviewed_on(entry.name), entry.name
         if ".max_costs.group_" in entry.name:
             group = int(entry.name.split(".group_")[1].split(".")[0])
             assert source.under == GROUP_HEADINGS[group], entry.name

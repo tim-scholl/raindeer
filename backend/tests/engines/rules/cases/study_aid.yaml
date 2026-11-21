@@ -1,0 +1,403 @@
+# Table-driven cases of the study grant's annual income limit (task 12.1, ADR-0034). Synthetic
+# (TEST) except Kela's figures, quoted from evals/fixtures/reference/kela/opintotuki-*.txt (read
+# 2026-11-21), and Iida's confirmed incomes, from her seeded file (evals/personas/iida.yaml).
+# Schema and defaults: test_study_aid.py.
+#
+# The values (D8, valid 2025-01-01 to 2027-01-01): limit = 1 118 x aid months + 3 355 x the other
+# months; tolerance 374; when the excess is above 374, one month recovered per started 2 237
+# (3 355 - 1 118) of excess, from the last aid month backwards, at most the aid months, plus
+# 7,5 %, the surcharge rounded once to the cent, halves up.
+# Income counted (D10), per payment month: earned income + (other income - the month's aid, not
+# below zero); a month before the clock's without earned income counts none; the clock's month
+# and later ones without it are estimated at the latest confirmed month's earned income.
+# Months to give up (D11): the fewest that bring the excess to 374 or below, each lifting the
+# limit by 2 237; the smallest first, and among equal ones planned months first (cancel), then
+# the latest paid (return). Giving up a month doesn't change the income counted (Kela's example:
+# Aleksi's 23 500 stays).
+
+# Kela's table "Vuositulorajat vuosina 2025 ja 2026": aid months -> the limit.
+limits:
+  1: 38023
+  2: 35786
+  3: 33549
+  4: 31312
+  5: 29075
+  6: 26838
+  7: 24601
+  8: 22364
+  9: 20127
+  10: 17890
+  11: 15653
+  12: 13416
+
+# Kela's recovery table's edges (phase criteria): the excess -> months recovered. Each is run on
+# twelve aid months of 100,00 (limit 13 416) with 13 416 + the excess earned in January 2025.
+recovery_edges:
+  "374.00": 0
+  "374.01": 1
+  "2237.00": 1
+  "2237.01": 2
+  "4474.00": 2
+  "4474.01": 3
+  "24607.00": 11
+  "24607.01": 12
+
+cases:
+  # Kela's worked example (tulot page, "Esimerkki: miten tuen takaisinperinnältä voi välttyä?").
+  - id: kela-aleksi
+    derivation: >-
+      9 aid months: 9 x 1118 + 3 x 3355 = 20127; excess 23500 - 20127 = 3373 > 374;
+      ceil(3373 / 2237) = 2 months recovered, December and November: 2 x (279 + 248) = 1054,00,
+      7,5 % = 79,05, total 1133,05; give up ceil((3373 - 374) / 2237) = 2 of the smallest (279,
+      all paid: the latest, May and April) = 558,00, limit 7 x 1118 + 5 x 3355 = 24601
+    year: 2025
+    month: "2026-02"
+    aid: {"2025-01": 279, "2025-02": 279, "2025-03": 279, "2025-04": 279, "2025-05": 279,
+          "2025-09": 527, "2025-10": 527, "2025-11": 527, "2025-12": 527}
+    earned: {"2025-01": 1100, "2025-02": 1100, "2025-03": 1100, "2025-04": 1100, "2025-05": 1100,
+             "2025-06": 6000, "2025-07": 6000, "2025-08": 6000}
+    expected:
+      aid_months: 9
+      limit: 20127
+      counted_so_far: 23500
+      projection: 23500
+      headroom: -2999
+      excess: 3373
+      recovered: ["2025-12", "2025-11"]
+      recovered_aid: 1054.00
+      surcharge: 79.05
+      recovery_total: 1133.05
+      give_up: [["2025-05", return], ["2025-04", return]]
+      give_up_aid: 558.00
+      limit_after: 24601
+
+  - id: kela-aleksi-with-the-extracts-kela-rows
+    derivation: >-
+      Aleksi again with the Incomes Register's Kela rows as other income (279 or 527 in each aid
+      month): each less the month's aid is zero, so the same 23500 and the same figures
+    year: 2025
+    month: "2026-02"
+    aid: {"2025-01": 279, "2025-02": 279, "2025-03": 279, "2025-04": 279, "2025-05": 279,
+          "2025-09": 527, "2025-10": 527, "2025-11": 527, "2025-12": 527}
+    earned: {"2025-01": 1100, "2025-02": 1100, "2025-03": 1100, "2025-04": 1100, "2025-05": 1100,
+             "2025-06": 6000, "2025-07": 6000, "2025-08": 6000}
+    other: {"2025-01": 279, "2025-02": 279, "2025-03": 279, "2025-04": 279, "2025-05": 279,
+            "2025-09": 527, "2025-10": 527, "2025-11": 527, "2025-12": 527}
+    expected:
+      aid_months: 9
+      limit: 20127
+      counted_so_far: 23500
+      projection: 23500
+      headroom: -2999
+      excess: 3373
+      recovered: ["2025-12", "2025-11"]
+      recovered_aid: 1054.00
+      surcharge: 79.05
+      recovery_total: 1133.05
+      give_up: [["2025-05", return], ["2025-04", return]]
+      give_up_aid: 558.00
+      limit_after: 24601
+
+  # Kela's second example (palautus page, "Leevi"): the same aid, 23 000 earned.
+  - id: kela-leevi
+    derivation: >-
+      limit 20127; excess 23000 - 20127 = 2873; ceil(2873 / 2237) = 2 recovered (1054,00 + 79,05);
+      give up ceil((2873 - 374) / 2237) = 2 months, limit 24601 (Kela: Leevi returns two months of
+      grant only and his limit rises enough). Kela's text names January and February; D11's tie-break
+      among equal paid months (the latest first) gives May and April, the same 558,00 and limit
+    year: 2025
+    month: "2026-02"
+    aid: {"2025-01": 279, "2025-02": 279, "2025-03": 279, "2025-04": 279, "2025-05": 279,
+          "2025-09": 527, "2025-10": 527, "2025-11": 527, "2025-12": 527}
+    earned: {"2025-01": 1000, "2025-02": 1000, "2025-03": 1000, "2025-04": 1000, "2025-05": 1000,
+             "2025-06": 6000, "2025-07": 6000, "2025-08": 6000}
+    expected:
+      aid_months: 9
+      limit: 20127
+      counted_so_far: 23000
+      projection: 23000
+      headroom: -2499
+      excess: 2873
+      recovered: ["2025-12", "2025-11"]
+      recovered_aid: 1054.00
+      surcharge: 79.05
+      recovery_total: 1133.05
+      give_up: [["2025-05", return], ["2025-04", return]]
+      give_up_aid: 558.00
+      limit_after: 24601
+
+  # Iida's seeded file (her confirmed incomes) with D13's aid, at the demo clock.
+  - id: iida
+    derivation: >-
+      earned January-August 1520 + 1600 + 1680 + 1600 + 4 x 3000 = 18400; the Kela rows
+      (575,38 in January-April and September) less the aid count none; September has no earned
+      income: none counted; October (the clock's month) to December estimated at August's
+      3000: 27400. 8 aid months: 8 x 1118 + 4 x 3355 = 22364; headroom 22364 + 374 - 18400 =
+      4338; excess 5036; ceil(5036 / 2237) = 3 recovered (December, November, October):
+      3 x 575,38 = 1726,14, 7,5 % = 129,4605 -> 129,46, total 1855,60; give up
+      ceil((5036 - 374) / 2237) = 3, all 575,38: the planned December and November (cancel),
+      then the latest paid, October (return); limit 5 x 1118 + 7 x 3355 = 29075
+    persona: iida
+    year: 2026
+    month: "2026-10"
+    aid: {"2026-01": 575.38, "2026-02": 575.38, "2026-03": 575.38, "2026-04": 575.38,
+          "2026-09": 575.38, "2026-10": 575.38, "2026-11": 575.38, "2026-12": 575.38}
+    expected:
+      aid_months: 8
+      limit: 22364
+      counted_so_far: 18400
+      estimate: 3000
+      estimated: ["2026-10", "2026-11", "2026-12"]
+      projection: 27400
+      headroom: 4338
+      excess: 5036
+      recovered: ["2026-12", "2026-11", "2026-10"]
+      recovered_aid: 1726.14
+      surcharge: 129.46
+      recovery_total: 1855.60
+      give_up: [["2026-12", cancel], ["2026-11", cancel], ["2026-10", return]]
+      give_up_aid: 1726.14
+      limit_after: 29075
+      counted: {"2026-01": 1520, "2026-03": 1680, "2026-09": 0, "2026-10": 3000}
+      planned: ["2026-11", "2026-12"]
+
+  - id: iida-preview-lower-autumn-pay
+    derivation: >-
+      expected 1500 a month for October-December: 18400 + 4500 = 22900; excess 536; 1 recovered
+      (December): 575,38 + 43,1535 -> 43,15 = 618,53; give up ceil((536 - 374) / 2237) = 1:
+      December (cancel), limit 22364 + 2237 = 24601
+    persona: iida
+    year: 2026
+    month: "2026-10"
+    aid: {"2026-01": 575.38, "2026-02": 575.38, "2026-03": 575.38, "2026-04": 575.38,
+          "2026-09": 575.38, "2026-10": 575.38, "2026-11": 575.38, "2026-12": 575.38}
+    override: {expected_earned: 1500}
+    expected:
+      aid_months: 8
+      limit: 22364
+      counted_so_far: 18400
+      estimate: 1500
+      estimated: ["2026-10", "2026-11", "2026-12"]
+      projection: 22900
+      headroom: 4338
+      excess: 536
+      recovered: ["2026-12"]
+      recovered_aid: 575.38
+      surcharge: 43.15
+      recovery_total: 618.53
+      give_up: [["2026-12", cancel]]
+      give_up_aid: 575.38
+      limit_after: 24601
+
+  - id: iida-preview-two-months-given-up
+    derivation: >-
+      December and November given up: 6 aid months, limit 6 x 1118 + 6 x 3355 = 26838; headroom
+      26838 + 374 - 18400 = 8812; excess 27400 - 26838 = 562; 1 recovered, the last remaining aid
+      month (October): 618,53; give up 1 more: October (return, the latest paid), limit 29075
+    persona: iida
+    year: 2026
+    month: "2026-10"
+    aid: {"2026-01": 575.38, "2026-02": 575.38, "2026-03": 575.38, "2026-04": 575.38,
+          "2026-09": 575.38, "2026-10": 575.38, "2026-11": 575.38, "2026-12": 575.38}
+    override: {given_up: ["2026-12", "2026-11"]}
+    expected:
+      aid_months: 6
+      limit: 26838
+      counted_so_far: 18400
+      estimate: 3000
+      estimated: ["2026-10", "2026-11", "2026-12"]
+      projection: 27400
+      headroom: 8812
+      excess: 562
+      recovered: ["2026-10"]
+      recovered_aid: 575.38
+      surcharge: 43.15
+      recovery_total: 618.53
+      give_up: [["2026-10", return]]
+      give_up_aid: 575.38
+      limit_after: 29075
+
+  # The recovery is capped at the aid months, and giving all of them up is the most to give up.
+  - id: recovery-capped-at-the-aid-months
+    derivation: >-
+      3 aid months (October-December, 100 each): limit 3 x 1118 + 9 x 3355 = 33549; excess
+      60000 - 33549 = 26451; ceil(26451 / 2237) = 12, capped at 3: 300,00 + 22,50 = 322,50;
+      give up ceil((26451 - 374) / 2237) = 12, capped at 3: limit 12 x 3355 = 40260
+    year: 2025
+    month: "2026-02"
+    aid: {"2025-10": 100, "2025-11": 100, "2025-12": 100}
+    earned: {"2025-01": 60000}
+    expected:
+      aid_months: 3
+      limit: 33549
+      counted_so_far: 60000
+      projection: 60000
+      headroom: -26077
+      excess: 26451
+      recovered: ["2025-12", "2025-11", "2025-10"]
+      recovered_aid: 300.00
+      surcharge: 22.50
+      recovery_total: 322.50
+      give_up: [["2025-12", return], ["2025-11", return], ["2025-10", return]]
+      give_up_aid: 300.00
+      limit_after: 40260
+
+  # Smallest months first: the larger planned months stay, the smallest paid one goes.
+  - id: the-smallest-month-first
+    derivation: >-
+      aid 250 in January-May, 600 in September-December (9 months): limit 20127; earned
+      3 x 6000 + 1000 in September = 19000 so far, October-December estimated at September's
+      1000: 22000; headroom 20127 + 374 - 19000 = 1501; excess 1873; recovered
+      ceil(1873 / 2237) = 1, December: 600 + 45 = 645,00; give up ceil((1873 - 374) / 2237) = 1
+      of the smallest (250, all paid; the planned 600s stay): the latest, May; limit
+      8 x 1118 + 4 x 3355 = 22364
+    year: 2026
+    month: "2026-10"
+    aid: {"2026-01": 250, "2026-02": 250, "2026-03": 250, "2026-04": 250, "2026-05": 250,
+          "2026-09": 600, "2026-10": 600, "2026-11": 600, "2026-12": 600}
+    earned: {"2026-06": 6000, "2026-07": 6000, "2026-08": 6000, "2026-09": 1000}
+    expected:
+      aid_months: 9
+      limit: 20127
+      counted_so_far: 19000
+      estimate: 1000
+      estimated: ["2026-10", "2026-11", "2026-12"]
+      projection: 22000
+      headroom: 1501
+      excess: 1873
+      recovered: ["2026-12"]
+      recovered_aid: 600.00
+      surcharge: 45.00
+      recovery_total: 645.00
+      give_up: [["2026-05", return]]
+      give_up_aid: 250.00
+      limit_after: 22364
+      counted: {"2026-05": 0, "2026-09": 1000, "2026-10": 1000, "2026-12": 1000}
+      planned: ["2026-11", "2026-12"]
+
+  - id: within-the-limit
+    derivation: >-
+      12 aid months of 300: limit 13416; earned 1000 in January-September, October to December
+      estimated at September's 1000: 12000; headroom 13416 + 374 - 9000 = 4790; no excess
+    year: 2026
+    month: "2026-10"
+    aid: {"2026-01": 300, "2026-02": 300, "2026-03": 300, "2026-04": 300, "2026-05": 300,
+          "2026-06": 300, "2026-07": 300, "2026-08": 300, "2026-09": 300, "2026-10": 300,
+          "2026-11": 300, "2026-12": 300}
+    earned: {"2026-01": 1000, "2026-02": 1000, "2026-03": 1000, "2026-04": 1000, "2026-05": 1000,
+             "2026-06": 1000, "2026-07": 1000, "2026-08": 1000, "2026-09": 1000}
+    expected:
+      aid_months: 12
+      limit: 13416
+      counted_so_far: 9000
+      estimate: 1000
+      estimated: ["2026-10", "2026-11", "2026-12"]
+      projection: 12000
+      headroom: 4790
+      excess: 0
+      recovered: []
+      recovered_aid: 0
+      surcharge: 0
+      recovery_total: 0
+      give_up: []
+      give_up_aid: 0
+      limit_after: 13416
+
+  - id: the-aid-does-not-reduce-wages
+    derivation: >-
+      January: earned 1000 + (other 600 - aid 500) = 1100; February: earned 1000 + (other 100 -
+      aid 500, not below zero) = 1000; 2 aid months: limit 2 x 1118 + 10 x 3355 = 35786
+    year: 2025
+    month: "2026-02"
+    aid: {"2025-01": 500, "2025-02": 500}
+    earned: {"2025-01": 1000, "2025-02": 1000}
+    other: {"2025-01": 600, "2025-02": 100}
+    expected:
+      aid_months: 2
+      limit: 35786
+      counted_so_far: 2100
+      projection: 2100
+      headroom: 34060
+      excess: 0
+      recovered: []
+      recovered_aid: 0
+      surcharge: 0
+      recovery_total: 0
+      give_up: []
+      give_up_aid: 0
+      limit_after: 35786
+      counted: {"2025-01": 1100, "2025-02": 1000, "2025-03": 0}
+
+  - id: no-earned-income-recorded-estimates-none
+    derivation: >-
+      4 aid months (September-December): limit 4 x 1118 + 8 x 3355 = 31312; nothing earned and
+      no month to estimate from: 0; headroom 31686
+    year: 2026
+    month: "2026-10"
+    aid: {"2026-09": 300, "2026-10": 300, "2026-11": 300, "2026-12": 300}
+    expected:
+      aid_months: 4
+      limit: 31312
+      counted_so_far: 0
+      estimate: 0
+      estimated: ["2026-10", "2026-11", "2026-12"]
+      projection: 0
+      headroom: 31686
+      excess: 0
+      recovered: []
+      recovered_aid: 0
+      surcharge: 0
+      recovery_total: 0
+      give_up: []
+      give_up_aid: 0
+      limit_after: 31312
+
+  - id: next-year-assumed-unchanged
+    derivation: >-
+      2027 is after the parameters' period: the 2025-2026 values carried forward (estimated);
+      every month planned and estimated, at the latest confirmed earned income (August 2026,
+      2000): 24000; limit 13416; excess 10584; ceil(10584 / 2237) = 5 recovered:
+      5 x 300 = 1500,00 + 112,50 = 1612,50; give up ceil((10584 - 374) / 2237) = 5 planned,
+      the latest first; limit 7 x 1118 + 5 x 3355 = 24601
+    year: 2027
+    month: "2026-10"
+    aid: {"2027-01": 300, "2027-02": 300, "2027-03": 300, "2027-04": 300, "2027-05": 300,
+          "2027-06": 300, "2027-07": 300, "2027-08": 300, "2027-09": 300, "2027-10": 300,
+          "2027-11": 300, "2027-12": 300}
+    earned: {"2026-08": 2000}
+    expected:
+      aid_months: 12
+      limit: 13416
+      counted_so_far: 0
+      estimate: 2000
+      estimated: ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07",
+                  "2027-08", "2027-09", "2027-10", "2027-11", "2027-12"]
+      projection: 24000
+      headroom: 13790
+      excess: 10584
+      recovered: ["2027-12", "2027-11", "2027-10", "2027-09", "2027-08"]
+      recovered_aid: 1500.00
+      surcharge: 112.50
+      recovery_total: 1612.50
+      give_up: [["2027-12", cancel], ["2027-11", cancel], ["2027-10", cancel],
+                ["2027-09", cancel], ["2027-08", cancel]]
+      give_up_aid: 1500.00
+      limit_after: 24601
+      assumed_unchanged: true
+      planned: ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07",
+                "2027-08", "2027-09", "2027-10", "2027-11", "2027-12"]
+
+  # Refusals: a reason, not an exception.
+  - id: no-aid-month
+    derivation: "no month of the year has aid: nothing to compute a limit for"
+    year: 2026
+    month: "2026-10"
+    earned: {"2026-01": 1000}
+    expected: {refused: no_aid_months}
+
+  - id: before-the-parameters-period
+    derivation: "2024 is before the parameters' first period (2025-01-01): none to compute with"
+    year: 2024
+    month: "2025-02"
+    aid: {"2024-09": 300}
+    expected: {refused: missing_parameter}

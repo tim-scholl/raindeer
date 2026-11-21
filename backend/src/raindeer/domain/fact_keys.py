@@ -117,6 +117,9 @@ _SPECS = [
     _spec("benefits.receives_yleistuki", _B),
     _spec("benefits.receives_housing_allowance", _B),
     _spec("benefits.receives_toimeentulotuki", _B),
+    # The study grant and housing supplement of one month together, as the student enters them
+    # (ADR-0034, phase 12 D9); a month with an amount above zero is an aid month.
+    _spec("benefits.study_aid_monthly", _M, Unit.EUR_PER_MONTH, periodic=True),
     # Recent large expenses (one-off)
     _spec("expenses.large_recent_amount", _M, Unit.EUR),
     _spec("expenses.large_recent_kind", _C, codes={"health_care", "dental", "housing", "other"}),

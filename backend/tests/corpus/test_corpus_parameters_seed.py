@@ -76,7 +76,7 @@ async def test_d12_seeds_from_the_fixtures_and_a_second_run_writes_nothing(
     events_before = await count_rows(session_factory, "corpus_events")
     seed = load_seed()
     rows = len(seed.parameters)
-    assert rows == 42
+    assert rows == 46
 
     first = await seed_parameters(session_factory, seed, actor=ACTOR, clock=FixedClock())
 

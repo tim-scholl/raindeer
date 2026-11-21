@@ -103,7 +103,7 @@ e2e needs it, the run itself doesn't). After the run: `just demo`, then `just e2
 off the texts, the legal values and the logged decisions.
 
 ## 12.1 The study aid engine and its parameters
-Status: not started
+Status: done (2026-11-21)
 Model: opus high
 Review: own
 Owns: backend/src/raindeer/engines/rules/study_aid.py, backend/src/raindeer/domain/fact_keys.py
@@ -130,21 +130,27 @@ Checks: `uv run pytest tests/engines/rules/test_study_aid.py tests/corpus/test_c
   exception.
 
 Done when:
-- [ ] The twelve limits of the 2025–2026 table come out of the two parameters (table-driven)
-- [ ] The recovery edges of the phase criteria, and a cap at the number of aid months
-- [ ] Kela's worked example: aid 279 EUR in January–May and September–December 2025 and housing
+- [x] The twelve limits of the 2025–2026 table come out of the two parameters (table-driven): `test_study_aid.py`, 12 parametrised cases and one against the snapshot's table
+- [x] The recovery edges of the phase criteria, and a cap at the number of aid months: 8 edge cases and one against the snapshot; the cap at 3 aid months
+- [x] Kela's worked example: aid 279 EUR in January–May and September–December 2025 and housing
   supplement 248 EUR in September–December, income 23 500 EUR, the clock in February 2026 → limit
   20 127, excess 3 373, two months recovered (December, November) = 1 054,00 + 7,5 % = 1 133,05;
-  giving up two months costs 558,00 and lifts the limit to 24 601
-- [ ] Kela's second example: the same aid, income 23 000 → two months to give up, the limit
-  24 601 ("Leevi", palautus page)
-- [ ] Iida's case (the inputs of D13, her confirmed incomes, the clock 2026-10-05): counted so far
+  giving up two months costs 558,00 and lifts the limit to 24 601 (case `kela-aleksi`; reviewer recomputed)
+- [x] Kela's second example: the same aid, income 23 000 → two months to give up, the limit
+  24 601 ("Leevi", palautus page) (case `kela-leevi`; Kela names January and February, D11's tie-break gives May and April, same amount)
+- [x] Iida's case (the inputs of D13, her confirmed incomes, the clock 2026-10-05): counted so far
   18 400,00, estimated October–December 3 × 3 000,00, total 27 400,00, limit 22 364, headroom
   4 338,00, excess 5 036,00, three months recovered = 1 726,14 + 129,46 = 1 855,60, give up
   December and November (cancel) and October (return), limit after 29 075. The reviewer
-  recomputes these by hand
-- [ ] Every trace step cites one of the two snapshots; every parameter quote passes
-  `test_every_external_quote_is_in_its_snapshot`
+  recomputes these by hand (case `iida`; the reviewer recomputed every figure)
+- [x] Every trace step cites one of the two snapshots; every parameter quote passes
+  `test_every_external_quote_is_in_its_snapshot` (passes; quotes verbatim, `grep -F`)
+
+Notes:
+- Checks: the task's pytest set 695 passed (700 with the onboarding catalog), Ruff and mypy clean; own review: nothing blocking, every figure recomputed by hand. `openapi.json` regenerated (`AnswerOnboarding.answers` maxItems 16 → 17, `len(FACT_KEYS)`); `schema.d.ts` unchanged.
+- Outside Owns: `tests/commands/test_commands_onboarding_catalog.py` (`NOT_ASKED` gains the key, D9), `tests/corpus/test_corpus_parameters_seed.py` (42 → 46, DB test, not run), `tests/domain/test_domain_fact_keys.py`, `backend/openapi.json`.
+- The engine has its own result types (`Trace` needs a `BenefitCode`, R1) and `VERSION` 2026-11-21; `RULES_VERSION` unchanged. A preview giving up a month without aid raises `StudyAidOverrideError` (12.2: 422).
+- Known limits for the owner: the aid entered (grant plus housing supplement) all comes off `income.other_monthly` though Kela deducts only the opintoraha (tulot page); an `expected_earned` override is ignored when no month is estimated (12.2's preview should reject it). Decisions in the log.
 
 ## 12.2 The command, the views, the finding and the deadline
 Status: not started
@@ -267,6 +273,11 @@ Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole p
 
 (filled during the run: date, task, question, options, choice, reason, reversible, owner to
 confirm)
+
+- 2026-11-21, 12.1 — D10's "earned plus other less aid, not below zero": earned + max(0, other − aid) / (earned + other − aid) ≥ 0 — **the first**: the aid comes off only the Kela rows that include it (ADR-0034 §3), never wages; only it gives the criterion's 27 400,00 (the other 25 673,86). Reversible: yes. Owner to confirm: yes.
+- 2026-11-21, 12.1 — Equal months to give up: earliest / latest first — **latest first** among planned, then among paid (D11's "latest paid"). Kela's Leevi returns January and February; the engine gives May and April, same 558,00 and limit. Reversible: yes. Owner to confirm: yes.
+- 2026-11-21, 12.1 — Parameters for a year after 2026 (valid to 2027-01-01): none / carried forward — **carried forward, marked estimated** in the trace. Reversible: yes. Owner to confirm: yes.
+- 2026-11-21, 12.1 — The estimate for current and later months: the latest confirmed earned income up to the clock's month, 0 if none; giving up a month doesn't change counted income; if every aid month isn't enough, all are given up. Reversible: yes. Owner to confirm: no.
 
 ## Run summary
 
