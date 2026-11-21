@@ -35,8 +35,9 @@ Done when:
 - [x] Bad input is refused: wrong number of throws, an empty or non-text name, hits that aren't
   a list of booleans, a non-object or oversized body (400 each), a body that isn't JSON (415);
   a path outside `static/` gives 404 (smoke run with curl after the review)
-- [x] The board looks like the FAQ deck at 1920×1080 and the scorekeeper fits a 390 px phone
-  (headless Chrome screenshots, checked by eye)
+- [x] The board looks like the FAQ deck and fits one screen on the stand's 14" or 16" laptop
+  (1512×982, 1512×860 windowed, 1728×1117; also 1920×1080), and the scorekeeper fits a 390 px
+  phone (headless Chrome screenshots, checked by eye)
 - [x] Names reach the page as text only (`textContent`), and the CSV export prefixes a name
   starting with `=`, `+`, `-` or `@` so a spreadsheet doesn't read it as a formula
 - [x] Ruff, the Ruff format check and `mypy --strict` pass on `leaderboard/` with the backend's

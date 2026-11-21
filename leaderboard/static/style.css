@@ -43,14 +43,15 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- Big-screen board ---------- */
 .board {
-  font-size: clamp(14px, 1.35vw, 28px);
-  padding: 3.5vh 5vw; min-height: 100vh;
+  /* Sized for a 14" or 16" laptop: scales with the width, but stays on one screen in height. */
+  font-size: clamp(14px, min(1.55vw, 2.35vh), 30px);
+  padding: 3vh 2.5vw; min-height: 100vh;
   display: flex; flex-direction: column; gap: 3vh;
 }
 .board header { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; }
 .board header .wordmark { font-size: 2em; }
-.board h1 { font-size: 3.4em; font-weight: 600; letter-spacing: -0.02em; margin: 0.2em 0 0; }
-.board .rules { text-align: right; max-width: 26em; line-height: 1.5; }
+.board h1 { font-size: 3.2em; font-weight: 600; letter-spacing: -0.02em; margin: 0.15em 0 0; white-space: nowrap; }
+.board .rules { text-align: right; max-width: 22em; line-height: 1.5; margin: 0; }
 
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5vw; }
 .podium .card { display: flex; flex-direction: column; gap: 0.6em; min-height: 9em; }
