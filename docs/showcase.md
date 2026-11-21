@@ -183,7 +183,9 @@ housing supplement in 2026, 575.38 euros a month in January to April and Septemb
 (task 12.5, phase 12; Kela's rules of the annual income limit, ADR-0034). The demo clock is
 5 October, so October is the current month and November and December are planned. Every figure is
 worked out by the rules engine from Kela's published limits; no model writes any of it, and no
-agent answer is needed.
+agent answer is needed. Once on a dev database seeded before phase 12, run
+`just corpus-sync --parameters` before `just demo`: it adds Kela's four `study_aid.*` limits, and
+without them none of the screens below shows the study grant.
 
 | Screen | What to show |
 | --- | --- |

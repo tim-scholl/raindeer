@@ -83,7 +83,7 @@ test("Iida's study grant: the Now card, the Benefits card and its preview", asyn
     await expect(card.getByRole("button", { name: "Dismiss" })).toBeVisible();
     await expect(
       card.getByRole("link", { name: "See the study grant on Benefits" }),
-    ).toHaveAttribute("href", "/benefits#study-aid");
+    ).toHaveAttribute("href", "/benefits?year=2026#study-aid");
     await checkScreen(page, "Now with the income limit finding");
   });
 
