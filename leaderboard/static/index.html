@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rAIndeer Paper Toss</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="board">
+    <header>
+      <div>
+        <div class="wordmark">r<b>AI</b>ndeer</div>
+        <p class="eyebrow" style="margin-top:1.2em" id="eyebrow">Paper toss · Leaderboard</p>
+        <h1>Who has the best aim?</h1>
+      </div>
+      <div class="side">
+        <div class="seg" id="switch" role="group" aria-label="Which board to show"></div>
+        <p class="rules muted" id="rules"></p>
+      </div>
+    </header>
+
+    <section class="podium" id="podium" aria-label="Top three"></section>
+    <section class="rows" id="rows" aria-label="Places 4 to 13"></section>
+
+    <footer>
+      <p class="tagline">Know what you’re entitled to.</p>
+      <p class="muted" id="latest" aria-live="polite"></p>
+    </footer>
+  </main>
+
+  <script>
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const $ = (id) => document.getElementById(id);
+    const dots = (hits) => {
+      const d = el("span", "dots");
+      d.setAttribute("aria-label", `${hits.filter(Boolean).length} of ${hits.length} hits`);
+      hits.forEach((h) => d.append(el("span", h ? "dot hit" : "dot")));
+      return d;
+    };
+    const pts = (n) => `${n} pt${n === 1 ? "" : "s"}`;
+
+    // The board on screen: ?throws=3 or ?throws=5 in the address, switched with the buttons or the 3 and 5 keys.
+    let boards = [3, 5];
+    let throws = Number(new URLSearchParams(location.search).get("throws")) || 5;
+    let lastJson = "";
+    let lastMaxId = null;
+
+    function show(n) {
+      if (!boards.includes(n)) return;
+      throws = n;
+      history.replaceState(null, "", `?throws=${n}`);
+      lastJson = "";
+      lastMaxId = null; // no "just now" glow for rows that were already there
+      const max = (n * (n + 1)) / 2;
+      $("eyebrow").textContent = `Paper toss · ${n}-throw leaderboard`;
+      $("rules").textContent =
+        `${n} throws, each one a step further back. ` +
+        `A hit from step k scores k points, ${max} at most. Ties go to the furthest hit.`;
+      $("switch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
+      refresh();
+    }
+
+    async function refresh() {
+      const n = throws;
+      let players;
+      try {
+        players = await (await fetch(`/api/scores?throws=${n}`, { cache: "no-store" })).json();
+      } catch {
+        return; // server restarting: keep the last board on screen
+      }
+      if (n !== throws) return; // switched boards while this was loading
+      const json = JSON.stringify(players);
+      if (json === lastJson) return;
+      lastJson = json;
+
+      const maxId = players.reduce((m, p) => Math.max(m, p.id), 0);
+      const freshId = lastMaxId !== null && maxId > lastMaxId ? maxId : null;
+      lastMaxId = maxId;
+
+      const podium = $("podium");
+      const rows = $("rows");
+      podium.replaceChildren();
+      rows.replaceChildren();
+
+      if (players.length === 0) {
+        const empty = el("div", "card empty muted", "No throws yet. Be the first on the board!");
+        empty.style.gridColumn = "1 / -1";
+        podium.append(empty);
+      }
+
+      players.slice(0, 3).forEach((p) => {
+        const card = el("article", p.rank === 1 ? "card lead" : "card");
+        if (p.id === freshId) card.classList.add("fresh");
+        const score = el("div", "score");
+        score.append(el("strong", "", pts(p.score)), dots(p.hits));
+        card.append(el("div", "place", `#${p.rank}`), el("div", "name", p.name), score);
+        podium.append(card);
+      });
+
+      players.slice(3, 13).forEach((p) => {
+        const row = el("div", "card row");
+        if (p.id === freshId) row.classList.add("fresh");
+        row.append(el("span", "place", `#${p.rank}`), el("span", "name", p.name), dots(p.hits), el("span", "pts", p.score));
+        rows.append(row);
+      });
+
+      const fresh = players.find((p) => p.id === freshId);
+      const latest = $("latest");
+      if (fresh) latest.textContent = `Just now: ${fresh.name}, ${pts(fresh.score)}, place #${fresh.rank} of ${players.length}`;
+      else if (players.length) latest.textContent = `${players.length} player${players.length === 1 ? "" : "s"} so far`;
+      else latest.textContent = "";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) show(Number(e.key)); // Cmd+3 still switches browser tabs
+    });
+
+    (async () => {
+      try {
+        boards = (await (await fetch("/api/config")).json()).boards;
+      } catch {}
+      boards.forEach((n) => {
+        const b = el("button", "", `${n} throws`);
+        b.type = "button";
+        b.dataset.n = n;
+        b.onclick = () => show(n);
+        $("switch").append(b);
+      });
+      show(boards.includes(throws) ? throws : boards[boards.length - 1]);
+      setInterval(refresh, 2000);
+    })();
+  </script>
+</body>
+</html>
