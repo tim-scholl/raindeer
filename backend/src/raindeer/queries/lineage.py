@@ -307,6 +307,11 @@ def _confirmed_by(step: ProvenanceStep) -> ProvenanceEvent | None:
     return step.origin if step.origin.command in _CONFIRMING else None
 
 
+def _same_value(left: object, right: object) -> bool:
+    # `True == 1` in Python; a flag must not link to a count.
+    return type(left) is type(right) and left == right
+
+
 class _Graph:
     def __init__(self, ctx: ViewContext, item: BenefitItem) -> None:
         self.ctx = ctx
@@ -560,7 +565,7 @@ class _Graph:
         for position, step in enumerate(trace.steps, start=1):
             step_id = self._add(
                 StepNode(
-                    id=f"step:{step.code}",
+                    id=f"step:{position}:{step.code}",
                     kind=LineageNodeKind.STEP,
                     code=step.code,
                     position=position,
@@ -591,7 +596,7 @@ class _Graph:
                 continue
             # No case-file object: the value is an earlier step's result, the nearest with it.
             for before, before_id in zip(reversed(earlier), reversed(earlier_ids), strict=True):
-                if before.result.value == item_input.value.value:
+                if _same_value(before.result.value, item_input.value.value):
                     self._edge(
                         before_id, step_id, LineageRelation.INPUT_OF, input_name=item_input.name
                     )

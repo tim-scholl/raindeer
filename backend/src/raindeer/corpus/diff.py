@@ -14,9 +14,10 @@ from enum import StrEnum
 
 from raindeer.domain.base import DomainModel
 
-# A word with the whitespace after it (leading whitespace stays with the first word), so runs
-# join back to the text and a changed word doesn't match on a space.
-_WORD = re.compile(r"\s*\S+\s*|\s+")
+# A word and the whitespace after it. Words are compared without their whitespace, so the last
+# word of a text matches the same word followed by more text; the whitespace is kept so runs join
+# back to both wordings exactly.
+_WORD = re.compile(r"(\S+)(\s*)")
 
 
 class DiffKind(StrEnum):
@@ -91,16 +92,39 @@ def _subsection(number: int, old: str | None, new: str | None) -> SubsectionDiff
 
 def _runs(old: str, new: str) -> list[DiffRun]:
     """Runs turning `old` into `new`; a replaced stretch is its deletion, then its insertion."""
-    old_words, new_words = _WORD.findall(old), _WORD.findall(new)
+    old_lead, old_words = _split(old)
+    new_lead, new_words = _split(new)
     runs: list[DiffRun] = []
-    matcher = SequenceMatcher(None, old_words, new_words, autojunk=False)
+    _same_or_replaced(runs, old_lead, new_lead)
+    matcher = SequenceMatcher(
+        None, [word for word, _ in old_words], [word for word, _ in new_words], autojunk=False
+    )
     for tag, old_start, old_end, new_start, new_end in matcher.get_opcodes():
         if tag == "equal":
-            _add(runs, DiffKind.EQUAL, "".join(old_words[old_start:old_end]))
+            for (word, old_space), (_, new_space) in zip(
+                old_words[old_start:old_end], new_words[new_start:new_end], strict=True
+            ):
+                _add(runs, DiffKind.EQUAL, word)
+                _same_or_replaced(runs, old_space, new_space)
             continue
-        _add(runs, DiffKind.DELETE, "".join(old_words[old_start:old_end]))
-        _add(runs, DiffKind.INSERT, "".join(new_words[new_start:new_end]))
+        _add(runs, DiffKind.DELETE, "".join(w + s for w, s in old_words[old_start:old_end]))
+        _add(runs, DiffKind.INSERT, "".join(w + s for w, s in new_words[new_start:new_end]))
     return runs
+
+
+def _split(text: str) -> tuple[str, list[tuple[str, str]]]:
+    """The leading whitespace and the (word, whitespace after it) pairs of `text`."""
+    body = text.lstrip()
+    return text[: len(text) - len(body)], _WORD.findall(body)
+
+
+def _same_or_replaced(runs: list[DiffRun], old: str, new: str) -> None:
+    """Whitespace both wordings share is equal; otherwise each wording's own is shown."""
+    if old == new:
+        _add(runs, DiffKind.EQUAL, old)
+        return
+    _add(runs, DiffKind.DELETE, old)
+    _add(runs, DiffKind.INSERT, new)
 
 
 def _add(runs: list[DiffRun], kind: DiffKind, text: str) -> None:

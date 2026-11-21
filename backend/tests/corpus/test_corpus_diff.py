@@ -58,6 +58,16 @@ def test_the_runs_rebuild_both_wordings() -> None:
     assert "".join(r.text for r in subsection.runs if r.kind is not DELETE) == new
 
 
+def test_text_appended_to_the_end_of_a_subsection_is_the_only_insert() -> None:
+    # The last word has no space after it in the older wording; it still matches.
+    (subsection,) = diff_wordings(None, ("TEST a b",), None, ("TEST a b c",)).subsections
+
+    assert subsection.change is SubsectionChange.CHANGED
+    assert subsection.runs == [run(EQUAL, "TEST a b"), run(INSERT, " c")]
+    assert "".join(r.text for r in subsection.runs if r.kind is not DELETE) == "TEST a b c"
+    assert "".join(r.text for r in subsection.runs if r.kind is not INSERT) == "TEST a b"
+
+
 def test_an_added_subsection_is_all_insert() -> None:
     result = diff_wordings(None, ("TEST yksi.",), None, ("TEST yksi.", "TEST kaksi."))
 

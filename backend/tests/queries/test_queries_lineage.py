@@ -2,6 +2,7 @@
 (documents read and reviewed by the real commands, benefits recomputed) and rows seeded with a
 stored assessment whose facts the real commands made. TEST values."""
 
+import copy
 from collections.abc import Callable
 from datetime import date
 from typing import Any
@@ -414,6 +415,40 @@ async def test_a_trace_that_cant_be_read_answers_like_one_that_isnt_there(
     lineage = await _lineage(client, benefit.id)
 
     assert lineage["reason"] == "no_trace" and [n["kind"] for n in lineage["nodes"]] == ["amount"]
+
+
+async def test_steps_sharing_a_code_get_their_own_nodes_and_a_flag_does_not_feed_a_count(
+    services: CommandServices, sign_in: Callable[[UUID], None], client: httpx.AsyncClient
+) -> None:
+    user_id = await register(services)
+    sign_in(user_id)
+    seed = Seeder(services, user_id)
+    stored = stored_trace(HA, "TEST-same-code", ObjectRef(type=ObjectType.DECISION, id=new_id()))
+    assessment = stored["assessment"]
+    assert isinstance(assessment, dict) and isinstance(assessment["trace"], dict)
+    first = copy.deepcopy(assessment["trace"]["steps"][0])
+    assert isinstance(first, dict)
+    earlier = first | {"inputs": [], "result": {"type": "integer", "value": 1}}
+    later = first | {
+        "inputs": [
+            {
+                "name": "flag",
+                "value": {"type": "boolean", "value": True},
+                "provenance": "calculated",
+                "sources": [],
+            }
+        ],
+        "result": {"type": "integer", "value": 2},
+    }
+    assessment["trace"]["steps"] = [earlier, later]
+    benefit = await seed.benefit(benefit_code=HA, trace=stored)
+
+    lineage = await _lineage(client, benefit.id)
+
+    steps = _kinds(lineage, "step")
+    assert [s["code"] for s in steps] == [earlier["code"]] * 2
+    assert len({s["id"] for s in steps}) == 2
+    assert not [e for e in lineage["edges"] if e["input_name"] == "flag"]
 
 
 async def test_a_trace_the_rules_refused_answers_with_the_rules_reason(

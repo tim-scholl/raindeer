@@ -55,7 +55,7 @@ EMPTY = {
     },
     "/v1/benefits": {"benefits": []},
     "/v1/timeline": {"today": TODAY.isoformat(), "entries": [], "events": []},
-    "/v1/documents": {"documents": []},
+    "/v1/documents": {"documents": [], "attention_dismissed_ids": []},
     "/v1/scenarios": {"scenarios": []},
     "/v1/drafts": {"drafts": []},
     "/v1/file": {"facts": []},
@@ -257,6 +257,10 @@ def test_every_view_route_has_a_typed_response_model(app: FastAPI) -> None:
         "/v1/chat/threads/{thread_id}",
         # Public corpus data, not a case-file view, but typed the same way (task 5.10).
         "/v1/corpus/section-versions/{section_version_id}",
+        # The word diff and the versions of a section (task 13.2), the amount's lineage (13.3).
+        "/v1/corpus/section-versions/{section_version_id}/diff",
+        "/v1/corpus/section-versions/{section_version_id}/versions",
+        "/v1/benefits/{benefit_id}/lineage",
     }
     for path, operation in _view_operations(schema):
         body = operation["responses"]["200"]["content"]["application/json"]["schema"]
