@@ -19,23 +19,23 @@ with `origin/main` merged in as the run's first step (D2). Once phase 12's pull 
 the phase's diff to `main` is phase 13's alone.
 
 Phase done when:
-- [ ] On Eero's seeded file (late-stage Aleksi) at the demo clock, the housing allowance's lineage
+- [x] On Eero's seeded file (late-stage Aleksi) at the demo clock, the housing allowance's lineage
   links the decision's document, the confirmed facts with their confirming event, 938/2014's
   section versions and parameters, the rule steps, the amount, the decision's amount and the
-  open `calculation_differs` finding (`test_phase13_flow.py`)
-- [ ] On Jari's seeded file (`anna.testi`), a cited 1412/1997 section lists its versions, its diff
+  open `calculation_differs` finding (`test_phase13_flow.py`; passed in the final backend run)
+- [x] On Jari's seeded file (`anna.testi`), a cited 1412/1997 section lists its versions, its diff
   against the previous version is non-empty, and §7a shows the wording that applies from
   2026-12-01 (`test_phase13_flow.py`)
-- [ ] A failed document dismissed from Now leaves Now and stays on Documents with Retry; a retry
+- [x] A failed document dismissed from Now leaves Now and stays on Documents with Retry; a retry
   brings it back if it fails again (backend tests and Vitest)
-- [ ] The Timeline's calendar file holds exactly the tracked deadlines, the active obligations'
+- [x] The Timeline's calendar file holds exactly the tracked deadlines, the active obligations'
   next due dates and the submitted drafts' reply dates as all-day events (Vitest)
-- [ ] The lineage page, the section sheet's diff, the calendar button and the dismiss button render
+- [x] The lineage page, the section sheet's diff, the calendar button and the dismiss button render
   in fi, sv and en with no serious axe violation at 1280 and 360 px in both themes (Vitest;
-  `quick-wins.spec.ts` written, run by the owner after the run)
-- [ ] No recorded request changed: `git diff --stat 0daa711 -- evals/fixtures/llm` is empty, and
+  `quick-wins.spec.ts` written and listed, run by the owner after the run; jsdom checks no contrast)
+- [x] No recorded request changed: `git diff --stat 0daa711 -- evals/fixtures/llm` is empty, and
   the replayed agent, What if and intake tests pass unchanged (the final full `just lint test`)
-- [ ] `just lint test` green on the final branch; the reviewer's phase pass has no blocking finding
+- [x] `just lint test` green on the final branch; the reviewer's phase pass has no blocking finding (full run green at `50c71df`; after it only frontend files and one docs line changed, and `just lint` and Vitest are green at `6f3c1bd`; the phase pass's one blocking finding fixed in `64c3001` and its fix reviewed)
 
 ## Rules for the run
 
@@ -334,6 +334,15 @@ Checkpoint B (phase end): the full `just lint test`; the reviewer on the whole p
 the run's merge commit to `HEAD`) against the phase criteria and `AGENTS.md`; the run summary;
 `STATUS.md`.
 
+Checkpoint B done (2026-11-21): `just lint test` green at `50c71df` (backend 9250 passed, 4
+skipped; Vitest 857); `evals/fixtures/llm` and `evals/personas` unchanged since `0daa711`. The
+phase review found one blocking item: the sheet's default "previous version" took an expired
+temporary wording that shares its first day with a permanent one (1412/1997 §9). Fixed in
+`64c3001` with the should-fix and nit items (a softened runbook line on calendar updates, the
+diff's screen reader labels in the UI language, no empty "From:" line), then the tests pinned
+each tier (`6f3c1bd`); the fix review found nothing blocking; `just lint` and Vitest green (865).
+Left: the calendar's DTEND (decision log); the e2e's expected calendar dates restate the filter.
+
 ## Decision log
 
 (filled during the run: date, task, question, options, choice, reason, reversible, owner to
@@ -351,7 +360,47 @@ confirm)
 - 2026-11-21, 13.3 — For a paid benefit (amount from the decision), how does the trace link to
   the amount? Choice: `estimate_of`, not `result_of`, and the decision `decided` it. Reason: the
   graph must not claim the trace built the decision's amount. Reversible: yes. Owner to confirm: no.
+- 2026-11-21, 13.4 — Which version is "the previous version" (D10) when wordings overlap? Options:
+  the latest earlier `valid_from` / the wording the shown one took over from. Choice: the
+  non-superseded wording ending on the shown one's first day, else one in force the day before,
+  else the latest earlier one; a permanent wording wins over a temporary one at each step; the
+  "newer wording" line prefers a permanent one on a tie. Reason: the phase review showed 1412/1997
+  §9 compared against a temporary wording that had expired two years earlier. Reversible: yes.
+  Owner to confirm: no.
+- 2026-11-21, 13.6 — The all-day event's `DTEND` is the day after the served date, computed in the
+  frontend; R6 says the frontend computes no date. Options: keep `DTEND` / `DURATION:P1D` / leave
+  `DTEND` out (RFC 5545 makes a DATE start last one day). Choice: keep `DTEND`, as 13.6's entry
+  says. Reason: it is the file's exclusive end, never shown or stored, and the form calendar
+  clients read most widely; tested over month, year and leap day. Reversible: yes. Owner to
+  confirm: yes (whether R6 covers it).
+- 2026-11-21, 13.5 — The lineage's finding node opens its `FindingCard` in a sheet from
+  `GET /v1/now` (with a line when it is no longer open) rather than Now at a `#finding-` anchor,
+  since Now doesn't scroll to one and that is outside the task. Reversible: yes. Owner to
+  confirm: no.
 
 ## Run summary
 
-(filled at the end of the run)
+Run 2026-11-21, one session, Opus 5.5 orchestrating in fast mode; ready for review.
+
+- Base: `origin/main` merged first (`a102ab6`, D2; the `STATUS.md` conflict kept both sides).
+  Baseline green (backend 9178, Vitest 768).
+- 13.1 dismiss a failed document from Now, migration 0014 — `0a6fd2f`, Sonnet high; `just migrate`
+  run on the dev database (0013 -> 0014, D9).
+- 13.2 a section's versions and the word diff — `cf905e3`, Sonnet high.
+- 13.3 a benefit amount's lineage — `92b758f`, Sonnet high.
+- Checkpoint A — fixes `34c080b` (two view tests, the diff's whitespace, step ids), notes `d829151`.
+- 13.4 the section sheet's versions and diff — `77d5a85`, Sonnet high; fixes `64c3001`, `6f3c1bd`.
+- 13.5 the lineage graph — `c0a3ac6`, Opus high.
+- 13.6 the calendar file — `34858e1`, Sonnet high.
+- 13.7 the flow test, `quick-wins.spec.ts`, the runbook — `50c71df`, Sonnet high.
+- Checkpoint B — full suite green at `50c71df` (backend 9250, Vitest 857); after the phase review's
+  fixes `just lint` and Vitest green at `6f3c1bd` (865); no backend file changed after `50c71df`.
+- Decisions: six in the log; the owner confirms one: the calendar's `DTEND` under R6.
+- Owner review: the new texts in fi, sv and en in the Notes of 13.1 and 13.4 to 13.6 (R4); no
+  legal value, parameter or deadline rule was added.
+- Owner actions: check `just migrate` reports nothing to do; run
+  `RAINDEER_E2E_REUSE_SERVER=1 just e2e quick-wins --project=default` against the running demo;
+  push and open the pull request.
+- Not verified: `quick-wins.spec.ts` not run (connector placement, sideways scroll and contrast
+  in a real browser, the calendar download); no calendar client import tried; the runbook's
+  Dismiss row not checked in the demo; tests written after the code in 13.3 and part of 13.5.
