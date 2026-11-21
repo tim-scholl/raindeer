@@ -305,6 +305,43 @@ describe("the study grant card on Benefits", () => {
   afterEach(() => {
     delete document.documentElement.dataset.theme;
     window.location.hash = "";
+    window.history.replaceState(null, "", "/");
+  });
+
+  const studyAidUrls = () =>
+    fetchMock.mock.calls
+      .map(([r]) => new URL(r.url))
+      .filter((url) => url.pathname === "/api/v1/study-aid")
+      .map((url) => url.search);
+
+  it("fetches the current year, or the year a link carries when it is an integer", async () => {
+    serve(atRisk);
+    const first = renderIn("en", <Benefits />);
+    await card("en");
+    expect(new Set(studyAidUrls())).toEqual(new Set([""]));
+    first.unmount();
+
+    fetchMock.mockClear();
+    window.history.replaceState(null, "", "/benefits?year=2025#study-aid");
+    // jsdom has no scrollIntoView, which the card calls for a link to it.
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    serve(atRisk);
+    const second = renderIn("en", <Benefits />);
+    await card("en");
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect(new Set(studyAidUrls())).toEqual(new Set(["?year=2025"]));
+    second.unmount();
+
+    for (const bad of ["abc", "2025.5", "20x5", ""]) {
+      fetchMock.mockClear();
+      window.history.replaceState(null, "", `/benefits?year=${bad}`);
+      serve(atRisk);
+      const again = renderIn("en", <Benefits />);
+      await card("en");
+      expect(new Set(studyAidUrls())).toEqual(new Set([""]));
+      again.unmount();
+    }
   });
 
   it("at risk: the limit as a bar and figures, what Kela would recover, the months to cancel and return by the return date", async () => {
@@ -487,6 +524,8 @@ describe("the study grant card on Benefits", () => {
         .getAllByRole("checkbox")
         .every((box) => !(box as HTMLInputElement).checked),
     ).toBe(true);
+    // The page starts with the editor open: nothing takes focus from the reader.
+    expect(region.contains(document.activeElement)).toBe(false);
   });
 
   it("is not shown to someone who isn't a student, or when the view fails", async () => {
@@ -571,6 +610,51 @@ describe("the study grant card on Benefits", () => {
           ([r]) => new URL(r.url).pathname === "/api/v1/study-aid",
         ).length,
       ).toBeGreaterThanOrEqual(2);
+    });
+
+    it("moves focus into the editor when it opens, back to the Edit button after Cancel and after saving, and Cancel sends nothing", async () => {
+      const { sent, region, user } = await open();
+      // Opened: the Edit button is gone and focus is on the editor's heading.
+      const heading = within(region).getByRole("heading", {
+        name: "Months with study grant in 2026",
+      });
+      expect(document.activeElement).toBe(heading);
+      expect(
+        within(region).queryByRole("button", {
+          name: "Edit the months with study grant",
+        }),
+      ).toBeNull();
+
+      await user.click(within(region).getByRole("button", { name: "Cancel" }));
+      const edit = within(region).getByRole("button", {
+        name: "Edit the months with study grant",
+      });
+      expect(edit.hasAttribute("aria-expanded")).toBe(false);
+      expect(document.activeElement).toBe(edit);
+      expect(within(region).queryByRole("form")).toBeNull();
+      expect(within(region).queryByText("The months are saved.")).toBeNull();
+      expect(sent.commands).toEqual([]);
+
+      // Opened again, changed and saved: the Edit button gets focus back.
+      await user.click(edit);
+      expect(document.activeElement).toBe(
+        within(region).getByRole("heading", {
+          name: "Months with study grant in 2026",
+        }),
+      );
+      await user.click(
+        within(region).getByRole("checkbox", { name: "September 2026" }),
+      );
+      await user.click(
+        within(region).getByRole("button", { name: "Save the months" }),
+      );
+      await within(region).findByText("The months are saved.");
+      expect(document.activeElement).toBe(
+        within(region).getByRole("button", {
+          name: "Edit the months with study grant",
+        }),
+      );
+      expect(sent.commands).toHaveLength(1);
     });
 
     it("puts one amount into every month", async () => {

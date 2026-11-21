@@ -59,12 +59,14 @@ EMPTY = {
     "/v1/scenarios": {"scenarios": []},
     "/v1/drafts": {"drafts": []},
     "/v1/file": {"facts": []},
-    # The year is the test clock's: not a student, so the card doesn't apply (ADR-0034).
+    # The year is the test clock's: not a student, so the card doesn't apply (ADR-0034). The
+    # return date is the rule's 30 April of the year after it, not the clock's day.
     "/v1/study-aid": {
         "today": TODAY.isoformat(),
         "year": TODAY.year,
         "applies": False,
         "reason": "not_a_student",
+        "return_by": f"{TODAY.year + 1}-04-30",
         "result": None,
     },
 }

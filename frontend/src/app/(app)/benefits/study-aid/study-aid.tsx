@@ -29,13 +29,24 @@ type S = components["schemas"];
  * counted so far against the limit, what is left, the year month by month with each value's
  * provenance, what Kela would recover and which months to cancel or return by the return date, the
  * calculation, the months of aid to edit and the what-if controls. Every figure and date is from
- * `GET /v1/study-aid`; the card is not shown to someone it doesn't apply to, or while the view
+ * `GET /v1/study-aid` (for `?year=` when the link has one); the card is not shown to someone it doesn't apply to, or while the view
  * loads or fails (Benefits' own states carry the page).
  */
 export function StudyAidCard() {
+  // A link from Now's last-year finding carries `?year=`: only an integer year counts.
+  const [year] = useState(() =>
+    typeof window === "undefined"
+      ? null
+      : yearOf(new URLSearchParams(window.location.search).get("year")),
+  );
   const view = useQuery({
-    queryKey: ["study-aid"],
-    queryFn: () => unwrap(api.GET("/v1/study-aid")),
+    queryKey: year === null ? ["study-aid"] : ["study-aid", year],
+    queryFn: () =>
+      unwrap(
+        api.GET("/v1/study-aid", {
+          params: { query: year === null ? {} : { year } },
+        }),
+      ),
     retry: false,
   });
   const data = view.data;
@@ -54,6 +65,11 @@ export function StudyAidCard() {
   return <Body ref={card} view={data} result={data.result} />;
 }
 
+/** `?year=` as an integer year, or null (the current year). */
+function yearOf(value: string | null): number | null {
+  return value !== null && /^\d{4}$/.test(value) ? Number(value) : null;
+}
+
 function Body({
   view,
   result,
@@ -70,6 +86,21 @@ function Body({
   // A student with no aid months starts at the editor; otherwise it is one button away.
   const [editing, setEditing] = useState(noAid);
   const [saved, setSaved] = useState(false);
+  // The editor replaces the Edit button and the button replaces the editor: focus follows, so it
+  // never falls to the page. Into the editor only once the student has opened it.
+  const editButton = useRef<HTMLButtonElement>(null);
+  const [opened, setOpened] = useState(false);
+  const toButton = useRef(false);
+  useEffect(() => {
+    if (editing || !toButton.current) return;
+    toButton.current = false;
+    editButton.current?.focus();
+  }, [editing]);
+  const close = (didSave: boolean) => {
+    toButton.current = true;
+    setSaved(didSave);
+    setEditing(false);
+  };
   const recovered = figures?.recovery?.months.length ?? 0;
   const [tone, status]: [StatusTone, string] = !figures
     ? ["neutral", t("status.none")]
@@ -117,19 +148,19 @@ function Body({
               <AidEditor
                 year={view.year}
                 months={result.months}
-                onSaved={() => {
-                  setSaved(true);
-                  setEditing(false);
-                }}
+                focusOnOpen={opened}
+                onSaved={() => close(true)}
+                onCancel={() => close(false)}
               />
             ) : (
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   type="button"
+                  ref={editButton}
                   variant="outline"
-                  aria-expanded={false}
                   onClick={() => {
                     setSaved(false);
+                    setOpened(true);
                     setEditing(true);
                   }}
                 >

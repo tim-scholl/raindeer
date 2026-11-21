@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -111,6 +111,29 @@ describe("FindingCard", () => {
       if (locale === "fi") expectOnlyValues(article, finnishValues[kind]);
       expect(await violations(container)).toEqual([]);
     });
+
+    it("the income limit finding has no serious axe violation at 1280 and 360 px in both themes", async () => {
+      const { container } = renderIn(
+        locale,
+        <FindingCard finding={findings.income_limit_at_risk} />,
+      );
+      const width = window.innerWidth;
+      try {
+        for (const theme of ["light", "dark"]) {
+          document.documentElement.dataset.theme = theme;
+          for (const size of [1280, 360]) {
+            window.innerWidth = size;
+            await act(async () => {
+              window.dispatchEvent(new Event("resize"));
+            });
+            expect(await violations(container)).toEqual([]);
+          }
+        }
+      } finally {
+        window.innerWidth = width;
+        delete document.documentElement.dataset.theme;
+      }
+    }, 30_000);
   });
 
   it("runs the command each listed action names on the object the view gives", async () => {
@@ -147,7 +170,7 @@ describe("FindingCard", () => {
       within(article)
         .getByRole("link", { name: "See the study grant on Benefits" })
         .getAttribute("href"),
-    ).toBe("/benefits#study-aid");
+    ).toBe("/benefits?year=2026#study-aid");
 
     await userEvent.click(
       screen.getByRole("button", { name: "Track deadline" }),
@@ -157,6 +180,18 @@ describe("FindingCard", () => {
       ["track_deadline", { deadline_id: ids.deadline }],
       ["dismiss_deadline", { deadline_id: ids.deadline }],
     ]);
+  });
+
+  it("links last year's finding to the Benefits card of that year", () => {
+    const base = findings.income_limit_at_risk;
+    if (base.payload.kind !== "income_limit_at_risk") throw new Error("kind");
+    const payload = { ...base.payload, year: 2025 };
+    renderIn("en", <FindingCard finding={{ ...base, payload }} />);
+    expect(
+      screen
+        .getByRole("link", { name: "See the study grant on Benefits" })
+        .getAttribute("href"),
+    ).toBe("/benefits?year=2025#study-aid");
   });
 
   it("words one month to give up in the singular", () => {

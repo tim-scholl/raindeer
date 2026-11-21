@@ -295,7 +295,8 @@
       "amount": "Summa kuukaudelle {month}, euroina",
       "invalid": "Anna kuukaudelle {month} nollaa suurempi summa tai poista kuukauden valinta.",
       "save": "Tallenna kuukaudet",
-      "saving": "Tallennetaan…"
+      "saving": "Tallennetaan…",
+      "cancel": "Peruuta"
     },
     "whatIf": {
       "title": "Entä jos",

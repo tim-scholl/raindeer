@@ -295,7 +295,8 @@
       "amount": "Amount for {month}, in euros",
       "invalid": "Enter an amount above zero for {month}, or uncheck the month.",
       "save": "Save the months",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "cancel": "Cancel"
     },
     "whatIf": {
       "title": "What if",

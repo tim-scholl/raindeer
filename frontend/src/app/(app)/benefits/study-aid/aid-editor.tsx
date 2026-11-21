@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { useValueFormat } from "@/components/objects/format";
 import { Button } from "@/components/ui/button";
@@ -30,25 +30,35 @@ const rowsOf = (months: S["StudyAidMonthView"][]): Row[] =>
  * the year's twelve, grant and housing supplement together, and one amount to put in every month.
  * Saving runs `record_study_aid` with all twelve (an unchecked month is sent as zero, which
  * removes it; a month that hasn't changed is left alone by the command). The amounts are typed by
- * the student and sent as they are typed; none is worked out here.
+ * the student and sent as they are typed; none is worked out here. `focusOnOpen` moves focus to
+ * the heading when the student has just opened the editor (not when the page starts with it);
+ * Cancel closes it without saving.
  */
 export function AidEditor({
   year,
   months,
+  focusOnOpen,
   onSaved,
+  onCancel,
 }: {
   year: number;
   months: S["StudyAidMonthView"][];
+  focusOnOpen: boolean;
   onSaved: () => void;
+  onCancel: () => void;
 }) {
   const t = useTranslations("benefits.studyAid.editor");
   const tErrors = useTranslations("errors");
   const format = useValueFormat();
   const heading = useId();
+  const title = useRef<HTMLHeadingElement>(null);
   const [rows, setRows] = useState(() => rowsOf(months));
   const [copy, setCopy] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const save = useCommand("record_study_aid");
+  useEffect(() => {
+    if (focusOnOpen) title.current?.focus();
+  }, [focusOnOpen]);
 
   const set = (month: string, change: Partial<Row>) => {
     setRows(rows.map((r) => (r.month === month ? { ...r, ...change } : r)));
@@ -90,7 +100,7 @@ export function AidEditor({
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <h3 id={heading} className="type-item">
+        <h3 ref={title} id={heading} tabIndex={-1} className="type-item">
           {t("title", { year })}
         </h3>
         <p className="text-sm text-secondary-foreground">{t("intro")}</p>
@@ -163,9 +173,17 @@ export function AidEditor({
           {tErrors(errorKey(save.error))}
         </p>
       )}
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" pending={save.isPending} disabled={!changed}>
           {save.isPending ? t("saving") : t("save")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={save.isPending}
+          onClick={onCancel}
+        >
+          {t("cancel")}
         </Button>
       </div>
     </form>

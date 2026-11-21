@@ -92,8 +92,9 @@ def test_the_study_aid_file_is_the_demos_months_of_d13() -> None:
     assert _cents(AID.amount) == 57_538
     assert [m.month for m in AID.months] == [1, 2, 3, 4, 9, 10, 11, 12]
     assert {m.year for m in AID.months} == {2026}
-    # Recorded after her file was seeded; the demo's file is in English like anna.testi's.
+    # Recorded after her file was seeded.
     assert AID.recorded_on >= PERSONA.seeded_on
+    # The test seeds the persona's own locale (Finnish), not the English the demo's users get.
     assert PERSONA.locale is Locale.FI
 
 
@@ -149,7 +150,8 @@ async def test_iidas_study_grant_limit_and_the_return_deadline_over_http(
         await _a_preview_with_lower_autumn_pay(iida, services, iida_id)
         await _tracking_the_deadline(iida, services, iida_id, deadline_id)
 
-        # The aid months are the only facts the seed's second step added to her file.
+        # The seed's second step changed her file (the aid months it recorded); which rows is
+        # the command tests' concern.
         assert await case_rows(services, iida_id) != persona_rows
         await _a_non_students_file_is_untouched(aleksi, services, other_id, other_rows)
 

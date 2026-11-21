@@ -295,7 +295,8 @@
       "amount": "Belopp för {month}, i euro",
       "invalid": "Ange ett belopp över noll för {month} eller avmarkera månaden.",
       "save": "Spara månaderna",
-      "saving": "Sparar…"
+      "saving": "Sparar…",
+      "cancel": "Avbryt"
     },
     "whatIf": {
       "title": "Tänk om",

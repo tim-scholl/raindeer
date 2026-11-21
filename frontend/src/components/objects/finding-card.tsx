@@ -284,7 +284,10 @@ function useFindingText(payload: S["FindingItem"]["payload"]): {
               })}
               <ProvenanceBadge kind="calculated" of={payload.deadline} />
             </p>
-            <Link href="/benefits#study-aid" className={linkClass}>
+            <Link
+              href={`/benefits?year=${payload.year}#study-aid`}
+              className={linkClass}
+            >
               {t("finding.income_limit_at_risk.link")}
             </Link>
           </>
