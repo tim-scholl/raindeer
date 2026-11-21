@@ -304,3 +304,7 @@ eval suite="all" *args:
 [working-directory('backend')]
 smoke-models *args:
     {{ uv_run }} python -m raindeer.llm.smoke {{ args }}
+
+# Run the event stand's paper toss leaderboard on http://127.0.0.1:8200 (not part of the product; leaderboard/README.md)
+leaderboard *args:
+    python3 leaderboard/server.py {{ args }}

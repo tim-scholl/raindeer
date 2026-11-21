@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Toss Scorekeeper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="keeper">
+    <header>
+      <div>
+        <div class="wordmark">r<b>AI</b>ndeer</div>
+        <h1>Paper toss · Scorekeeper</h1>
+      </div>
+      <a href="/" target="_blank">Open the board ↗</a>
+    </header>
+
+    <form class="card" id="form" autocomplete="off">
+      <label for="name">Player's nickname</label>
+      <input type="text" id="name" maxlength="24" placeholder="A nickname is enough" required>
+
+      <p class="eyebrow" style="margin-top:1.25rem">Tap the throws that went in</p>
+      <div class="throws" id="throws"></div>
+
+      <div class="actions">
+        <span class="total" id="total" aria-live="polite"></span>
+        <button class="btn" type="submit" id="save">Save to leaderboard</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+
+    <section class="card">
+      <div class="actions" style="margin-top:0">
+        <h2 style="margin:0;font-size:1.2rem">All players</h2>
+        <div class="tools">
+          <a class="btn ghost" href="/api/scores.csv">Export CSV</a>
+          <button class="btn danger" type="button" id="reset">Reset all</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Throws</th><th class="num">Points</th><th></th></tr></thead>
+        <tbody id="list"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <script>
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const $ = (id) => document.getElementById(id);
+    let throws = 5;
+    let hits = [];
+
+    function renderThrows() {
+      const box = $("throws");
+      box.replaceChildren();
+      hits.forEach((hit, i) => {
+        const b = el("button", "throw");
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(hit));
+        b.append(el("strong", "", `Throw ${i + 1}`), el("span", "muted", hit ? `Hit, +${i + 1}` : "Miss"));
+        b.onclick = () => { hits[i] = !hits[i]; renderThrows(); };
+        box.append(b);
+      });
+      const total = hits.reduce((s, h, i) => s + (h ? i + 1 : 0), 0);
+      $("total").textContent = `${total} point${total === 1 ? "" : "s"}`;
+    }
+
+    function resetForm() {
+      hits = Array(throws).fill(false);
+      $("name").value = "";
+      renderThrows();
+      $("name").focus();
+    }
+
+    async function refreshList() {
+      const players = await (await fetch("/api/scores", { cache: "no-store" })).json();
+      const list = $("list");
+      list.replaceChildren();
+      players.forEach((p) => {
+        const tr = el("tr");
+        const del = el("button", "btn ghost del", "Delete");
+        del.type = "button";
+        del.onclick = async () => {
+          if (!confirm(`Delete ${p.name} (${p.score} points)?`)) return;
+          await fetch(`/api/scores/${p.id}`, { method: "DELETE" });
+          refreshList();
+        };
+        const delCell = el("td", "num");
+        delCell.append(del);
+        tr.append(
+          el("td", "", p.rank),
+          el("td", "", p.name),
+          el("td", "nowrap", p.hits.map((h) => (h ? "●" : "○")).join(" ")),
+          el("td", "num", p.score),
+          delCell,
+        );
+        list.append(tr);
+      });
+    }
+
+    $("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $("name").value.trim();
+      if (!name) return;
+      $("save").disabled = true;
+      try {
+        const res = await fetch("/api/scores", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, hits }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || "Saving failed");
+        $("msg").textContent = `Saved: ${body.name}, ${body.score} points, place #${body.rank}.`;
+        resetForm();
+        refreshList();
+      } catch (err) {
+        $("msg").textContent = `Not saved: ${err.message}`;
+      } finally {
+        $("save").disabled = false;
+      }
+    };
+
+    $("reset").onclick = async () => {
+      if (!confirm("Delete every player from the leaderboard? This cannot be undone.")) return;
+      if (!confirm("Really? Export the CSV first if you want to keep the results.")) return;
+      await fetch("/api/scores", { method: "DELETE" });
+      $("msg").textContent = "Leaderboard reset.";
+      refreshList();
+    };
+
+    // A request that fails outright (server stopped) would otherwise fail silently.
+    window.addEventListener("unhandledrejection", () => {
+      $("msg").textContent = "Can't reach the leaderboard server. Is it still running?";
+    });
+
+    (async () => {
+      throws =(await (await fetch("/api/config")).json()).throws;
+      resetForm();
+      refreshList();
+    })();
+  </script>
+</body>
+</html>
