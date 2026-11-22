@@ -180,18 +180,18 @@ async def ready(timeout: float, api_url: str, web_url: str) -> None:
         await asyncio.to_thread(http_status, f"{web_url}{path}")
 
 
-def reset(username: str) -> None:
+def reset(username: str, api_url: str = API_URL) -> None:
     try:
         token = realm_token(get_settings(), username)
     except PersonaError as error:
         raise DemoError(str(error)) from None
     try:
-        with urllib.request.urlopen(delete_account_request(API_URL, token), timeout=30):
+        with urllib.request.urlopen(delete_account_request(api_url, token), timeout=30):
             pass
     except HTTPError as error:
         raise DemoError(f"delete_account answered HTTP {error.code}") from None
     except OSError:  # URLError, a timeout or a dropped connection
-        raise DemoError(f"the API doesn't answer at {API_URL}; is `just demo` running?") from None
+        raise DemoError(f"the API doesn't answer at {api_url}; is the stack running?") from None
 
 
 def seed_user(user: SeededUser) -> None:
@@ -234,9 +234,13 @@ def main(argv: Sequence[str]) -> int:
     ready_parser.add_argument("--web-url", default=WEB_URL)
     seeded = ", ".join(user.username for user in SEEDED_USERS)
     commands.add_parser("seed", help=f"seed {seeded} (task 9.8)")
-    commands.add_parser(
+    reset_parser = commands.add_parser(
         "reset", help=f"delete {DEMO_USER}'s case file through the API, seed {seeded} again"
     )
+    # `just demo-reset` resets the live stack too (task L.2); the seed writes to the configured
+    # database, which the recipe sets to the stack's own.
+    reset_parser.add_argument("--api-url", default=API_URL)
+    reset_parser.add_argument("--web-url", default=WEB_URL)
     args = parser.parse_args(argv)
     try:
         if args.command == "ready":
@@ -246,10 +250,10 @@ def main(argv: Sequence[str]) -> int:
             seed_users()
             print(f"demo seeded: {', '.join(user.username for user in SEEDED_USERS)}")
         else:
-            reset_demo()
+            reset_demo(delete=lambda username: reset(username, args.api_url))
             print(
                 f"demo reset: {DEMO_USER}'s case file deleted, the others seeded again; "
-                f"open {WEB_URL} in a new private window"
+                f"open {args.web_url} in a new private window"
             )
     except DemoError as error:
         print(f"demo: {error}", file=sys.stderr)

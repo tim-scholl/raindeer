@@ -200,3 +200,38 @@ def test_ready_checks_the_stack_at_the_urls_given(
     assert main(argv) == 0
     assert calls == [(180.0, "http://127.0.0.1:8200", "http://localhost:3200")]
     assert capsys.readouterr().out == "demo ready: http://localhost:3200\n"
+
+
+def _recorded_reset(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
+    """The API URL each reset deletes through, with the seed left out."""
+    calls: list[tuple[str, str]] = []
+
+    def fake_delete(username: str, api_url: str) -> None:
+        calls.append((username, api_url))
+
+    def fake_reset_demo(delete: Callable[[str], None]) -> None:
+        delete(DEMO_USER)
+
+    monkeypatch.setattr("raindeer.evals.demo.reset", fake_delete)
+    monkeypatch.setattr("raindeer.evals.demo.reset_demo", fake_reset_demo)
+    return calls
+
+
+def test_reset_deletes_through_the_demo_stack_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls = _recorded_reset(monkeypatch)
+    assert main(["reset"]) == 0
+    assert calls == [("aino.testi", "http://127.0.0.1:8100")]
+    assert "open http://localhost:3100 in a new private window" in capsys.readouterr().out
+
+
+def test_reset_deletes_through_the_stack_at_the_urls_given(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # `just demo-reset` on the live stack (task L.2).
+    calls = _recorded_reset(monkeypatch)
+    argv = ["reset", "--api-url", "http://127.0.0.1:8200", "--web-url", "http://localhost:3200"]
+    assert main(argv) == 0
+    assert calls == [("aino.testi", "http://127.0.0.1:8200")]
+    assert "open http://localhost:3200 in a new private window" in capsys.readouterr().out

@@ -133,3 +133,19 @@ request reaching the gateway. For the showcase, `just demo` brings the replayed 
 its frontend from a stopped stack, `just demo-reset` empties the story user's file through
 `delete_account`, and `just demo-live` is the live fallback, recording to a temporary folder so
 the committed cassettes stay as they are (`docs/showcase.md`).
+
+## Amendment (2026-11-22): the live stack leads the showcase, the replay is its standby
+
+Status: Accepted (owner, 2026-11-22; built in task L.2, `docs/tasks/showcase-live.md`). This
+reverses the 2026-11-18 amendment's "a live run on the showcase mapping stays a rehearsed
+fallback, not the plan". The showcase now runs on the live stack (`just live`, task L.1): every
+agent answer and every document reading is a live call on the showcase mapping, on its own
+database `raindeer_live`. The replayed demo (`just demo`) runs beside it as the standby, for when
+the spend should stop; its cassettes stay the recording above.
+
+The live stack takes the demo's fixed clock (2026-10-05T09:00+03:00) and is seeded with the demo
+users' files, as `just demo` is: the story's letters and the seeded files are dated around that
+instant, and under the real date the story's appeal deadline would already have passed. That
+stays within this ADR's rule: the fixed clock runs only with `RAINDEER_SYNTHETIC_DATA_ONLY=true`,
+and the live stack is for TEST letters only, uploaded by the presenter. `just demo-reset` resets
+each running stack. `just demo-live` stays, no longer named in the runbook's main path.

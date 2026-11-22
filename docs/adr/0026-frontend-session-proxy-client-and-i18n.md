@@ -119,3 +119,13 @@ that generated file, and a conflict is resolved by regenerating it, never by han
   caches nothing at runtime: Serwist's `defaultCache` would keep API and page responses, the
   case file, on the device. The API proxy answers `Cache-Control: no-store` when the API sends
   no `Cache-Control`, so the browser's HTTP cache doesn't keep them either.
+
+**2026-11-22 — The signed-in name from the access token (task L.2, owner).**
+- The account menu, the "More" sheet and Settings show who is signed in. The `(app)` layout
+  reads the session cookie on the server and decodes the access token's `given_name`, `name` and
+  `email` claims (`src/lib/session/account.ts`); only those three strings reach the client, the
+  token doesn't, and nothing is logged. The ID token is still not kept, and `GET /v1/me` is
+  unchanged.
+- The claims come from Keycloak's default `profile` and `email` client scopes: the app asks only
+  for `openid`, and `raindeer-web` sets no scopes of its own. Without a name the email stands in;
+  without either the menu says "Account".

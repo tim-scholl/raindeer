@@ -6,6 +6,7 @@
   "saved": "Tallennettu.",
   "account": {
     "title": "Tilisi",
+    "signedInAs": "Kirjautuneena: {name}",
     "export": "Lataa tietosi",
     "exportHint": "Kaikki, mitä rAIndeerilla on sinusta, JSON-tiedostona.",
     "exporting": "Tiedostoa valmistellaan…",
