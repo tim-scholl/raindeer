@@ -77,7 +77,7 @@ Notes:
   files); a live answer from the chat or What if on this stack.
 
 ## L.2 The live stack leads the showcase
-Status: awaiting the owner's look at the name on 3200 (criterion 3); the rest done (2026-11-22)
+Status: done (2026-11-22)
 Depends on: L.1
 Suggested model: opus medium
 
@@ -114,10 +114,8 @@ Done when:
   `just live` printed `demo seeded: …` and `fixed_clock` 2026-10-05T09:00+03:00; with `just demo`
   beside it, `just demo-reset` exited 0 and printed a reset for 3200 and for 3100, each API logged
   `delete_account` 200)
-- [ ] The signed-in name shows in the account menu and Settings on 3200: covered by the Vitest
-  tests; not seen in a browser (no test account's password at hand). A dev token for `aino.testi`
-  carries `given_name` "Aino", `name` and `email`, through the realm's default scopes, which
-  `raindeer-web` gets the same way (inference until seen)
+- [x] The signed-in name shows in the account menu and Settings on 3200: seen by the owner on
+  3200 (2026-11-22), and covered by the Vitest tests
 - [x] The runbook leads with the live stack and has the phone's steps (`docs/showcase.md`, the
   table at the top, setup, "Switching to the replay", "The live stack", "On an Android phone")
 
