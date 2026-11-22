@@ -1,0 +1,88 @@
+1
+00:00:00,600 --> 00:00:01,735
+A letter from Kela.
+
+2
+00:00:01,735 --> 00:00:05,738
+A decision, an amount, and an appeal deadline buried in legal text.
+
+3
+00:00:05,738 --> 00:00:07,828
+What does it actually mean for you?
+
+4
+00:00:08,600 --> 00:00:12,940
+rAIndeer is your personal case file for Finnish benefits. Meet Aleksi.
+
+5
+00:00:12,940 --> 00:00:17,465
+He rents a flat in Tampere, and he just got a housing allowance decision.
+
+6
+00:00:18,100 --> 00:00:19,228
+He adds the letter.
+
+7
+00:00:19,228 --> 00:00:25,049
+rAIndeer reads it and puts every value next to the original, so he can check and confirm each one.
+
+8
+00:00:26,800 --> 00:00:32,976
+Once he confirms, the deadline engine works out his appeal date from the delivery rules and the calendar.
+
+9
+00:00:32,976 --> 00:00:35,212
+Calculated by rule, not guessed by AI.
+
+10
+00:00:36,300 --> 00:00:40,870
+Explain this decision gives him plain words, easy language or the legal detail.
+
+11
+00:00:40,870 --> 00:00:44,341
+Every sentence cites the section of Finnish law it rests on.
+
+12
+00:00:47,300 --> 00:00:48,947
+He can also ask questions.
+
+13
+00:00:48,947 --> 00:00:52,114
+Here the assistant proposes tracking the deadline.
+
+14
+00:00:52,114 --> 00:00:54,458
+Nothing changes until Aleksi accepts.
+
+15
+00:00:57,300 --> 00:01:03,042
+If he disagrees, rAIndeer drafts the appeal for him in formal Finnish, with his own words included.
+
+16
+00:01:06,000 --> 00:01:09,048
+Aleksi sends it himself and marks it as submitted.
+
+17
+00:01:09,048 --> 00:01:11,731
+rAIndeer never sends anything on his behalf.
+
+18
+00:01:13,000 --> 00:01:19,195
+When he adds a payslip, a plain rule compares his income with what the decision assumed and flags the difference.
+
+19
+00:01:20,500 --> 00:01:23,539
+And before taking a job, he can ask what would happen.
+
+20
+00:01:23,539 --> 00:01:26,635
+The answer comes from the rules engine, month by month.
+
+21
+00:01:30,100 --> 00:01:33,962
+Engines compute. AI explains. You decide.
+
+22
+00:01:35,100 --> 00:01:39,263
+rAIndeer. Know what you're entitled to. Ask us for a live demo.
+
