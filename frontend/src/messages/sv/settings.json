@@ -6,6 +6,7 @@
   "saved": "Sparat.",
   "account": {
     "title": "Ditt konto",
+    "signedInAs": "Inloggad som {name}",
     "export": "Ladda ner dina uppgifter",
     "exportHint": "Allt rAIndeer har om dig, som en JSON-fil.",
     "exporting": "Filen förbereds…",

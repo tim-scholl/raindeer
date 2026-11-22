@@ -17,7 +17,7 @@ _Tiedä, mihin sinulla on oikeus._
 | `docs/design/prototype/` | Clickable prototype screens (reference for the frontend) |
 | `docs/owner-checklist.md` | Manual setup steps |
 | `docs/local-environment.md` | Hosts, ports, gateway and model providers per alias |
-| `docs/showcase.md` | Showcase runbook: `just demo`, the script, the reset, the live fallback |
+| `docs/showcase.md` | Showcase runbook: `just live` and the `just demo` standby, the script, the reset, a phone |
 | `STATUS.md` | Where the work stands right now |
 
 ## Working with Claude Code

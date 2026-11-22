@@ -10,18 +10,36 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useAccount } from "@/lib/session/account-provider";
 import { cn } from "@/lib/utils";
 
 import { accountItems, isCurrent } from "./nav-items";
 import { entryClass, RowLink, SignOut } from "./nav-link";
 import { ThemeSwitch } from "./theme-switch";
 
-/** Your file, Settings, the theme and sign out; the same in the user menu and the "More" sheet. */
+/**
+ * Who is signed in, then Your file, Settings, the theme and sign out; the same in the user menu
+ * and the "More" sheet.
+ */
 export function AccountSection({ onNavigate }: { onNavigate: () => void }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
+  const account = useAccount();
   return (
     <>
+      {account && (
+        <div className="mb-1 flex flex-col border-b border-border px-3 pt-1 pb-3">
+          <span className="text-xs text-muted-foreground">
+            {t("signedInAs")}
+          </span>
+          <span className="font-medium">{account.name}</span>
+          {account.email && (
+            <span className="text-sm break-all text-muted-foreground">
+              {account.email}
+            </span>
+          )}
+        </div>
+      )}
       <ul className="flex flex-col gap-0.5">
         {accountItems.map((item) => (
           <li key={item.key}>
@@ -54,13 +72,14 @@ export function AccountSection({ onNavigate }: { onNavigate: () => void }) {
 
 /**
  * The foot of the side bar, in place of the bare sign-out. A popover, not a menu: the theme switch
- * is a radio group, which a menu's arrow-key handling would take over. `GET /v1/me` serves no name
- * (ADR-0026 keeps no ID token), so the trigger says "Account".
+ * is a radio group, which a menu's arrow-key handling would take over. The trigger shows the
+ * signed-in first name from the access token (task L.2), or "Account" when it carries none.
  */
 export function UserMenu() {
   const t = useTranslations("shell");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const account = useAccount();
   const current = accountItems.some((item) => isCurrent(pathname, item.href));
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -69,6 +88,10 @@ export function UserMenu() {
           type="button"
           // Your file or Settings is open: their links are inside the closed menu.
           aria-current={current ? "page" : undefined}
+          // "Account, Aino": the visible first name stays part of the button's name.
+          aria-label={
+            account ? `${t("account")}, ${account.givenName}` : undefined
+          }
           className={cn(
             entryClass,
             "md:hover:bg-sidebar-accent",
@@ -78,8 +101,8 @@ export function UserMenu() {
           <span className="flex h-7 w-12 shrink-0 items-center justify-center rounded-full lg:size-8 lg:bg-secondary lg:text-secondary-foreground">
             <CircleUserRound aria-hidden size={20} strokeWidth={1.7} />
           </span>
-          <span className="text-center leading-tight lg:text-left">
-            {t("account")}
+          <span className="min-w-0 truncate text-center leading-tight max-lg:max-w-full lg:text-left">
+            {account ? account.givenName : t("account")}
           </span>
           <ChevronsUpDown
             aria-hidden

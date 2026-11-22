@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PreferencesForm } from "@/app/welcome/preferences-form";
+import { AccountProvider } from "@/lib/session/account-provider";
 import { readStartRecord, writeStartRecord } from "@/lib/start-record";
 import { ThemeProvider } from "@/lib/theme/theme-provider";
 import { renderIn, violations } from "@/test-utils";
@@ -131,6 +132,24 @@ describe("Settings", () => {
     expect(sent).toEqual([["export_case_file", {}]]);
     expect(blobs[0].type).toBe("application/json");
     expect(JSON.parse(await blobs[0].text())).toEqual(bundle);
+  });
+
+  it("says who is signed in, from the session (task L.2)", async () => {
+    const { container } = renderIn(
+      "sv",
+      <AccountProvider
+        account={{
+          givenName: "Aino",
+          name: "Aino Testi",
+          email: "aino.testi@example.com",
+        }}
+      >
+        <Account consoleUrl={CONSOLE} />
+      </AccountProvider>,
+    );
+    expect(screen.getByText("Inloggad som Aino Testi")).toBeTruthy();
+    expect(screen.getByText("aino.testi@example.com")).toBeTruthy();
+    expect(await violations(container)).toEqual([]);
   });
 
   it("deletes the file only after the typed confirmation, then signs out", async () => {

@@ -1,25 +1,27 @@
 # Showcase runbook
 
-How to run the rAIndeer demo for an audience: the setup, the script, the reset, what to do when
-a step fails, the live fallback and the live stack. Task 9.4 (`docs/tasks/phase-9.md`), ADR-0027
-and its amendment of 2026-11-18.
+How to run the rAIndeer showcase for an audience: the setup, the script, the reset, what to do
+when a step fails, switching to the replay, and a phone. Tasks 9.4 (`docs/tasks/phase-9.md`) and
+L.1 and L.2 (`docs/tasks/showcase-live.md`), ADR-0027 and its amendments.
 
-Two stacks can run side by side, each in its own terminal and browser profile:
+The showcase runs on the **live stack**. The replayed demo runs beside it as a standby, for when
+the spend should stop (owner, 2026-11-22). Each runs in its own terminal and browser profile:
 
-| | Replayed demo | Live stack |
+| | Live stack (default) | Replayed demo (standby) |
 | --- | --- | --- |
-| Start | `just demo` (fallback: `just demo-live`) | `just live` |
-| Address | `http://localhost:3100` | `http://localhost:3200` |
-| Models | Replayed from recordings, free (`demo-live`: the agents live) | Every call live, reading documents too; costs money |
-| Date | Fixed: 5 October 2026 | Today |
-| Accounts | `aino.testi`, `eero.testi`, `anna.testi`, `iida.testi` | New sign-ups, empty files |
-| Use for | The script below | Anything, with TEST letters ("The live stack") |
+| Start | `just live` | `just demo` |
+| Address | `http://localhost:3200` | `http://localhost:3100` |
+| Models | Every call live, reading documents too; costs money | Replayed from recordings, free |
+| Date | Fixed: 5 October 2026 | Fixed: 5 October 2026 |
+| Accounts | `aino.testi`, `eero.testi`, `anna.testi`, `iida.testi`, and new sign-ups | `aino.testi`, `eero.testi`, `anna.testi`, `iida.testi` |
+| Typing | Anything, with TEST letters | Only the script's texts, in its order |
 
-The demo is the Aleksi story (`frontend/e2e/aleksi.spec.ts`), a TEST persona, on the demo clock
-**5 October 2026, 09:00**. Every agent answer (the explanation, the chat, the appeal's letter, the
-What if assistant) was recorded once on the showcase models (Sonnet 5.5, verified by Haiku 5.5)
-and is replayed from `evals/fixtures/llm/demo/`. Intake replays from `evals/fixtures/llm/intake/`.
-A replayed run sends nothing to a model and costs nothing.
+The script is the Aleksi story (`frontend/e2e/aleksi.spec.ts`), a TEST persona, on the demo clock
+**5 October 2026, 09:00** on both stacks. On the live stack the showcase models (Sonnet 5.5,
+verified by Haiku 5.5) write every answer and read every document as it happens. On the replay
+every agent answer was recorded once on the same models and is replayed from
+`evals/fixtures/llm/demo/`, intake from `evals/fixtures/llm/intake/`; a replayed run sends
+nothing to a model and costs nothing.
 
 Replay answers only what was recorded: the same documents, the same answers, the same typed
 text, in the same order. The script below is that order. Navigating, opening a screen, switching
@@ -35,13 +37,14 @@ The demo shows the app at three stages of use (task 9.8):
 | --- | --- | --- |
 | 1. A new file | `aino.testi`, after `just demo-reset` | The landing page, the deal screen and onboarding, an empty Now (steps 1 to 4) |
 | 2. A first setup | `aino.testi`, after the script | Two documents read, the decision explained, the appeal deadline tracked, the appeal submitted, the income finding, one What if answer (steps 5 to 22) |
-| 3. A file in use for months | `eero.testi`, seeded by `just demo` | Aleksi's file from April to October: what the other two can't show (below) |
+| 3. A file in use for months | `eero.testi`, seeded at start | Aleksi's file from April to October: what the other two can't show (below) |
 
 The third stage is Aleksi again, as his file would look after half a year of use; the script
 doesn't change it. A fourth account, `anna.testi`, holds another TEST persona, Jari, for what
 Aleksi's documents can't show: social assistance paid (below). A fifth, `iida.testi`, holds Iida,
-a student whose study grant may be recovered (the student pack, below). `just demo` seeds all
-three before it starts and `just demo-reset` seeds them again (`evals/personas/late/aleksi.yaml`,
+a student whose study grant may be recovered (the student pack, below). `just live` and
+`just demo` seed all three before they start, each in its own database, and `just demo-reset`
+seeds them again (`evals/personas/late/aleksi.yaml`,
 `evals/personas/jari.yaml`, and `evals/personas/iida.yaml` with her study grant months in
 `evals/personas/study_aid/iida.yaml`, through the commands, no model call).
 
@@ -61,15 +64,18 @@ Once, before the day:
 
 Before each showcase:
 1. Stop `just api` and `pnpm dev` (ports 8100 and 3100) and any `just worker`: a second worker
-   would take the agents' jobs live. `just demo` refuses to start while a port is taken.
-2. `just demo` from the main checkout. It starts the services (`just up`), runs `just migrate`,
-   checks the realm, seeds `eero.testi`'s, `anna.testi`'s and `iida.testi`'s files, then starts the API, the
-   worker and the frontend in replay. It prints
-   `demo ready: http://localhost:3100` when the API, the worker and the frontend all answer.
-   It keeps running in that terminal; Ctrl-C stops the demo's processes (the services stay up).
-3. Warm up and check, in a second terminal, once `just demo` has printed `demo ready` (with
-   `RAINDEER_E2E_REUSE_SERVER=1` the checks only use a running frontend and stop at once if none
-   answers):
+   would take the agents' jobs. `just live` and `just demo` refuse to start while a port is taken.
+   Check the gateway's mapping and balance ("The live stack").
+2. `just live` from the main checkout, in a first terminal. It starts the services, prepares and
+   migrates its database `raindeer_live`, seeds `eero.testi`'s, `anna.testi`'s and `iida.testi`'s
+   files, builds the frontend (a minute or two) and prints `demo ready: http://localhost:3200`.
+   It keeps running in that terminal; Ctrl-C stops its processes (the services stay up).
+3. `just demo` in a second terminal, the standby. It runs `just migrate`, checks the realm,
+   seeds the same three files in its own database, starts the API, the worker and the frontend in
+   replay, and prints `demo ready: http://localhost:3100`.
+4. Warm up and check the standby, in a third terminal, once `just demo` has printed `demo ready`
+   (with `RAINDEER_E2E_REUSE_SERVER=1` the checks only use a running frontend and stop at once if
+   none answers; the live stack is a production build and needs no warm-up):
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e aleksi --project=default`.
    The story runs once against the same frontend in about two minutes, so Next has compiled
    every page before the audience sees one. It ends by deleting the account. Then
@@ -78,14 +84,14 @@ Before each showcase:
    `RAINDEER_E2E_REUSE_SERVER=1 just e2e student --project=default` checks `iida.testi`'s (the
    Now card, the Benefits card, the preview and the What if block); they only read, so the files
    stay as seeded.
-4. `just demo-reset`, then open `http://localhost:3100` in a **new private window**.
-5. The live stack, if it's shown: `just live` in a third terminal. It builds the frontend (a
-   minute or two) and prints `demo ready: http://localhost:3200`. Open it in a **second Chrome
-   profile**, never beside 3100 in the same one ("The live stack").
+5. `just demo-reset`: it resets both stacks. Open `http://localhost:3200` in a **new private
+   window** of one Chrome profile, and keep `http://localhost:3100` ready in a **second
+   profile**, never both in the same one (both stacks use the same session cookie).
 
-From a stopped stack the setup takes about five minutes: `just demo` about 40 seconds to
-`demo ready`, the warm-up about two minutes, the reset a few seconds (task 9.6's rehearsal). The
-script itself takes about fifteen minutes, the third stage and social assistance a few each.
+From a stopped stack the setup takes about seven minutes: `just live` two to three, `just demo`
+about 40 seconds to `demo ready`, the warm-up about two minutes, the reset a few seconds. The
+script itself takes about fifteen minutes on the replay and longer live (each answer up to a
+minute), the third stage and social assistance a few each.
 
 ## The script
 
@@ -93,9 +99,14 @@ Use English throughout: the recording is in English, and the explanation and the
 the UI's language. If the landing page isn't in English, switch it with the language switch
 before signing in.
 
+On the live stack the table is a guide: type freely; readings and answers differ from the table
+and from run to run. The chat may answer without proposing to track the deadline (step 10): then
+press "Track deadline" on the decision's page instead of Accept. On the replay, type the texts
+exactly as written, in this order.
+
 | # | Do | The screen shows |
 | --- | --- | --- |
-| 1 | Open `http://localhost:3100` | The landing page, "Know what you're entitled to.", with the example cards of Aleksi's decision |
+| 1 | Open `http://localhost:3200` (the replay: 3100) | The landing page, "Know what you're entitled to.", with the example cards of Aleksi's decision |
 | 2 | Sign in, as `aino.testi@example.com` | Keycloak's sign-in page in the app's design |
 | 3 | On the deal screen, keep English and press Continue | What rAIndeer does and doesn't do; the language and plain-language preferences |
 | 4 | Answer onboarding with Aleksi's answers (below), skipping the last question (a large one-off expense) | Twelve questions, one at a time with a progress bar, then the checklist "Bring your documents" |
@@ -168,9 +179,8 @@ has been in use since April. Use English, as in the script.
 | Drafts | The change report on his income, submitted on 19 September; the appeal, submitted on 30 September; a data request to Kela for the data behind the income estimate, still a draft (its letter is whole: no model writes any of it) |
 | Your file | Sixteen values from documents and from him, nothing waiting to be checked; a value's "Show where this comes from" |
 
-What it can't do: no agent answer was recorded on this file, so Explain, the chat, the What if
-assistant and "Write the text" answer "unavailable" in replay; show them on `aino.testi`'s file,
-or use the live fallback. The submitted appeal's "Demand" and "Grounds" are empty for the same
+On the replay, no agent answer was recorded on this file, so Explain, the chat, the What if
+assistant and "Write the text" answer "unavailable"; on the live stack they answer live. The submitted appeal's "Demand" and "Grounds" are empty for the same
 reason: a model writes them. Opening screens, the decision, a document, a scenario and the
 downloads is free. Changing the file (accepting a card, moving a draft) keeps the change until
 the next `just demo-reset`.
@@ -187,7 +197,7 @@ shown in English:
 | Now | "You may be entitled to housing allowance", the rules' estimate as a card; the reconsideration deadline of the social assistance decision under "Coming up" |
 | Documents | Two invoices, a payslip, the decision and the Incomes Register extract, all reviewed |
 
-The same limits as the third stage: no agent answer was recorded on this file.
+On the replay, the same limits as the third stage: no agent answer was recorded on this file.
 
 ## The student pack
 
@@ -210,7 +220,7 @@ without them none of the screens below shows the study grant.
 | What if | "I take a job" at 1,500 euros a month, full time, from October for three months, replacing her current job: the result shows the "Study grant income limit" block with the same 618.53 |
 | Edit the months | "Edit the months with study grant" changes the file and keeps the change until the next reset: leave it for the audience's questions, not the script |
 
-The limits as for the others: no agent answer was recorded on this file. The card does not
+On the replay, no agent answer was recorded on this file either. The card does not
 model income from abroad, the special rules for the year studies start or end, or months with
 only a student loan (the card says so); the figures are Kela's rules, not a decision of Kela's.
 
@@ -229,18 +239,17 @@ law's sections have no wording to open.
 | `anna.testi`: Timeline, "Download calendar (.ics)" | One file, `raindeer-calendar.ics`, with the dates she has confirmed: the tracked deadline, any active obligation and any reply awaited, as all-day events without alarms. Each event has a stable UID, so calendars that support updates can match them. Proposed deadlines are left out on purpose |
 | A file with a failed document (`iida.testi`: Now, the attention list), "Dismiss" | The document leaves Now but stays on Documents with its Retry; a new failure shows on Now again. This writes: do it last and reset after. Don't press Retry in a replayed demo, no intake answer was recorded for it |
 
-The limits as for the others: the lineage and the diffs read the file and the corpus, so they
-are free in replay. The graph covers benefit amounts only; deadlines and the study grant have no
+The lineage and the diffs read the file and the corpus, so they need no model on either stack. The graph covers benefit amounts only; deadlines and the study grant have no
 lineage yet.
 
 ## Reset between runs
 
-`just demo-reset` (with `just demo` running) deletes `aino.testi`'s case file through the API's
-`delete_account` command, then seeds `eero.testi`'s, `anna.testi`'s and `iida.testi`'s files
-again (hers with her study grant months), as `just demo` did. Close the
-private window and open a new one, so no session is left; the next run starts at the landing
-page with an empty file. Step 23 deletes the account too; the reset then finds nothing left,
-which is fine.
+`just demo-reset` resets each stack that runs, the live one (8200) and the replay (8100): it
+deletes `aino.testi`'s case file through the API's `delete_account` command, then seeds
+`eero.testi`'s, `anna.testi`'s and `iida.testi`'s files again in that stack's database (hers with
+her study grant months). Accounts signed up on the live stack are kept. Close the private window
+and open a new one, so no session is left; the next run starts at the landing page with an empty
+file. Step 23 deletes the account too; the reset then finds nothing left, which is fine.
 
 ## If a step fails
 
@@ -250,57 +259,80 @@ which is fine.
 | `demo: no token for aino.testi` | Keycloak isn't up or the realm or its user is missing (`docs/owner-checklist.md`) |
 | `demo: seeding eero.testi@example.com: …`, `anna.testi@example.com: …` or `iida.testi@example.com: …`, for example `Keycloak refused the token request` | The realm has no such user, or another password: that file can't be seeded (`docs/owner-checklist.md`) |
 | `demo: worker: 2 workers on the queue` | Another worker runs (`just worker`): stop it and start `just demo` again |
-| `demo: port 8100 is taken` (or 3100) | `just api`, `pnpm dev` or an earlier demo still runs: stop it |
+| `demo: port 8100 is taken` (or 3100, 8200, 3200) | `just api`, `pnpm dev` or an earlier demo or live stack still runs: stop it |
+| `demo-reset: neither stack runs` | Start `just live` (or `just demo`) first |
 | `demo: api: …` or `frontend: …` after three minutes | Look at the terminal's log; the frontend's is the file `just demo` names when it starts (`raindeer-demo-next.log` in the temporary folder) |
 | `demo: a process stopped; the demo is down` | The API, the worker or the frontend exited: its error is in the terminal (or the frontend's log). Start `just demo` again |
-| An agent's answer fails ("unavailable", or the letter "couldn't be written") | The request differs from the recording: a typed text, an onboarding answer or an earlier step. Don't ask again: a chat sends its earlier questions with each new one, so after one miss every later question in that thread misses too. Reset and start again from step 1, typing the question by hand and asking once, or switch to the live fallback |
+| An agent's answer fails ("unavailable", or the letter "couldn't be written") | The request differs from the recording: a typed text, an onboarding answer or an earlier step. Don't ask again: a chat sends its earlier questions with each new one, so after one miss every later question in that thread misses too. Reset and start again from step 1, typing the question by hand and asking once, or show it on the live stack |
 | A document stays "Being read" or fails | Only the two documents above are recorded for intake. Reset and start again |
 | `RAINDEER_E2E_REUSE_SERVER=1, but nothing answers at http://localhost:3100` | The check ran before the demo was ready, or the demo is down: start `just demo`, wait for `demo ready`, run the check again |
-| A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 3) before the audience |
+| A page is slow the first time | Next compiles it on first visit: run the warm-up (setup step 4) before the audience |
 | 3100 shows another account than the one you signed in with | The same browser profile signed in on 3200 too: the stacks share the session cookie. Sign out, close the window, and use a separate profile for 3200 |
 | `live: the frontend build failed` | Its log is `raindeer-live-next.log` in the temporary folder; a stale `.next/dev/types` after a branch switch is the usual cause: delete that folder and start `just live` again |
 | Keycloak says "Invalid parameter: redirect_uri" on 3200 | The `raindeer-web` client doesn't accept 3200 yet (`docs/owner-checklist.md`, the live stack's item) |
+| Every live answer or reading fails | The gateway's budget or the provider's balance may have run out ("The live stack"): switch to the replay |
 
-## The live fallback
+## Switching to the replay
 
-When the replay can't be used, the same stack can answer live on the showcase models.
-`just demo-live` replaces `just demo`: stop `just demo` with Ctrl-C (the services stay up),
-then run `just demo-live`. Intake still replays, so the same two documents are needed. The
-agents' calls are recorded to a temporary folder it prints, never to the committed cassettes.
+When the spend should stop, carry on in the second profile on `http://localhost:3100`; nothing
+needs restarting. The stacks have separate databases, so what was done on 3200 isn't there:
 
-Before it:
-- The gateway runs the showcase mapping: `docker inspect raindeer-litellm-1` mounts
-  `config.showcase.yaml` (`docs/local-environment.md`).
-- Read the gateway's spend page and the Anthropic balance (prepaid, no auto-reload): one run of
-  the story cost about 0.3 USD when it was recorded (task 9.4's Notes), so keep a few dollars of
-  balance.
+- The script starts again from step 1 on `aino.testi`, with the texts typed exactly: the replay
+  answers only in the script's order.
+- `eero.testi`, `anna.testi`, `iida.testi` and the quick wins look the same on both; only the
+  agents' answers on those files are missing on the replay.
 
-Live answers differ from the recording and from run to run. The chat may answer without
-proposing to track the deadline: then press "Track deadline" on the decision's page instead of
-Accept. Any text can be typed in live mode, so the script is a guide, not a constraint. Expect
-each answer to take up to a minute.
+`just demo-live` (the replay's stack with the agents live, intake still replayed) still exists,
+but the live stack does its job and more.
 
 ## The live stack
 
-Shows the solution with nothing recorded: the agents and the reading of documents call the
-showcase models live, on today's date, on its own database `raindeer_live` (task L.1,
-`docs/tasks/showcase-live.md`). Start it with setup step 5. Before it, check the gateway's
-mapping and the balance as for the live fallback: both stacks share the one gateway and budget.
+Everything is live on it: the agents and the reading of documents call the showcase models, on
+its own database `raindeer_live` (tasks L.1 and L.2, `docs/tasks/showcase-live.md`).
 
 - **Its own browser profile.** Both stacks use the same session cookie on `localhost`, so in
   one profile, signing in on one signs you in on the other as the same account.
-- **Sign up** on its sign-in page; a new account starts empty. The demo's users can sign in
-  too, with an empty file here.
+- **Accounts.** The four demo users, seeded as on the replay; anyone can **sign up** on its
+  sign-in page for a new, empty file. The account menu shows who is signed in.
 - **Only TEST letters, uploaded by the presenter**: `evals/fixtures/documents/`, or letters made
   up for the day. Scans and photos go unredacted to the approved OCR model (zero data
   retention, ADR-0017); everything else goes redacted to the other hosted models. Sign-up is
   open: never let a visitor upload a real letter.
-- **It costs money**: every document read and every answer is a live call. Reading one scanned
-  payslip cost at most 0.01 USD (task L.1). Read the gateway's spend after the day.
+- **The date is fixed** at 5 October 2026, as on the replay, so the story's deadlines and the
+  seeded files read as in this runbook; a letter made up for the day should be dated around it.
+- **It costs money**: every reading and every answer is a live call. Before the day, check that
+  the gateway runs the showcase mapping (`docker inspect raindeer-litellm-1` mounts
+  `config.showcase.yaml`, `docs/local-environment.md`) and read its spend page and the Anthropic
+  balance (prepaid, no auto-reload). The story's agent answers cost about 0.3 USD when they were
+  recorded (task 9.4), one scanned payslip read at most 0.01 USD (task L.1): keep a few dollars of
+  balance, and read the spend after the day. Both stacks share the one gateway and budget.
 
-Readings and answers differ from run to run and can take up to a minute. There is no reset;
-after the event `raindeer_live` can be dropped by hand. If the first start was cut short while
-syncing the corpus, drop `raindeer_live` and start again.
+Readings and answers can take up to a minute. After the event `raindeer_live` can be dropped by
+hand. If the first start was cut short while syncing the corpus, drop `raindeer_live` and start
+again.
+
+## On an Android phone
+
+Chrome on the phone reaches the Mac's ports as `localhost` over USB, so sign-in works unchanged
+(Keycloak accepts only `localhost` addresses; the Mac's network address breaks it).
+
+1. Once: on the phone, Developer options, USB debugging on; on the Mac,
+   `brew install android-platform-tools`.
+2. Connect the cable, unlock the phone and allow the Mac ("Always allow from this computer").
+   `adb devices` then lists the phone as `device`; `unauthorized` means the prompt wasn't
+   accepted: replug with the phone unlocked.
+3. Forward the ports, again after each reconnect:
+
+   ```bash
+   adb reverse tcp:3200 tcp:3200
+   adb reverse tcp:3100 tcp:3100
+   adb reverse tcp:8080 tcp:8080
+   ```
+
+4. Open `http://localhost:3200` (the replay: 3100) in Chrome on the phone. Use one stack at a
+   time there, or sign out before switching: the phone's Chrome shares the session cookie too.
+   Android Chrome has no PDF viewer, so a document's page offers "Open the original" in place of
+   the PDF beside the review.
 
 ## Recording again
 

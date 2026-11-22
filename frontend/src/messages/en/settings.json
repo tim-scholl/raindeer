@@ -6,6 +6,7 @@
   "saved": "Saved.",
   "account": {
     "title": "Your account",
+    "signedInAs": "Signed in as {name}",
     "export": "Download your file",
     "exportHint": "Everything rAIndeer holds about you, as a JSON file.",
     "exporting": "Preparing the file…",

@@ -7,6 +7,7 @@ import { useId, useRef, useState } from "react";
 import { field } from "@/app/(app)/drafts/drafts";
 import { Button } from "@/components/ui/button";
 import { errorKey, useCommand } from "@/lib/api/use-command";
+import { useAccount } from "@/lib/session/account-provider";
 import { clearStartRecord } from "@/lib/start-record";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
   const remove = useCommand("delete_account");
   const [typed, setTyped] = useState("");
   const signOut = useRef<HTMLFormElement>(null);
+  const account = useAccount();
   const id = useId();
   const word = t("confirmWord");
   const confirmed = typed.trim().toLocaleUpperCase() === word;
@@ -49,6 +51,16 @@ export function Account({ consoleUrl }: { consoleUrl: string }) {
 
   return (
     <SettingsCard icon={UserRound} title={t("title")}>
+      {account && (
+        <p className="flex flex-col text-sm">
+          <span>{t("signedInAs", { name: account.name })}</span>
+          {account.email && (
+            <span className="break-all text-muted-foreground">
+              {account.email}
+            </span>
+          )}
+        </p>
+      )}
       <div className="flex flex-col items-start gap-2">
         <p className="text-sm text-muted-foreground">{t("exportHint")}</p>
         <Button

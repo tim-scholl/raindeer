@@ -7,6 +7,14 @@ compose := "docker compose -f infra/compose/docker-compose.yml"
 env_path := justfile_directory() / "infra/compose/.env"
 uv_run := if path_exists(env_path) == "true" { "uv run --env-file " + quote(env_path) } else { "uv run" }
 
+# The demo's instant (ADR-0027), on the live stack too (task L.2): the story's letters and the
+# seeded files are dated around it.
+demo_now := "2026-10-05T09:00+03:00"
+
+# The configured database URL with the live stack's database name (task L.1); never printed, only
+# captured into RAINDEER_DATABASE_URL.
+live_database_url := uv_run + " python -c 'import os, urllib.parse as p; u = p.urlsplit(os.environ[\"RAINDEER_DATABASE_URL\"]); print(p.urlunsplit(u._replace(path=\"/raindeer_live\")))'"
+
 # ShellCheck runs from its image, so it needs Docker but no local install.
 shellcheck_image := "koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d"
 
@@ -90,10 +98,28 @@ _demo-data ports="8100 3100":
         fi
     done
 
-# Empty the demo user's case file through the API and seed the others again (eero.testi, anna.testi, iida.testi)
+# Empty the demo user's case file and seed the others again (eero.testi, anna.testi, iida.testi), on each stack that runs
 [working-directory('backend')]
 demo-reset:
-    {{ uv_run }} python -m raindeer.evals.demo reset
+    #!/usr/bin/env bash
+    set -euo pipefail
+    running() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+    reset=0
+    # The live stack (task L.2): its API, and its own database for the seed.
+    if running 8200; then
+        live_url=$({{ live_database_url }})
+        RAINDEER_DATABASE_URL="$live_url" {{ uv_run }} python -m raindeer.evals.demo reset \
+            --api-url http://127.0.0.1:8200 --web-url http://localhost:3200
+        reset=1
+    fi
+    if running 8100; then
+        {{ uv_run }} python -m raindeer.evals.demo reset
+        reset=1
+    fi
+    if [ "$reset" = 0 ]; then
+        echo "demo-reset: neither stack runs (no API on 8200 or 8100); start \`just live\` or \`just demo\` first" >&2
+        exit 1
+    fi
 
 # The demo users beside aino.testi (task 9.8): eero.testi with Aleksi's file after months of use,
 # anna.testi with Jari's (social assistance), iida.testi with Iida's and her study grant (task 12.5),
@@ -115,14 +141,16 @@ demo-up: (_demo "replay")
 # Run the demo stack with the agents live, recording their answers (ADR-0027)
 demo-record: (_demo "record")
 
-# The showcase's live fallback (docs/showcase.md): as `just demo`, but the agents call the showcase
+# Replayed intake with live agents (ADR-0027; the live stack replaced it in the runbook, task L.2): as
+# `just demo`, but the agents call the showcase
 # models, recorded to a temporary folder so the committed cassettes stay as they are. Costs money.
 # Run the demo with the agents live on the gateway's mapping, at http://localhost:3100
 demo-live: _demo-data _demo-realm _demo-seed (_demo "record" "frontend" "scratch")
 
 # The showcase's live stack beside the demo (task L.1, docs/showcase.md): its own database
 # (raindeer_live), the API on 8200, the worker and a production build of the frontend on 3200,
-# with every model call live (reading documents too), today's date and nothing recorded. Costs money.
+# with every model call live (reading documents too), the demo's fixed clock and nothing recorded.
+# Costs money.
 # Run a second stack with live models and live document reading at http://localhost:3200
 [working-directory('backend')]
 live: (_demo-data "8200 3200") up _demo-realm
@@ -145,7 +173,7 @@ live: (_demo-data "8200 3200") up _demo-realm
     psql -d raindeer_live -c "CREATE EXTENSION IF NOT EXISTS vector"
     # The configured URL with the database swapped, never printed; the shell's value wins over
     # the .env file in every `uv run` below.
-    RAINDEER_DATABASE_URL=$({{ uv_run }} python -c 'import os, urllib.parse as p; u = p.urlsplit(os.environ["RAINDEER_DATABASE_URL"]); print(p.urlunsplit(u._replace(path="/raindeer_live")))')
+    RAINDEER_DATABASE_URL=$({{ live_database_url }})
     export RAINDEER_DATABASE_URL
     {{ uv_run }} alembic upgrade head
     # On first use: the corpus from the recorded fixtures (its embeddings replayed, no model call),
@@ -158,11 +186,14 @@ live: (_demo-data "8200 3200") up _demo-realm
     if [ "$parameters" = 0 ]; then
         {{ uv_run }} python -m raindeer.corpus --parameters
     fi
-    # Live over any .env: the clock and the cassettes emptied (an empty value is unset). Every
-    # alias external, as the demo's, so text to the hosted models is redacted; scans and photos
-    # go unredacted to raindeer-ocr only, approved for it (ADR-0017). The runbook: TEST letters
-    # only, uploaded by the presenter.
-    export RAINDEER_FIXED_NOW='' RAINDEER_LLM_CASSETTES='' RAINDEER_LLM_AGENT_CASSETTES='' \
+    # The demo users' files, as `just demo` seeds them (task L.2; no model call).
+    {{ uv_run }} python -m raindeer.evals.demo seed
+    # Live over any .env: the cassettes emptied (an empty value is unset), the demo's clock, so the
+    # story's deadlines and the seeded files read as in the runbook (task L.2). Every alias
+    # external, as the demo's, so text to the hosted models is redacted; scans and photos go
+    # unredacted to raindeer-ocr only, approved for it (ADR-0017). The runbook: TEST letters only,
+    # uploaded by the presenter.
+    export RAINDEER_FIXED_NOW={{ demo_now }} RAINDEER_LLM_CASSETTES='' RAINDEER_LLM_AGENT_CASSETTES='' \
         RAINDEER_LLM_REPLAY_MODE=live RAINDEER_SYNTHETIC_DATA_ONLY=true \
         RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr,raindeer-scenario \
         RAINDEER_INTAKE_OCR=hosted RAINDEER_INTAKE_IMAGE_PATH=ocr \
@@ -198,7 +229,7 @@ _demo mode frontend="" agents="committed":
     # The cassettes were recorded with every alias external (task 7.5, DEFAULT_EXTERNAL_ALIASES),
     # set here over any .env: other settings would redact differently and miss them (ADR-0022).
     # Nothing leaves the machine in replay; in record mode only the agents' calls do.
-    export RAINDEER_FIXED_NOW=2026-10-05T09:00+03:00 RAINDEER_SYNTHETIC_DATA_ONLY=true \
+    export RAINDEER_FIXED_NOW={{ demo_now }} RAINDEER_SYNTHETIC_DATA_ONLY=true \
         RAINDEER_LLM_REPLAY_MODE={{ mode }} \
         RAINDEER_LLM_EXTERNAL_ALIASES=raindeer-extract,raindeer-vision,raindeer-explain,raindeer-draft,raindeer-verify,raindeer-small,raindeer-embed,raindeer-rerank,raindeer-ocr,raindeer-scenario \
         RAINDEER_LLM_CASSETTES={{ quote(justfile_directory() / "evals/fixtures/llm/intake") }} \

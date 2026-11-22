@@ -75,3 +75,53 @@ Notes:
   port message, a runbook line for an interrupted first start.
 - Not verified: an upload through the UI's file picker on 3200 (the in-app browser can't attach
   files); a live answer from the chat or What if on this stack.
+
+## L.2 The live stack leads the showcase
+Status: done (2026-11-22)
+Depends on: L.1
+Suggested model: opus medium
+
+Decisions (owner, 2026-11-22, all as recommended): the live stack is the showcase's default and
+the replay its standby, for when the spend should stop (ADR-0027, amendment 2026-11-22); the live
+stack takes the demo's fixed clock instead of today (changes L.1's decision), so the story's
+deadline and the seeded files read as in the runbook; one `just demo-reset` resets every running
+stack; the runbook drops its "live fallback" section, the `demo-live` recipe stays. Added by the
+owner to the same task: the signed-in name in the account menu and in Settings, and the runbook's
+steps for an Android phone.
+
+- `just live` seeds `eero.testi`, `anna.testi` and `iida.testi` into `raindeer_live`, with the
+  fixed clock `2026-10-05T09:00+03:00` (shared with `just demo` as `demo_now`).
+- `just demo-reset` resets the live stack when its API answers on 8200 (the seed on
+  `raindeer_live`) and the replay when 8100 answers; it fails when neither runs.
+  `raindeer.evals.demo reset` takes `--api-url` and `--web-url`, as `ready` does.
+- The account menu's button shows the signed-in first name, and the menu, the "More" sheet and
+  Settings' account card the full name and email, read on the server from the session's access
+  token (Keycloak's `profile` and `email` claims); `GET /v1/me` and the API are unchanged.
+- `docs/showcase.md`: the live stack first, "Switching to the replay", "On an Android phone".
+
+Files: `justfile`, `backend/src/raindeer/evals/demo.py`, its tests,
+`frontend/src/lib/session/account.ts`, `account-provider.tsx`, their test,
+`frontend/src/app/(app)/layout.tsx`, `frontend/src/components/shell/user-menu.tsx`,
+`frontend/src/app/(app)/settings/account.tsx`, their tests, the `shell` and `settings` texts (fi,
+sv, en), `docs/showcase.md`, ADR-0027.
+
+Done when:
+- [x] Ruff, format and mypy on what it touched; `test_demo.py`; the frontend's lint and typecheck;
+  the touched Vitest files; ShellCheck on the rendered recipes (2026-11-22: `test_demo.py`'s reset
+  and ready tests 9 passed, `just lint-frontend` green, Vitest 52 passed in the shell, Settings,
+  session and messages files, ShellCheck clean on `live` and `demo-reset`)
+- [x] `just live` seeds the three users; `just demo-reset` resets both running stacks (2026-11-22:
+  `just live` printed `demo seeded: …` and `fixed_clock` 2026-10-05T09:00+03:00; with `just demo`
+  beside it, `just demo-reset` exited 0 and printed a reset for 3200 and for 3100, each API logged
+  `delete_account` 200)
+- [x] The signed-in name shows in the account menu and Settings on 3200: seen by the owner on
+  3200 (2026-11-22), and covered by the Vitest tests
+- [x] The runbook leads with the live stack and has the phone's steps (`docs/showcase.md`, the
+  table at the top, setup, "Switching to the replay", "The live stack", "On an Android phone")
+
+Notes:
+- Review (`reviewer`): nothing blocking. Applied: the button's name as an `aria-label` ("Account,
+  Aino") with only the first name visible, the email not shown twice when it stands in for the
+  name, ADR-0026's note on the claims, the stale "today's date" and "live fallback" comments, the
+  warm-up's step number, a line on Android's missing PDF viewer.
+- The texts "Signed in as" in fi and sv drafted for the owner's sign-off ("Needs owner review").

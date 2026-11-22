@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "@/lib/api/schema";
+import type { SignedIn } from "@/lib/session/account";
+import { AccountProvider } from "@/lib/session/account-provider";
 import { readStartRecord, writeStartRecord } from "@/lib/start-record";
 import { ThemeProvider } from "@/lib/theme/theme-provider";
 import { messages, renderIn, violations } from "@/test-utils";
@@ -85,16 +87,27 @@ const someDocuments = [
   documentItem("e", "failed"),
 ];
 
-function renderShell(locale: keyof typeof messages = "en") {
+function renderShell(
+  locale: keyof typeof messages = "en",
+  account: SignedIn | null = null,
+) {
   return renderIn(
     locale,
-    <ThemeProvider initial={null}>
-      <AppShell>
-        <h1>TEST</h1>
-      </AppShell>
-    </ThemeProvider>,
+    <AccountProvider account={account}>
+      <ThemeProvider initial={null}>
+        <AppShell>
+          <h1>TEST</h1>
+        </AppShell>
+      </ThemeProvider>
+    </AccountProvider>,
   );
 }
+
+const aino: SignedIn = {
+  givenName: "Aino",
+  name: "Aino Testi",
+  email: "aino.testi@example.com",
+};
 
 const nav = (locale: keyof typeof messages = "en") =>
   screen.getByRole("navigation", { name: messages[locale].shell.navLabel });
@@ -279,6 +292,33 @@ describe("AppShell", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(account);
+  });
+
+  it("names the signed-in user on the menu's button and inside it (task L.2)", async () => {
+    const { container } = renderShell("en", aino);
+    // The visible first name is part of the button's name, after "Account".
+    const account = within(nav()).getByRole("button", {
+      name: "Account, Aino",
+    });
+    await userEvent.click(account);
+
+    const menu = await screen.findByRole("dialog", { name: "Account" });
+    expect(within(menu).getByText("Signed in as")).toBeTruthy();
+    expect(within(menu).getByText("Aino Testi")).toBeTruthy();
+    expect(within(menu).getByText("aino.testi@example.com")).toBeTruthy();
+    expect(await violations(container.ownerDocument.body)).toEqual([]);
+  });
+
+  it("names the signed-in user in More as well", async () => {
+    renderShell("fi", aino);
+    await userEvent.click(
+      screen.getByRole("button", { name: messages.fi.shell.more }),
+    );
+    const sheet = await screen.findByRole("dialog", {
+      name: messages.fi.shell.more,
+    });
+    expect(within(sheet).getByText("Kirjautuneena")).toBeTruthy();
+    expect(within(sheet).getByText("Aino Testi")).toBeTruthy();
   });
 
   it("forgets the guided start's record on sign-out, so the next user starts afresh", async () => {
