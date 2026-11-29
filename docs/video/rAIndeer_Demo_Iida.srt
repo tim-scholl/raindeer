@@ -1,0 +1,68 @@
+1
+00:00:00,600 --> 00:00:02,893
+Studying in Finland and working on the side?
+
+2
+00:00:02,893 --> 00:00:07,062
+Your study grant has an income limit, and going over it means paying money back.
+
+3
+00:00:08,600 --> 00:00:10,731
+This is Iida, a student in Helsinki.
+
+4
+00:00:10,731 --> 00:00:17,244
+rAIndeer reads her payslips and her Incomes Register extract, and shows how much she can still earn this year.
+
+5
+00:00:18,600 --> 00:00:21,430
+On her expected income she would pass the limit.
+
+6
+00:00:21,430 --> 00:00:27,620
+rAIndeer shows what Kela would recover, which months of grant to give up, and the date to return them by.
+
+7
+00:00:27,620 --> 00:00:30,333
+Worked out by Kela's rules, not guessed by AI.
+
+8
+00:00:32,100 --> 00:00:37,854
+Every figure is calculated month by month from her documents, and each value shows where it came from.
+
+9
+00:00:40,100 --> 00:00:41,868
+What if she works fewer hours?
+
+10
+00:00:41,868 --> 00:00:44,580
+Move the slider and see the result right away.
+
+11
+00:00:44,580 --> 00:00:46,643
+Nothing is saved until she decides.
+
+12
+00:00:49,100 --> 00:00:53,217
+It also spots support she may be entitled to but hasn't applied for.
+
+13
+00:00:55,100 --> 00:00:56,201
+Looking for work?
+
+14
+00:00:56,201 --> 00:01:00,672
+rAIndeer opens job searches near her on Työmarkkinatori and LinkedIn.
+
+15
+00:01:00,672 --> 00:01:04,883
+She applies herself. rAIndeer never sends anything on her behalf.
+
+16
+00:01:05,900 --> 00:01:09,170
+Engines compute. AI explains. You decide.
+
+17
+00:01:09,170 --> 00:01:12,281
+rAIndeer: know what you're entitled to.
+

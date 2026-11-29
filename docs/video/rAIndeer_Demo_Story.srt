@@ -1,0 +1,84 @@
+1
+00:00:00,200 --> 00:00:04,033
+Got a letter from Kela? Pages of legal Finnish, and three questions:
+
+2
+00:00:04,033 --> 00:00:07,641
+what does it mean, is the amount right, and when is my deadline?
+
+3
+00:00:09,160 --> 00:00:10,743
+rAIndeer reads it with you.
+
+4
+00:00:10,743 --> 00:00:15,901
+Meet Aleksi, a made-up test persona from Tampere, with a new housing allowance decision.
+
+5
+00:00:17,500 --> 00:00:18,824
+He uploads the letter.
+
+6
+00:00:18,824 --> 00:00:24,181
+rAIndeer reads it, and he checks each value beside the original before anything is saved.
+
+7
+00:00:25,300 --> 00:00:27,332
+Seconds later he knows what matters:
+
+8
+00:00:27,332 --> 00:00:33,654
+his appeal deadline, computed by a rules engine, and where the decision differs from the rules' own calculation.
+
+9
+00:00:35,240 --> 00:00:38,971
+One click explains the decision in plain or easy language.
+
+10
+00:00:38,971 --> 00:00:42,573
+Every value shows its source, down to the law on Finlex.
+
+11
+00:00:44,140 --> 00:00:45,648
+He can ask questions too.
+
+12
+00:00:45,648 --> 00:00:50,174
+Answers cite their sources, and anything that can't be checked is left out.
+
+13
+00:00:50,174 --> 00:00:52,587
+He accepts, and the deadline is tracked.
+
+14
+00:00:55,640 --> 00:01:00,203
+To appeal, rAIndeer drafts the letter in Finnish, with his own words in it.
+
+15
+00:01:00,203 --> 00:01:03,549
+He sends it himself: rAIndeer never acts on his behalf.
+
+16
+00:01:05,820 --> 00:01:16,996
+Add a payslip, and a plain rule spots that the decision assumes €1,650.00 of income while he earned €812.50, so he can report the change to Kela in time.
+
+17
+00:01:18,600 --> 00:01:22,445
+And before taking a job, he can ask what happens to his benefits.
+
+18
+00:01:22,445 --> 00:01:25,107
+The engine simulates it and shows every step.
+
+19
+00:01:27,640 --> 00:01:31,479
+Engines compute. AI explains. You decide.
+
+20
+00:01:32,580 --> 00:01:35,170
+rAIndeer. Know what you're entitled to.
+
+21
+00:01:35,170 --> 00:01:37,893
+Come and try it — ask us for a live demo.
+

@@ -1,0 +1,156 @@
+1
+00:00:00,600 --> 00:00:02,994
+This is a full walkthrough of rAIndeer.
+
+2
+00:00:02,994 --> 00:00:08,825
+We follow Aleksi, a made-up test persona from Tampere, from signing up to deleting his account.
+
+3
+00:00:10,125 --> 00:00:16,263
+It starts on the landing page: know what you're entitled to, with an example of a Kela decision explained.
+
+4
+00:00:17,563 --> 00:00:21,552
+Aleksi signs in on our own sign-in page, in the app's design.
+
+5
+00:00:22,852 --> 00:00:26,192
+First, the deal: what rAIndeer does and doesn't do.
+
+6
+00:00:26,192 --> 00:00:30,121
+It never acts on his behalf. He keeps English and continues.
+
+7
+00:00:31,421 --> 00:00:39,661
+Onboarding asks twelve short questions, one at a time: his household, his rent in Tampere, his situation and the benefits he gets.
+
+8
+00:00:39,661 --> 00:00:42,133
+Then a checklist of documents to bring.
+
+9
+00:00:43,433 --> 00:00:45,359
+He uploads his Kela decision.
+
+10
+00:00:45,359 --> 00:00:49,011
+It's read and shown for review beside the original PDF.
+
+11
+00:00:50,311 --> 00:00:56,147
+When he sends the review, the letter becomes two decisions: one for August, and one from September.
+
+12
+00:00:57,447 --> 00:01:00,735
+On Now, the deadline engine has found his appeal deadline.
+
+13
+00:01:00,735 --> 00:01:05,725
+Below it, the rules recompute each decision on its own basis and show where they differ.
+
+14
+00:01:05,725 --> 00:01:10,318
+The decision is what applies, and rAIndeer shows the difference with its working.
+
+15
+00:01:11,618 --> 00:01:16,630
+The decision page lists every value with its origin, and what he can do if he disagrees.
+
+16
+00:01:17,930 --> 00:01:24,827
+Explain this decision writes it in plain language, easy language or legal detail, every value marked with its source.
+
+17
+00:01:24,827 --> 00:01:28,304
+A section mark opens the law itself, with a link to Finlex.
+
+18
+00:01:29,604 --> 00:01:32,429
+He asks the assistant to track the appeal deadline.
+
+19
+00:01:32,429 --> 00:01:35,253
+The answer cites its sources and proposes tracking.
+
+20
+00:01:35,253 --> 00:01:40,513
+One statement was left out because its source couldn't be checked: that's the verifier at work.
+
+21
+00:01:41,813 --> 00:01:45,513
+He accepts, and the deadline of October 23 is now tracked.
+
+22
+00:01:46,813 --> 00:01:50,234
+Draft request opens an appeal, with the letter in Finnish.
+
+23
+00:01:50,234 --> 00:01:53,123
+He adds a sentence in his own words and saves it.
+
+24
+00:01:54,423 --> 00:01:58,819
+Write the text drafts the formal letter, ready to download as Word or PDF.
+
+25
+00:02:00,119 --> 00:02:03,269
+He marks it ready, sends it himself and confirms.
+
+26
+00:02:03,269 --> 00:02:05,905
+rAIndeer never sends anything on its own.
+
+27
+00:02:07,205 --> 00:02:11,738
+Next, he adds a payslip: the earned income the What if engine starts from.
+
+28
+00:02:13,038 --> 00:02:23,494
+Back on Now, a plain rule compares the decision's income with his payslip: the decision assumes €1,650.00 for September, the payslip shows €812.50.
+
+29
+00:02:23,494 --> 00:02:28,401
+No AI decides this, and rAIndeer can draft the change report to Kela.
+
+30
+00:02:29,701 --> 00:02:32,327
+Benefits shows each benefit and its status.
+
+31
+00:02:32,327 --> 00:02:37,761
+General support is not relevant here yet: a benefit shows as paid only from its decision.
+
+32
+00:02:39,061 --> 00:02:45,917
+In What if, he asks: what if I got a full-time job at 1,600 euros a month from November, for three months?
+
+33
+00:02:47,217 --> 00:02:49,902
+The answer is the rules engine's simulation.
+
+34
+00:02:49,902 --> 00:02:54,907
+He opens the calculation step by step, then the form, prefilled from his question.
+
+35
+00:02:56,207 --> 00:03:02,785
+The timeline puts the appeal deadline on the axis, linked to the decision, and Drafts lists the appeal as submitted.
+
+36
+00:03:04,085 --> 00:03:08,864
+Your file collects every value by category, and each one can show where it comes from.
+
+37
+00:03:10,164 --> 00:03:17,055
+Finally, he switches to Finnish, downloads all his data and deletes his account, which ends on the Finnish landing page.
+
+38
+00:03:19,264 --> 00:03:22,434
+Engines compute. AI explains. You decide.
+
+39
+00:03:22,434 --> 00:03:27,305
+rAIndeer: know what you're entitled to. Ask us for a live demo.
+
